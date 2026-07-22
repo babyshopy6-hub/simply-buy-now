@@ -114,7 +114,7 @@ export const adminListOrders = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-const statusEnum = z.enum(["pending", "confirmed", "shipped", "delivered", "cancelled"]);
+const statusEnum = z.enum(["nouvelle", "confirmee", "expediee", "livree", "annulee"]);
 
 export const adminUpdateOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -128,7 +128,7 @@ export const adminUpdateOrder = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch: Record<string, unknown> = {};
+    const patch: { status?: z.infer<typeof statusEnum>; admin_notes?: string } = {};
     if (data.status) patch.status = data.status;
     if (typeof data.admin_notes === "string") patch.admin_notes = data.admin_notes;
     const { data: row, error } = await supabaseAdmin.from("orders").update(patch).eq("id", data.id).select("*").single();
