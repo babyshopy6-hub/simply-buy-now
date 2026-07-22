@@ -151,12 +151,25 @@ export function ProductForm({
     e.stopPropagation();
   }
 
+  function slugify(s: string) {
+    return s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+  }
+
   function handle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const name = String(f.get("name") || "").trim();
+    const rawSlug = String(f.get("slug") || "").trim();
+    const slug = slugify(rawSlug || name);
     const values: ProductFormValues = {
-      slug: String(f.get("slug") || "").trim(),
-      name: String(f.get("name") || "").trim(),
+      slug,
+      name,
       category: String(f.get("category") || "").trim(),
       description: String(f.get("description") || ""),
       price: Number(f.get("price") || 0),
@@ -184,8 +197,8 @@ export function ProductForm({
           <input name="name" required defaultValue={initial?.name ?? ""} className={input} />
         </div>
         <div>
-          <label className="text-sm font-medium">Slug (URL) *</label>
-          <input name="slug" required defaultValue={initial?.slug ?? ""} pattern="[a-z0-9-]+" className={input} placeholder="ex: camera-wifi-pro" />
+          <label className="text-sm font-medium">Slug (URL)</label>
+          <input name="slug" defaultValue={initial?.slug ?? ""} className={input} placeholder="auto depuis le nom si vide" />
         </div>
         <div>
           <label className="text-sm font-medium">Catégorie *</label>
