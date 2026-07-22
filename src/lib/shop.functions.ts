@@ -111,7 +111,7 @@ export const createOrder = createServerFn({ method: "POST" })
         subtotal,
         shipping_fee: data.shipping_fee,
         total,
-        status: "pending",
+        status: "nouvelle",
       })
       .select("id, order_number")
       .single();
