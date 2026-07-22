@@ -15,8 +15,8 @@ function Dashboard() {
   const { data: orders = [] } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listOrders() });
   const { data: products = [] } = useQuery({ queryKey: ["admin", "products"], queryFn: () => listProducts() });
 
-  const revenue = orders.filter((o: any) => o.status === "delivered").reduce((s: number, o: any) => s + (o.total || 0), 0);
-  const pending = orders.filter((o: any) => o.status === "pending").length;
+  const revenue = orders.filter((o: any) => o.status === "livree").reduce((s: number, o: any) => s + (o.total || 0), 0);
+  const pending = orders.filter((o: any) => o.status === "nouvelle").length;
   const activeProducts = products.filter((p: any) => p.is_active).length;
 
   const cards = [
