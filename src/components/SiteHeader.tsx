@@ -151,16 +151,35 @@ export function SiteFooter() {
           </a>
         </div>
         {[
-          { title: "Catégories", items: ["Caméras", "Sonnettes", "Serrures", "Maison connectée"] },
-          { title: "Offres", items: ["Promos", "Bientôt", "Nouveautés"] },
-          { title: "Infos", items: ["Livraison", "Plan du site", "Conditions"] },
-          { title: "Services", items: ["Livraison", "Nous contacter", "Aide"] },
+          { title: "Catégories", items: [
+            { label: "Caméras", to: "/" as const },
+            { label: "Sonnettes", to: "/" as const },
+            { label: "Serrures", to: "/" as const },
+            { label: "Maison connectée", to: "/" as const },
+          ]},
+          { title: "Offres", items: [
+            { label: "Promos", to: "/promos" as const },
+            { label: "Bientôt", to: "/bientot" as const },
+            { label: "Nouveautés", to: "/nouveautes" as const },
+          ]},
+          { title: "Infos", items: [
+            { label: "Livraison", to: "/livraison" as const },
+            { label: "Mon compte", to: "/compte" as const },
+            { label: "Contact", to: "/contact" as const },
+          ]},
+          { title: "Services", items: [
+            { label: "Livraison", to: "/livraison" as const },
+            { label: "Nous contacter", to: "/contact" as const },
+            { label: "Aide", to: "/contact" as const },
+          ]},
         ].map((col) => (
           <div key={col.title}>
             <h4 className="mb-3 text-xs font-bold uppercase tracking-widest text-accent">{col.title}</h4>
             <ul className="space-y-2 text-primary-foreground/80">
               {col.items.map((i) => (
-                <li key={i} className="hover:text-accent">{i}</li>
+                <li key={i.label}>
+                  <Link to={i.to} className="hover:text-accent">{i.label}</Link>
+                </li>
               ))}
             </ul>
           </div>
