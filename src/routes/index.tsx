@@ -274,7 +274,7 @@ function Home() {
                       )}
                       <button
                         type="button"
-                        onClick={() => add(p.slug, 1)}
+                        onClick={() => add(p, 1)}
                         className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" /> Ajouter au panier
