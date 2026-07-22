@@ -1,21 +1,27 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { products, type Product } from "./products";
+import type { Product } from "./products";
 
-export type CartItem = { slug: string; qty: number };
+export type CartItem = {
+  slug: string;
+  name: string;
+  price: number;
+  image: string;
+  qty: number;
+};
 
 type CartCtx = {
   items: CartItem[];
-  add: (slug: string, qty?: number) => void;
+  add: (product: Product, qty?: number) => void;
   setQty: (slug: string, qty: number) => void;
   remove: (slug: string) => void;
   clear: () => void;
   count: number;
   subtotal: number;
-  detailed: { product: Product; qty: number; lineTotal: number }[];
+  detailed: { product: CartItem; qty: number; lineTotal: number }[];
 };
 
 const Ctx = createContext<CartCtx | null>(null);
-const KEY = "babishop_cart_v1";
+const KEY = "babishop_cart_v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -31,25 +37,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items]);
 
-  const add = (slug: string, qty = 1) =>
+  const add: CartCtx["add"] = (product, qty = 1) =>
     setItems((prev) => {
-      const found = prev.find((i) => i.slug === slug);
-      if (found) return prev.map((i) => (i.slug === slug ? { ...i, qty: i.qty + qty } : i));
-      return [...prev, { slug, qty }];
+      const found = prev.find((i) => i.slug === product.slug);
+      if (found) return prev.map((i) => (i.slug === product.slug ? { ...i, qty: i.qty + qty } : i));
+      return [
+        ...prev,
+        { slug: product.slug, name: product.name, price: product.price, image: product.image, qty },
+      ];
     });
   const setQty = (slug: string, qty: number) =>
     setItems((prev) => prev.map((i) => (i.slug === slug ? { ...i, qty: Math.max(1, qty) } : i)));
   const remove = (slug: string) => setItems((prev) => prev.filter((i) => i.slug !== slug));
   const clear = () => setItems([]);
 
-  const detailed = items
-    .map((i) => {
-      const product = products.find((p) => p.slug === i.slug);
-      if (!product) return null;
-      return { product, qty: i.qty, lineTotal: product.price * i.qty };
-    })
-    .filter(Boolean) as { product: Product; qty: number; lineTotal: number }[];
-
+  const detailed = items.map((i) => ({ product: i, qty: i.qty, lineTotal: i.price * i.qty }));
   const count = items.reduce((s, i) => s + i.qty, 0);
   const subtotal = detailed.reduce((s, l) => s + l.lineTotal, 0);
 
