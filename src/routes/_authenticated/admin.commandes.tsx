@@ -10,13 +10,13 @@ export const Route = createFileRoute("/_authenticated/admin/commandes")({
   component: OrdersAdmin,
 });
 
-const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"] as const;
+const STATUSES = ["nouvelle", "confirmee", "expediee", "livree", "annulee"] as const;
 const STATUS_LABEL: Record<string, string> = {
-  pending: "En attente",
-  confirmed: "Confirmée",
-  shipped: "Expédiée",
-  delivered: "Livrée",
-  cancelled: "Annulée",
+  nouvelle: "Nouvelle",
+  confirmee: "Confirmée",
+  expediee: "Expédiée",
+  livree: "Livrée",
+  annulee: "Annulée",
 };
 
 function OrdersAdmin() {
