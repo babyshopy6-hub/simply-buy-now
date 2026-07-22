@@ -52,8 +52,14 @@ function Stars({ n = 5 }: { n?: number }) {
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
+  const listFn = useServerFn(listProducts);
+  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
 
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
+  const filtered =
+    tab === "Nouveautés" ? products.filter((p) => p.isNew) :
+    tab === "En vedette" ? products.filter((p) => p.isFeatured || true) :
+    products;
 
   return (
     <div className="min-h-screen bg-background">
