@@ -33,28 +33,29 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  /* BabiShop palette: dark green + warm orange */
-  --background: oklch(0.985 0.005 90);
-  --foreground: oklch(0.20 0.03 160);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.20 0.03 160);
+  --radius: 0.875rem;
+  /* BabiShop palette: deep green + ochre gold, cream background */
+  --background: oklch(0.968 0.008 85);       /* #F8F5F0 */
+  --foreground: oklch(0.28 0 0);             /* #2D2D2D */
+  --card: oklch(1 0 0);                      /* #FFFFFF */
+  --card-foreground: oklch(0.28 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.20 0.03 160);
-  --primary: oklch(0.32 0.06 160);          /* dark green */
-  --primary-foreground: oklch(0.985 0.005 90);
-  --secondary: oklch(0.95 0.015 90);
-  --secondary-foreground: oklch(0.20 0.03 160);
-  --muted: oklch(0.95 0.01 90);
-  --muted-foreground: oklch(0.48 0.02 160);
-  --accent: oklch(0.72 0.15 65);            /* warm orange */
-  --accent-foreground: oklch(0.20 0.03 160);
+  --popover-foreground: oklch(0.28 0 0);
+  --primary: oklch(0.318 0.036 172);         /* #123F3B deep green */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.008 85);
+  --secondary-foreground: oklch(0.28 0 0);
+  --muted: oklch(0.945 0.006 85);
+  --muted-foreground: oklch(0.45 0.01 160);
+  --accent: oklch(0.638 0.108 75);           /* #B88933 ochre gold */
+  --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0.005 90);
-  --border: oklch(0.90 0.01 90);
-  --input: oklch(0.92 0.01 90);
-  --ring: oklch(0.72 0.15 65);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.905 0 0);                /* #E5E5E5 */
+  --input: oklch(0.905 0 0);
+  --ring: oklch(0.638 0.108 75);
 }
+
 
 @layer base {
   * { border-color: var(--color-border); }
