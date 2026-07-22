@@ -98,7 +98,7 @@ function ProductPage() {
 
             {product.highlights.length > 0 && (
               <ul className="mt-5 space-y-2">
-                {product.highlights.map((h) => (
+                {product.highlights.map((h: string) => (
                   <li key={h} className="flex items-start gap-2 text-sm">
                     <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
                     <span>{h}</span>
