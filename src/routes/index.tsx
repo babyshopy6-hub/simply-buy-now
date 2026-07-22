@@ -222,7 +222,7 @@ function Home() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {products.map((p) => {
+              {filtered.map((p) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
@@ -235,7 +235,7 @@ function Home() {
                       className="relative block aspect-square overflow-hidden bg-secondary"
                     >
                       <img
-                        src={p.image}
+                        src={p.image || PLACEHOLDER_IMAGE}
                         alt={p.name}
                         loading="lazy"
                         className="h-full w-full object-cover transition group-hover:scale-105"
