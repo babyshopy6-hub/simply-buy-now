@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
-import { formatFCFA, SHOP } from "@/lib/products";
+import { formatFCFA, SHOP, PLACEHOLDER_IMAGE } from "@/lib/products";
 import { Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/cart")({
