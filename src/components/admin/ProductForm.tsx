@@ -197,8 +197,8 @@ export function ProductForm({
           <input name="name" required defaultValue={initial?.name ?? ""} className={input} />
         </div>
         <div>
-          <label className="text-sm font-medium">Slug (URL) *</label>
-          <input name="slug" required defaultValue={initial?.slug ?? ""} pattern="[a-z0-9-]+" className={input} placeholder="ex: camera-wifi-pro" />
+          <label className="text-sm font-medium">Slug (URL)</label>
+          <input name="slug" defaultValue={initial?.slug ?? ""} className={input} placeholder="auto depuis le nom si vide" />
         </div>
         <div>
           <label className="text-sm font-medium">Catégorie *</label>
