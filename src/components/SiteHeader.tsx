@@ -7,13 +7,13 @@ import wordmark from "@/assets/babishop-wordmark.png";
 
 const NAV = [
   { label: "Accueil", to: "/" },
-  { label: "Promos", to: "/" },
-  { label: "Livraison", to: "/" },
-  { label: "Nouveautés", to: "/" },
-  { label: "Bientôt", to: "/" },
-  { label: "Mon compte", to: "/" },
-  { label: "Contact", to: "/" },
-];
+  { label: "Promos", to: "/promos" },
+  { label: "Livraison", to: "/livraison" },
+  { label: "Nouveautés", to: "/nouveautes" },
+  { label: "Bientôt", to: "/bientot" },
+  { label: "Mon compte", to: "/compte" },
+  { label: "Contact", to: "/contact" },
+] as const;
 
 export function SiteHeader() {
   const { count } = useCart();
