@@ -31,7 +31,7 @@ function CartPage() {
             <div className="space-y-3 lg:col-span-2">
               {detailed.map(({ product, qty, lineTotal }) => (
                 <div key={product.slug} className="flex items-center gap-4 rounded-xl border border-border bg-card p-3">
-                  <img src={product.image} alt={product.name} className="h-20 w-20 rounded-lg object-cover" />
+                  <img src={product.image || PLACEHOLDER_IMAGE} alt={product.name} className="h-20 w-20 rounded-lg object-cover" />
                   <div className="flex-1">
                     <Link to="/products/$slug" params={{ slug: product.slug }} className="font-semibold hover:text-accent">
                       {product.name}
