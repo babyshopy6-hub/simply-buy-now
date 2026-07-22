@@ -53,7 +53,7 @@ export const adminListProducts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data, error } = await supabaseAdmin
       .from("products")
       .select("*")
@@ -67,7 +67,7 @@ export const adminGetProduct = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data: row, error } = await supabaseAdmin.from("products").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(error.message);
     return row;
@@ -78,7 +78,7 @@ export const adminCreateProduct = createServerFn({ method: "POST" })
   .inputValidator((d) => productInput.parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data: row, error } = await supabaseAdmin.from("products").insert(data).select("*").single();
     if (error) throw new Error(error.message);
     return row;
@@ -89,7 +89,7 @@ export const adminUpdateProduct = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid(), patch: productInput.partial() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data: row, error } = await supabaseAdmin
       .from("products")
       .update(data.patch)
@@ -105,7 +105,7 @@ export const adminDeleteProduct = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { error } = await supabaseAdmin.from("products").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -117,7 +117,7 @@ export const adminListOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data, error } = await supabaseAdmin
       .from("orders")
       .select("*, order_items(*)")
@@ -139,7 +139,7 @@ export const adminUpdateOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const patch: { status?: z.infer<typeof statusEnum>; admin_notes?: string } = {};
     if (data.status) patch.status = data.status;
     if (typeof data.admin_notes === "string") patch.admin_notes = data.admin_notes;
@@ -154,7 +154,7 @@ export const adminListSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { data, error } = await supabaseAdmin.from("site_settings").select("*").order("key");
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -165,7 +165,7 @@ export const adminUpdateSetting = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ key: z.string().min(1), value: z.string() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = context.supabase;
     const { error } = await supabaseAdmin
       .from("site_settings")
       .upsert({ key: data.key, value: data.value, updated_at: new Date().toISOString() }, { onConflict: "key" });
