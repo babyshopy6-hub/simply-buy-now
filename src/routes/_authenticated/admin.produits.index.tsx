@@ -5,7 +5,7 @@ import { adminListProducts, adminDeleteProduct } from "@/lib/admin.functions";
 import { formatFCFA, PLACEHOLDER_IMAGE } from "@/lib/products";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/produits")({
+export const Route = createFileRoute("/_authenticated/admin/produits/")({
   component: ProductsAdmin,
 });
 
