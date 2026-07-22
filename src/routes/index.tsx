@@ -141,7 +141,7 @@ function Home() {
       <section id="produits" className="mx-auto max-w-6xl px-4 pb-12">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
           {/* Sidebar */}
-          <aside className="space-y-6">
+          <aside className="hidden space-y-6 md:block">
             <div className="overflow-hidden rounded-lg border border-border">
               <h3 className="bg-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-foreground">
                 Catégories
