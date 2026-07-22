@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
+import { createOrder } from "@/lib/shop.functions";
 import { useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
@@ -13,6 +15,8 @@ function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = useServerFn(createOrder);
   const total = subtotal + (count > 0 ? SHOP.shippingFee : 0);
 
   if (count === 0) {
@@ -30,24 +34,44 @@ function CheckoutPage() {
     );
   }
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     const form = new FormData(e.currentTarget);
-    const orderNumber = "BS-" + Date.now().toString().slice(-6);
-    const payload = {
-      orderNumber,
-      name: form.get("name"),
-      phone: form.get("phone"),
-      city: form.get("city"),
-      address: form.get("address"),
-      notes: form.get("notes"),
-      items: detailed.map((d) => ({ name: d.product.name, qty: d.qty, price: d.product.price })),
-      total,
-    };
-    try { sessionStorage.setItem("babishop_last_order", JSON.stringify(payload)); } catch {}
-    clear();
-    navigate({ to: "/order-confirmation", search: { n: orderNumber } });
+    try {
+      const result = await submit({
+        data: {
+          customer_name: String(form.get("name")),
+          customer_phone: String(form.get("phone")),
+          customer_address: `${form.get("city")} — ${form.get("address")}`,
+          customer_notes: String(form.get("notes") || ""),
+          items: detailed.map((d) => ({
+            slug: d.product.slug,
+            name: d.product.name,
+            price: d.product.price,
+            qty: d.qty,
+            image: d.product.image,
+          })),
+          shipping_fee: SHOP.shippingFee,
+        },
+      });
+      try {
+        sessionStorage.setItem("babishop_last_order", JSON.stringify({
+          orderNumber: result.orderNumber,
+          name: form.get("name"),
+          phone: form.get("phone"),
+          items: detailed.map((d) => ({ name: d.product.name, qty: d.qty, price: d.product.price })),
+          total: result.total,
+        }));
+      } catch {}
+      clear();
+      navigate({ to: "/order-confirmation", search: { n: result.orderNumber } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur lors de la commande");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -78,6 +102,8 @@ function CheckoutPage() {
               <p className="mt-1 text-lg font-semibold">💵 Paiement à la livraison</p>
               <p className="mt-1 text-sm text-muted-foreground">Vous payez en espèces au livreur à la réception. Aucun paiement en ligne.</p>
             </div>
+
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
 
           <aside className="h-fit rounded-2xl border border-border bg-card p-5">

@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/PageShell";
-import { products, formatFCFA } from "@/lib/products";
+import { formatFCFA, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { listProducts } from "@/lib/shop.functions";
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart";
 
@@ -18,7 +21,9 @@ export const Route = createFileRoute("/nouveautes")({
 
 function NouveautesPage() {
   const { add } = useCart();
-  const items = products.slice().reverse().slice(0, 8);
+  const listFn = useServerFn(listProducts);
+  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
+  const items = products.filter((p) => p.isNew).length > 0 ? products.filter((p) => p.isNew) : products.slice(0, 8);
 
   return (
     <PageShell
@@ -30,7 +35,7 @@ function NouveautesPage() {
         {items.map((p) => (
           <div key={p.slug} className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card">
             <Link to="/products/$slug" params={{ slug: p.slug }} className="relative block aspect-square overflow-hidden bg-secondary">
-              <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
+              <img src={p.image || PLACEHOLDER_IMAGE} alt={p.name} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
               <span className="absolute left-2 top-2 rounded bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">Nouveau</span>
             </Link>
             <div className="flex flex-1 flex-col p-3">
@@ -43,7 +48,7 @@ function NouveautesPage() {
               </div>
               <button
                 type="button"
-                onClick={() => add(p.slug, 1)}
+                onClick={() => add(p, 1)}
                 className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
               >
                 <ShoppingCart className="h-3.5 w-3.5" /> Ajouter au panier

@@ -18,8 +18,17 @@ import { Route as CompteRouteImport } from './routes/compte'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as BientotRouteImport } from './routes/bientot'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminProduitsRouteImport } from './routes/_authenticated/admin.produits'
+import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
+import { Route as AuthenticatedAdminCommandesRouteImport } from './routes/_authenticated/admin.commandes'
+import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
+import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin.produits.$id'
 
 const PromosRoute = PromosRouteImport.update({
   id: '/promos',
@@ -66,6 +75,15 @@ const BientotRoute = BientotRouteImport.update({
   path: '/bientot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -76,9 +94,50 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminProduitsRoute =
+  AuthenticatedAdminProduitsRouteImport.update({
+    id: '/produits',
+    path: '/produits',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminParametresRoute =
+  AuthenticatedAdminParametresRouteImport.update({
+    id: '/parametres',
+    path: '/parametres',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCommandesRoute =
+  AuthenticatedAdminCommandesRouteImport.update({
+    id: '/commandes',
+    path: '/commandes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminProduitsNouveauRoute =
+  AuthenticatedAdminProduitsNouveauRouteImport.update({
+    id: '/nouveau',
+    path: '/nouveau',
+    getParentRoute: () => AuthenticatedAdminProduitsRoute,
+  } as any)
+const AuthenticatedAdminProduitsIdRoute =
+  AuthenticatedAdminProduitsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedAdminProduitsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
@@ -88,10 +147,18 @@ export interface FileRoutesByFullPath {
   '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
+  '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/produits': typeof AuthenticatedAdminProduitsRouteWithChildren
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
@@ -102,10 +169,18 @@ export interface FileRoutesByTo {
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/produits': typeof AuthenticatedAdminProduitsRouteWithChildren
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
@@ -115,12 +190,20 @@ export interface FileRoutesById {
   '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
+  '/_authenticated/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/_authenticated/admin/produits': typeof AuthenticatedAdminProduitsRouteWithChildren
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/_authenticated/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/bientot'
     | '/cart'
     | '/checkout'
@@ -130,10 +213,18 @@ export interface FileRouteTypes {
     | '/nouveautes'
     | '/order-confirmation'
     | '/promos'
+    | '/admin'
     | '/products/$slug'
+    | '/admin/commandes'
+    | '/admin/parametres'
+    | '/admin/produits'
+    | '/admin/'
+    | '/admin/produits/$id'
+    | '/admin/produits/nouveau'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/bientot'
     | '/cart'
     | '/checkout'
@@ -144,9 +235,17 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/promos'
     | '/products/$slug'
+    | '/admin/commandes'
+    | '/admin/parametres'
+    | '/admin/produits'
+    | '/admin'
+    | '/admin/produits/$id'
+    | '/admin/produits/nouveau'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/bientot'
     | '/cart'
     | '/checkout'
@@ -156,11 +255,20 @@ export interface FileRouteTypes {
     | '/nouveautes'
     | '/order-confirmation'
     | '/promos'
+    | '/_authenticated/admin'
     | '/products/$slug'
+    | '/_authenticated/admin/commandes'
+    | '/_authenticated/admin/parametres'
+    | '/_authenticated/admin/produits'
+    | '/_authenticated/admin/'
+    | '/_authenticated/admin/produits/$id'
+    | '/_authenticated/admin/produits/nouveau'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   BientotRoute: typeof BientotRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
@@ -238,6 +346,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BientotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -252,11 +374,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/produits': {
+      id: '/_authenticated/admin/produits'
+      path: '/produits'
+      fullPath: '/admin/produits'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/parametres': {
+      id: '/_authenticated/admin/parametres'
+      path: '/parametres'
+      fullPath: '/admin/parametres'
+      preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/commandes': {
+      id: '/_authenticated/admin/commandes'
+      path: '/commandes'
+      fullPath: '/admin/commandes'
+      preLoaderRoute: typeof AuthenticatedAdminCommandesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/produits/nouveau': {
+      id: '/_authenticated/admin/produits/nouveau'
+      path: '/nouveau'
+      fullPath: '/admin/produits/nouveau'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsNouveauRouteImport
+      parentRoute: typeof AuthenticatedAdminProduitsRoute
+    }
+    '/_authenticated/admin/produits/$id': {
+      id: '/_authenticated/admin/produits/$id'
+      path: '/$id'
+      fullPath: '/admin/produits/$id'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminProduitsRoute
+    }
   }
 }
 
+interface AuthenticatedAdminProduitsRouteChildren {
+  AuthenticatedAdminProduitsIdRoute: typeof AuthenticatedAdminProduitsIdRoute
+  AuthenticatedAdminProduitsNouveauRoute: typeof AuthenticatedAdminProduitsNouveauRoute
+}
+
+const AuthenticatedAdminProduitsRouteChildren: AuthenticatedAdminProduitsRouteChildren =
+  {
+    AuthenticatedAdminProduitsIdRoute: AuthenticatedAdminProduitsIdRoute,
+    AuthenticatedAdminProduitsNouveauRoute:
+      AuthenticatedAdminProduitsNouveauRoute,
+  }
+
+const AuthenticatedAdminProduitsRouteWithChildren =
+  AuthenticatedAdminProduitsRoute._addFileChildren(
+    AuthenticatedAdminProduitsRouteChildren,
+  )
+
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminCommandesRoute: typeof AuthenticatedAdminCommandesRoute
+  AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
+  AuthenticatedAdminProduitsRoute: typeof AuthenticatedAdminProduitsRouteWithChildren
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminCommandesRoute: AuthenticatedAdminCommandesRoute,
+  AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
+  AuthenticatedAdminProduitsRoute: AuthenticatedAdminProduitsRouteWithChildren,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   BientotRoute: BientotRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,

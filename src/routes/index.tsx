@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
-import { products, formatFCFA, SHOP } from "@/lib/products";
+import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { listProducts } from "@/lib/shop.functions";
 import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -49,8 +52,14 @@ function Stars({ n = 5 }: { n?: number }) {
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
+  const listFn = useServerFn(listProducts);
+  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
 
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
+  const filtered =
+    tab === "Nouveautés" ? products.filter((p) => p.isNew) :
+    tab === "En vedette" ? products.filter((p) => p.isFeatured || true) :
+    products;
 
   return (
     <div className="min-h-screen bg-background">
@@ -213,7 +222,7 @@ function Home() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {products.map((p) => {
+              {filtered.map((p) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
@@ -226,7 +235,7 @@ function Home() {
                       className="relative block aspect-square overflow-hidden bg-secondary"
                     >
                       <img
-                        src={p.image}
+                        src={p.image || PLACEHOLDER_IMAGE}
                         alt={p.name}
                         loading="lazy"
                         className="h-full w-full object-cover transition group-hover:scale-105"
@@ -265,7 +274,7 @@ function Home() {
                       )}
                       <button
                         type="button"
-                        onClick={() => add(p.slug, 1)}
+                        onClick={() => add(p, 1)}
                         className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" /> Ajouter au panier
