@@ -1,26 +1,40 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { products, formatFCFA, SHOP } from "@/lib/products";
-import { ShoppingCart, Star, Truck, ShieldCheck, Phone } from "lucide-react";
+import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
+import heroSecurity from "@/assets/hero-security.jpg.asset.json";
+import catCamera from "@/assets/cat-camera.jpg.asset.json";
+import catDoorbell from "@/assets/cat-doorbell.jpg.asset.json";
+import catLock from "@/assets/cat-lock.jpg.asset.json";
+import catSmartHome from "@/assets/cat-smarthome.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "BabiShop — Électronique livrée à Abidjan | Paiement à la livraison" },
-      { name: "description", content: "Smartphones, écouteurs, montres, ordinateurs. Commandez en ligne et payez cash à la livraison partout à Abidjan." },
-      { property: "og:title", content: "BabiShop — Électronique livrée à Abidjan" },
-      { property: "og:description", content: "Commandez et payez à la livraison partout à Abidjan." },
+      { title: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
+      { name: "description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
+      { property: "og:title", content: "BabiShop — Sécurité connectée en Côte d'Ivoire" },
+      { property: "og:description", content: "Protégez votre maison avec les meilleures solutions connectées. Paiement à la livraison." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: heroSecurity.url },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: heroSecurity.url },
     ],
   }),
   component: Home,
 });
 
-const CATEGORIES = ["Téléphones", "Audio", "Ordinateurs", "Accessoires"];
+const CATEGORIES = ["Caméras de surveillance", "Sonnettes connectées", "Serrures intelligentes", "Maison connectée"];
 const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
+
+const HERO_CATEGORIES = [
+  { label: "Caméras de surveillance", img: catCamera.url },
+  { label: "Sonnettes connectées", img: catDoorbell.url },
+  { label: "Serrures intelligentes", img: catLock.url },
+  { label: "Maison connectée", img: catSmartHome.url },
+];
 
 function Stars({ n = 5 }: { n?: number }) {
   return (
@@ -42,46 +56,86 @@ function Home() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      {/* Hero band */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-primary"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse at 30% 40%, oklch(0.72 0.15 65 / 0.35), transparent 60%), radial-gradient(ellipse at 75% 60%, oklch(0.72 0.15 65 / 0.25), transparent 55%)",
-          }}
-        />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-10 text-primary-foreground sm:py-14">
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">Paiement à la livraison</p>
-          <h1 className="max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-            L'électronique, <span className="text-accent">livrée chez vous</span>.
-          </h1>
-          <p className="max-w-xl text-primary-foreground/80">{SHOP.tagline}. Vous ne payez qu'à la réception.</p>
+      {/* Hero banner */}
+      <section className="mx-auto max-w-6xl px-4 pt-6">
+        <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: "clamp(420px, 60vw, 620px)" }}>
+          <img
+            src={heroSecurity.url}
+            alt="Équipements de sécurité connectée"
+            width={1920}
+            height={1088}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(100deg, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.65) 45%, oklch(0.15 0.02 172 / 0.35) 100%)",
+            }}
+          />
+          <div className="relative flex min-h-[420px] flex-col justify-center gap-5 px-6 py-14 text-primary-foreground sm:px-12 sm:py-20 md:max-w-2xl">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/50 bg-accent/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-accent">
+              <ShieldCheck className="h-3.5 w-3.5" /> Paiement à la livraison
+            </span>
+            <h1 className="text-3xl font-bold leading-[1.1] sm:text-5xl md:text-6xl">
+              Protégez votre maison avec les meilleures <span className="text-accent">solutions connectées</span>
+            </h1>
+            <p className="max-w-xl text-sm text-primary-foreground/85 sm:text-base">
+              Découvrez nos caméras de surveillance, sonnettes connectées, serrures intelligentes et accessoires de sécurité. Livraison rapide partout en Côte d'Ivoire.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <a
+                href="#produits"
+                className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-accent-foreground shadow-lg transition hover:brightness-110"
+              >
+                Découvrir le catalogue <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={`tel:${SHOP.phoneRaw}`}
+                className="inline-flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 bg-transparent px-6 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-primary-foreground hover:text-primary"
+              >
+                <Phone className="h-4 w-4" /> Nous contacter
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Category tiles */}
-      <section className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            { label: "Téléphones", img: products[0].image },
-            { label: "Audio", img: products[1].image },
-            { label: "Ordinateurs", img: products[3].image },
-          ].map((c) => (
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {HERO_CATEGORIES.map((c) => (
             <a
               key={c.label}
               href="#produits"
-              className="group relative flex h-32 items-center justify-center overflow-hidden rounded-lg border border-border bg-primary sm:h-40"
+              className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-xl border border-border bg-primary"
             >
-              <img src={c.img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition group-hover:opacity-50" />
-              <span className="relative rounded border-2 border-primary-foreground/80 px-6 py-2 text-lg font-bold uppercase tracking-wider text-primary-foreground">
-                {c.label}
-              </span>
+              <img
+                src={c.img}
+                alt={c.label}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to top, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.4) 55%, transparent 100%)",
+                }}
+              />
+              <div className="relative w-full p-4 text-primary-foreground">
+                <h3 className="text-sm font-bold uppercase tracking-wide sm:text-base">{c.label}</h3>
+                <span className="mt-2 inline-flex translate-y-2 items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-accent-foreground opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  Découvrir <ArrowRight className="h-3 w-3" />
+                </span>
+              </div>
             </a>
           ))}
         </div>
       </section>
+
 
       {/* Main: sidebar + grid */}
       <section id="produits" className="mx-auto max-w-6xl px-4 pb-12">
