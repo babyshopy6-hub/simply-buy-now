@@ -1,13 +1,16 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
-import { getProduct, formatFCFA, SHOP } from "@/lib/products";
+import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { useState } from "react";
 import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    const product = getProduct(params.slug);
+  loader: async ({ params }) => {
+    const product = await getProductBySlug({ data: { slug: params.slug } });
     if (!product) throw notFound();
     return { product };
   },
@@ -18,10 +21,22 @@ export const Route = createFileRoute("/products/$slug")({
           { name: "description", content: loaderData.product.description },
           { property: "og:title", content: `${loaderData.product.name} — BabiShop` },
           { property: "og:description", content: loaderData.product.description },
+          ...(loaderData.product.image
+            ? [
+                { property: "og:image", content: loaderData.product.image },
+                { name: "twitter:image", content: loaderData.product.image },
+                { name: "twitter:card", content: "summary_large_image" },
+              ]
+            : []),
         ]
       : [],
   }),
   component: ProductPage,
+  errorComponent: () => (
+    <div className="p-10 text-center">
+      Une erreur est survenue. <Link to="/" className="underline">Retour</Link>
+    </div>
+  ),
   notFoundComponent: () => (
     <div className="p-10 text-center">
       Produit introuvable. <Link to="/" className="underline">Retour</Link>
@@ -30,18 +45,23 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const initial = Route.useLoaderData().product;
+  const getFn = useServerFn(getProductBySlug);
+  // Keep fresh via query; loader primes the value.
+  const { data: product = initial } = useQuery<Product | null>({
+    queryKey: ["shop", "product", slug],
+    queryFn: () => getFn({ data: { slug } }),
+    initialData: initial,
+  });
   const { add } = useCart();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
-  const handleAdd = () => {
-    add(product.slug, qty);
-  };
-  const handleBuyNow = () => {
-    add(product.slug, qty);
-    navigate({ to: "/checkout" });
-  };
+  if (!product) return null;
+
+  const handleAdd = () => add(product, qty);
+  const handleBuyNow = () => { add(product, qty); navigate({ to: "/checkout" }); };
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,12 +70,10 @@ function ProductPage() {
         <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Retour aux produits</Link>
 
         <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
-          {/* Image */}
           <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
-            <img src={product.image} alt={product.name} width={1024} height={1024} className="h-full w-full object-cover" />
+            <img src={product.image || PLACEHOLDER_IMAGE} alt={product.name} className="h-full w-full object-cover" />
           </div>
 
-          {/* Info */}
           <div>
             {product.badge && (
               <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
@@ -78,16 +96,17 @@ function ProductPage() {
 
             <p className="mt-5 text-base text-foreground/80">{product.description}</p>
 
-            <ul className="mt-5 space-y-2">
-              {product.highlights.map((h: string) => (
-                <li key={h} className="flex items-start gap-2 text-sm">
-                  <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ul>
+            {product.highlights.length > 0 && (
+              <ul className="mt-5 space-y-2">
+                {product.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2 text-sm">
+                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-            {/* Quantity + actions */}
             <div className="mt-8 rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-4">
                 <span className="text-sm font-medium">Quantité</span>
