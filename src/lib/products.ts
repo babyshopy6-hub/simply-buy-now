@@ -94,8 +94,8 @@ export const formatFCFA = (n: number) =>
 
 export const SHOP = {
   name: "BabiShop",
-  phone: "+225 07 00 00 00 00",
-  phoneRaw: "+2250700000000",
+  phone: "+225 07 57 70 59 86",
+  phoneRaw: "+2250757705986",
   tagline: "Électronique livrée chez vous à Abidjan",
   shippingFee: 2000,
 };

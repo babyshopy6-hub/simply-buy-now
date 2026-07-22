@@ -28,7 +28,7 @@ function ContactPage() {
         <div className="space-y-4">
           {[
             { icon: Phone, title: "Téléphone", value: SHOP.phone, href: `tel:${SHOP.phoneRaw}` },
-            { icon: Mail, title: "E-mail", value: "contact@babishop.ci", href: "mailto:contact@babishop.ci" },
+            { icon: Mail, title: "E-mail", value: "babyshopy6@gmail.com", href: "mailto:babyshopy6@gmail.com" },
             { icon: MapPin, title: "Adresse", value: "Abidjan, Côte d'Ivoire" },
             { icon: Clock, title: "Horaires", value: "Lun-Sam · 8h - 19h" },
           ].map((c) => (
