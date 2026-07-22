@@ -7,13 +7,13 @@ import wordmark from "@/assets/babishop-wordmark.png";
 
 const NAV = [
   { label: "Accueil", to: "/" },
-  { label: "Promos", to: "/" },
-  { label: "Livraison", to: "/" },
-  { label: "Nouveautés", to: "/" },
-  { label: "Bientôt", to: "/" },
-  { label: "Mon compte", to: "/" },
-  { label: "Contact", to: "/" },
-];
+  { label: "Promos", to: "/promos" },
+  { label: "Livraison", to: "/livraison" },
+  { label: "Nouveautés", to: "/nouveautes" },
+  { label: "Bientôt", to: "/bientot" },
+  { label: "Mon compte", to: "/compte" },
+  { label: "Contact", to: "/contact" },
+] as const;
 
 export function SiteHeader() {
   const { count } = useCart();
@@ -75,13 +75,13 @@ export function SiteHeader() {
             <Menu className="h-5 w-5" /> Menu
           </button>
           <ul className="hidden gap-1 md:flex">
-            {NAV.map((item, i) => (
+            {NAV.map((item) => (
               <li key={item.label}>
                 <Link
                   to={item.to}
-                  className={`inline-block px-4 py-3 text-sm font-bold uppercase tracking-wide transition hover:bg-primary hover:text-primary-foreground ${
-                    i === 0 ? "bg-primary text-primary-foreground" : ""
-                  }`}
+                  activeOptions={{ exact: true }}
+                  activeProps={{ className: "bg-primary text-primary-foreground" }}
+                  className="inline-block px-4 py-3 text-sm font-bold uppercase tracking-wide transition hover:bg-primary hover:text-primary-foreground"
                 >
                   {item.label}
                 </Link>
