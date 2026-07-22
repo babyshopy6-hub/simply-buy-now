@@ -11,8 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PromosRouteImport } from './routes/promos'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as NouveautesRouteImport } from './routes/nouveautes'
+import { Route as LivraisonRouteImport } from './routes/livraison'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CompteRouteImport } from './routes/compte'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as BientotRouteImport } from './routes/bientot'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 
@@ -26,6 +31,26 @@ const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   path: '/order-confirmation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NouveautesRoute = NouveautesRouteImport.update({
+  id: '/nouveautes',
+  path: '/nouveautes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LivraisonRoute = LivraisonRouteImport.update({
+  id: '/livraison',
+  path: '/livraison',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompteRoute = CompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
@@ -34,6 +59,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BientotRoute = BientotRouteImport.update({
+  id: '/bientot',
+  path: '/bientot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -49,16 +79,26 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/compte': typeof CompteRoute
+  '/contact': typeof ContactRoute
+  '/livraison': typeof LivraisonRoute
+  '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/compte': typeof CompteRoute
+  '/contact': typeof ContactRoute
+  '/livraison': typeof LivraisonRoute
+  '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -66,8 +106,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bientot': typeof BientotRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/compte': typeof CompteRoute
+  '/contact': typeof ContactRoute
+  '/livraison': typeof LivraisonRoute
+  '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -76,24 +121,39 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bientot'
     | '/cart'
     | '/checkout'
+    | '/compte'
+    | '/contact'
+    | '/livraison'
+    | '/nouveautes'
     | '/order-confirmation'
     | '/promos'
     | '/products/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bientot'
     | '/cart'
     | '/checkout'
+    | '/compte'
+    | '/contact'
+    | '/livraison'
+    | '/nouveautes'
     | '/order-confirmation'
     | '/promos'
     | '/products/$slug'
   id:
     | '__root__'
     | '/'
+    | '/bientot'
     | '/cart'
     | '/checkout'
+    | '/compte'
+    | '/contact'
+    | '/livraison'
+    | '/nouveautes'
     | '/order-confirmation'
     | '/promos'
     | '/products/$slug'
@@ -101,8 +161,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BientotRoute: typeof BientotRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  CompteRoute: typeof CompteRoute
+  ContactRoute: typeof ContactRoute
+  LivraisonRoute: typeof LivraisonRoute
+  NouveautesRoute: typeof NouveautesRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
@@ -124,6 +189,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nouveautes': {
+      id: '/nouveautes'
+      path: '/nouveautes'
+      fullPath: '/nouveautes'
+      preLoaderRoute: typeof NouveautesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/livraison': {
+      id: '/livraison'
+      path: '/livraison'
+      fullPath: '/livraison'
+      preLoaderRoute: typeof LivraisonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compte': {
+      id: '/compte'
+      path: '/compte'
+      fullPath: '/compte'
+      preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout': {
       id: '/checkout'
       path: '/checkout'
@@ -136,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bientot': {
+      id: '/bientot'
+      path: '/bientot'
+      fullPath: '/bientot'
+      preLoaderRoute: typeof BientotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -157,8 +257,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BientotRoute: BientotRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  CompteRoute: CompteRoute,
+  ContactRoute: ContactRoute,
+  LivraisonRoute: LivraisonRoute,
+  NouveautesRoute: NouveautesRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
