@@ -122,6 +122,7 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          documents: Json
           highlights: string[]
           id: string
           image_url: string | null
@@ -141,6 +142,7 @@ export type Database = {
           category: string
           created_at?: string
           description?: string
+          documents?: Json
           highlights?: string[]
           id?: string
           image_url?: string | null
@@ -160,6 +162,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          documents?: Json
           highlights?: string[]
           id?: string
           image_url?: string | null

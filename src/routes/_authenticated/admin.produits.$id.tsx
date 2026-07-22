@@ -31,12 +31,17 @@ function EditProduct() {
   if (isLoading) return <p className="text-muted-foreground">Chargement...</p>;
   if (!data) return <p>Introuvable.</p>;
 
+  const initial = {
+    ...data,
+    documents: Array.isArray(data.documents) ? (data.documents as any) : [],
+  };
+
   return (
     <div className="space-y-4">
       <Link to="/admin/produits" className="text-sm text-muted-foreground hover:text-accent">← Retour</Link>
       <h1 className="text-2xl font-bold">Modifier : {data.name}</h1>
       <ProductForm
-        initial={data}
+        initial={initial}
         onSubmit={(v) => mut.mutate(v)}
         submitting={mut.isPending}
         error={mut.error?.message}

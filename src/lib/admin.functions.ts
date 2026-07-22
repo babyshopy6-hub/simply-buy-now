@@ -24,6 +24,13 @@ const urlish = z.string().refine((s) => /^https?:\/\//.test(s) || s.startsWith("
   message: "URL invalide (doit commencer par http(s):// ou /)",
 });
 
+const productDocument = z.object({
+  name: z.string().min(1),
+  url: urlish,
+  size: z.number().int().nonnegative(),
+  type: z.string().min(1),
+});
+
 const productInput = z.object({
   slug: z.string().min(1).regex(/^[a-z0-9-]+$/, "slug: lowercase, digits, dashes only"),
   name: z.string().min(1),
@@ -33,6 +40,7 @@ const productInput = z.object({
   old_price: z.number().int().nonnegative().nullable().optional(),
   image_url: urlish.nullable().optional(),
   images: z.array(urlish).default([]),
+  documents: z.array(productDocument).default([]),
   stock: z.number().int().nonnegative().default(0),
   badge: z.string().nullable().optional(),
   highlights: z.array(z.string()).default([]),
