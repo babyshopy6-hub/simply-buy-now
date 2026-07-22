@@ -141,7 +141,7 @@ function Home() {
       <section id="produits" className="mx-auto max-w-6xl px-4 pb-12">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
           {/* Sidebar */}
-          <aside className="space-y-6">
+          <aside className="hidden space-y-6 md:block">
             <div className="overflow-hidden rounded-lg border border-border">
               <h3 className="bg-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-foreground">
                 Catégories
@@ -212,7 +212,7 @@ function Home() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {products.map((p) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
