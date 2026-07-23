@@ -95,7 +95,7 @@ const orderInput = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
   .handler(async ({ data }) => {
-    const supabaseAdmin = serverClient();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const subtotal = data.items.reduce((s, i) => s + i.price * i.qty, 0);
     const total = subtotal + data.shipping_fee;
     const orderNumber = "BS-" + Date.now().toString().slice(-8);
