@@ -1,5 +1,23 @@
 import { useRef, useState, type FormEvent, type DragEvent, type ChangeEvent } from "react";
-import { Upload, X, FileText, Image as ImageIcon, Loader2 } from "lucide-react";
+import {
+  Upload,
+  X,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Tag,
+  Bold,
+  Italic,
+  Underline,
+  AlignLeft,
+  Link as LinkIcon,
+  Video,
+  MoreHorizontal,
+  Code,
+  Pencil,
+  Info,
+  Share2,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type ProductDocument = { name: string; url: string; size: number; type: string };
@@ -32,7 +50,7 @@ const DOC_TYPES = [
 ];
 const IMAGE_MAX = 5 * 1024 * 1024;
 const DOC_MAX = 10 * 1024 * 1024;
-const SIGNED_URL_TTL = 60 * 60 * 24 * 365 * 50; // ~50 ans
+const SIGNED_URL_TTL = 60 * 60 * 24 * 365 * 50;
 
 function formatSize(n: number) {
   if (n < 1024) return `${n} o`;
@@ -57,16 +75,41 @@ async function uploadOne(file: File, folder: "images" | "documents") {
   return signed.signedUrl;
 }
 
+/* ---------- Reusable UI ---------- */
+
+function Card({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-xl border border-border bg-white p-5 shadow-sm ${className}`}>
+      {(title || action) && (
+        <header className="mb-4 flex items-center justify-between">
+          {title && <h2 className="text-sm font-semibold text-foreground">{title}</h2>}
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+const inputCls =
+  "w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
+
+const selectCls = inputCls + " appearance-none pr-8";
+
+/* ---------- Component ---------- */
+
 export function ProductForm({
   initial,
   onSubmit,
   submitting,
   error,
+  mode = "create",
 }: {
   initial?: Partial<ProductFormValues>;
   onSubmit: (values: ProductFormValues) => void;
   submitting?: boolean;
   error?: string;
+  mode?: "create" | "edit";
 }) {
   const [images, setImages] = useState<string[]>(() => {
     const list: string[] = [];
@@ -78,8 +121,10 @@ export function ProductForm({
   const [highlights, setHighlights] = useState((initial?.highlights ?? []).join("\n"));
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const imgDropRef = useRef<HTMLDivElement>(null);
-  const docDropRef = useRef<HTMLDivElement>(null);
+  const [isActive, setIsActive] = useState(initial?.is_active ?? true);
+  const [isFeatured, setIsFeatured] = useState(initial?.is_featured ?? false);
+  const [isNew, setIsNew] = useState(initial?.is_new ?? false);
+  const [trackStock, setTrackStock] = useState(true);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
 
@@ -180,185 +225,311 @@ export function ProductForm({
       stock: Number(f.get("stock") || 0),
       badge: String(f.get("badge") || "").trim() || null,
       highlights: highlights.split("\n").map((s) => s.trim()).filter(Boolean),
-      is_new: f.get("is_new") === "on",
-      is_featured: f.get("is_featured") === "on",
-      is_active: f.get("is_active") === "on",
+      is_new: isNew,
+      is_featured: isFeatured,
+      is_active: isActive,
     };
     onSubmit(values);
   }
 
-  const input = "mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent";
+  const title = mode === "edit" ? "Modifier le produit" : "Ajouter un produit";
 
   return (
-    <form onSubmit={handle} className="space-y-6 rounded-xl border border-border bg-card p-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label className="text-sm font-medium">Nom *</label>
-          <input name="name" required defaultValue={initial?.name ?? ""} className={input} />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Slug (URL)</label>
-          <input name="slug" defaultValue={initial?.slug ?? ""} className={input} placeholder="auto depuis le nom si vide" />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Catégorie *</label>
-          <input name="category" required defaultValue={initial?.category ?? ""} className={input} />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Badge (optionnel)</label>
-          <input name="badge" defaultValue={initial?.badge ?? ""} className={input} placeholder="Promo, Nouveau..." />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Prix (FCFA) *</label>
-          <input name="price" type="number" min={0} required defaultValue={initial?.price ?? 0} className={input} />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Ancien prix (barré)</label>
-          <input name="old_price" type="number" min={0} defaultValue={initial?.old_price ?? ""} className={input} />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Stock</label>
-          <input name="stock" type="number" min={0} defaultValue={initial?.stock ?? 0} className={input} />
-        </div>
+    <form onSubmit={handle} className="space-y-6">
+      {/* Breadcrumb / title */}
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Tag className="h-4 w-4 text-accent" />
+        <span>Produits</span>
+        <span>›</span>
+        <span className="font-semibold text-foreground text-base">{title}</span>
       </div>
 
-      <div>
-        <label className="text-sm font-medium">Description</label>
-        <textarea name="description" rows={3} defaultValue={initial?.description ?? ""} className={input} />
-      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* -------- Main column -------- */}
+        <div className="space-y-6 lg:col-span-2">
+          {/* Titre + description */}
+          <Card>
+            <label className="text-sm font-medium">Titre</label>
+            <input
+              name="name"
+              required
+              defaultValue={initial?.name ?? ""}
+              placeholder="T-shirt à manches courtes"
+              className={`${inputCls} mt-1`}
+            />
 
-      {/* Images upload */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <label className="text-sm font-semibold">Images du produit</label>
-          <span className="text-xs text-muted-foreground">JPG, PNG, GIF, WEBP, SVG — 5 Mo max</span>
-        </div>
-        <div
-          ref={imgDropRef}
-          onDrop={onDrop("img")}
-          onDragOver={onDragOver}
-          onClick={() => imgInput.current?.click()}
-          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-background/50 px-4 py-8 text-center hover:border-accent"
-        >
-          <Upload className="h-6 w-6 text-accent" />
-          <p className="text-sm font-medium">Glissez-déposez vos images ici</p>
-          <p className="text-xs text-muted-foreground">ou cliquez pour parcourir</p>
-          <input
-            ref={imgInput}
-            type="file"
-            accept={IMAGE_TYPES.join(",")}
-            multiple
-            className="hidden"
-            onChange={(e: ChangeEvent<HTMLInputElement>) => e.target.files && handleImageFiles(e.target.files)}
-          />
-        </div>
-        {images.length > 0 && (
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {images.map((url, i) => (
-              <div key={url} className="group relative aspect-square overflow-hidden rounded-lg border border-border">
-                <img src={url} alt="" className="h-full w-full object-cover" />
-                {i === 0 && (
-                  <span className="absolute left-1 top-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-foreground">
-                    Principale
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setImages((p) => p.filter((_, idx) => idx !== i))}
-                  className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white opacity-0 transition group-hover:opacity-100"
-                  aria-label="Supprimer l'image"
-                >
-                  <X className="h-3 w-3" />
-                </button>
+            <div className="mt-5">
+              <label className="text-sm font-medium">Description</label>
+              <div className="mt-1 overflow-hidden rounded-lg border border-input bg-white">
+                {/* Toolbar (visuel Shopify) */}
+                <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/30 px-2 py-1.5 text-muted-foreground">
+                  <button type="button" className="rounded p-1.5 hover:bg-muted" aria-label="IA"><span className="text-xs">✨</span></button>
+                  <select className="rounded bg-transparent px-2 py-1 text-xs outline-none">
+                    <option>Paragraphe</option>
+                    <option>Titre 1</option>
+                    <option>Titre 2</option>
+                  </select>
+                  <span className="mx-1 h-4 w-px bg-border" />
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Bold className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Italic className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Underline className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><span className="text-xs font-semibold">A</span></button>
+                  <span className="mx-1 h-4 w-px bg-border" />
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><AlignLeft className="h-3.5 w-3.5" /></button>
+                  <span className="mx-1 h-4 w-px bg-border" />
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><LinkIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Video className="h-3.5 w-3.5" /></button>
+                  <span className="mx-1 h-4 w-px bg-border" />
+                  <button type="button" className="ml-auto rounded p-1.5 hover:bg-muted"><MoreHorizontal className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Code className="h-3.5 w-3.5" /></button>
+                </div>
+                <textarea
+                  name="description"
+                  rows={7}
+                  defaultValue={initial?.description ?? ""}
+                  className="w-full resize-y bg-white px-3 py-2 text-sm outline-none"
+                />
               </div>
-            ))}
-          </div>
-        )}
-        <p className="mt-2 text-xs text-muted-foreground">
-          <ImageIcon className="mr-1 inline h-3 w-3" />
-          La première image est utilisée comme visuel principal.
-        </p>
+            </div>
+          </Card>
+
+          {/* Supports multimédias */}
+          <Card title="Supports multimédias" action={
+            <button type="button" onClick={() => imgInput.current?.click()} className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium hover:bg-muted">
+              Importer
+            </button>
+          }>
+            <div
+              onDrop={onDrop("img")}
+              onDragOver={onDragOver}
+              onClick={() => imgInput.current?.click()}
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/20 px-4 py-10 text-center hover:border-accent hover:bg-muted/30"
+            >
+              <div className="flex items-center gap-3">
+                <span className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium">Importer</span>
+                <span className="text-sm text-muted-foreground">Sélectionner un fichier existant</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Accepte les images (JPG, PNG, GIF, WEBP, SVG — 5 Mo max)</p>
+              <input
+                ref={imgInput}
+                type="file"
+                accept={IMAGE_TYPES.join(",")}
+                multiple
+                className="hidden"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => e.target.files && handleImageFiles(e.target.files)}
+              />
+            </div>
+            {images.length > 0 && (
+              <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                {images.map((url, i) => (
+                  <div key={url} className="group relative aspect-square overflow-hidden rounded-lg border border-border">
+                    <img src={url} alt="" className="h-full w-full object-cover" />
+                    {i === 0 && (
+                      <span className="absolute left-1 top-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-foreground">
+                        Principale
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setImages((p) => p.filter((_, idx) => idx !== i))}
+                      className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white opacity-0 transition group-hover:opacity-100"
+                      aria-label="Supprimer l'image"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              <ImageIcon className="mr-1 inline h-3 w-3" />
+              La première image est utilisée comme visuel principal.
+            </p>
+          </Card>
+
+          {/* Catégorie */}
+          <Card title="Catégorie">
+            <input
+              name="category"
+              required
+              defaultValue={initial?.category ?? ""}
+              placeholder="Choisir une catégorie de produits"
+              className={inputCls}
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Détermine les filtres et l'organisation dans la boutique.
+            </p>
+          </Card>
+
+          {/* Prix */}
+          <Card title="Prix">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Prix *</label>
+                <div className="relative mt-1">
+                  <input name="price" type="number" min={0} required defaultValue={initial?.price ?? 0} className={`${inputCls} pr-14`} />
+                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">FCFA</span>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Ancien prix (barré)</label>
+                <div className="relative mt-1">
+                  <input name="old_price" type="number" min={0} defaultValue={initial?.old_price ?? ""} className={`${inputCls} pr-14`} />
+                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">FCFA</span>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Stock */}
+          <Card title="Stock" action={
+            <label className="flex cursor-pointer items-center gap-2 text-xs">
+              <span className="text-muted-foreground">Stock suivi</span>
+              <span
+                onClick={() => setTrackStock((v) => !v)}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition ${trackStock ? "bg-primary" : "bg-muted"}`}
+              >
+                <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${trackStock ? "translate-x-4" : "translate-x-0.5"}`} />
+              </span>
+            </label>
+          }>
+            <div className="rounded-lg border border-border">
+              <div className="flex items-center justify-between border-b border-border bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground">
+                <span>Emplacement de la boutique</span>
+                <span>Quantité</span>
+              </div>
+              <div className="flex items-center justify-between px-3 py-2">
+                <span className="text-sm">BabiShop — Abidjan</span>
+                <input name="stock" type="number" min={0} defaultValue={initial?.stock ?? 0} className="w-24 rounded-md border border-input bg-white px-2 py-1 text-right text-sm outline-none focus:border-accent" />
+              </div>
+            </div>
+          </Card>
+
+          {/* Documents joints */}
+          <Card title="Documents joints" action={<span className="text-xs text-muted-foreground">PDF, DOC, XLS — 10 Mo max</span>}>
+            <div
+              onDrop={onDrop("doc")}
+              onDragOver={onDragOver}
+              onClick={() => docInput.current?.click()}
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/20 px-4 py-6 text-center hover:border-accent"
+            >
+              <FileText className="h-5 w-5 text-accent" />
+              <p className="text-sm">Glissez-déposez vos documents ou <span className="font-medium text-accent">parcourir</span></p>
+              <input
+                ref={docInput}
+                type="file"
+                accept={DOC_TYPES.join(",")}
+                multiple
+                className="hidden"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => e.target.files && handleDocFiles(e.target.files)}
+              />
+            </div>
+            {documents.length > 0 && (
+              <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
+                {documents.map((d, i) => (
+                  <li key={d.url} className="flex items-center gap-3 px-3 py-2 text-sm">
+                    <FileText className="h-4 w-4 text-accent" />
+                    <a href={d.url} target="_blank" rel="noopener noreferrer" className="flex-1 truncate hover:underline">
+                      {d.name}
+                    </a>
+                    <span className="text-xs text-muted-foreground">{formatSize(d.size)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setDocuments((p) => p.filter((_, idx) => idx !== i))}
+                      className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      aria-label="Retirer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Points forts */}
+          <Card title="Points forts" action={<span className="text-xs text-muted-foreground">un par ligne</span>}>
+            <textarea rows={4} value={highlights} onChange={(e) => setHighlights(e.target.value)} className={inputCls} placeholder="Ex: Étanche&#10;Autonomie 24h&#10;Garantie 2 ans" />
+          </Card>
+
+          {/* Aperçu SEO */}
+          <Card title="Aperçu sur les moteurs de recherche" action={<Pencil className="h-4 w-4 text-muted-foreground" />}>
+            <p className="mb-3 text-xs text-muted-foreground">
+              Ajoutez un titre et une URL pour voir comment ce produit apparaît sur Google.
+            </p>
+            <label className="text-xs font-medium text-muted-foreground">URL (slug)</label>
+            <input name="slug" defaultValue={initial?.slug ?? ""} className={`${inputCls} mt-1`} placeholder="auto depuis le nom si vide" />
+          </Card>
+        </div>
+
+        {/* -------- Sidebar -------- */}
+        <aside className="space-y-6">
+          {/* Statut */}
+          <Card title="Statut">
+            <div className="relative">
+              <select
+                value={isActive ? "actif" : "brouillon"}
+                onChange={(e) => setIsActive(e.target.value === "actif")}
+                className={selectCls}
+              >
+                <option value="actif">Actif</option>
+                <option value="brouillon">Brouillon</option>
+              </select>
+            </div>
+          </Card>
+
+          {/* Publication */}
+          <Card title="Publication" action={<Share2 className="h-4 w-4 text-muted-foreground" />}>
+            <div className="space-y-2 text-sm">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-white p-2.5 hover:bg-muted/40">
+                <span>En vedette (accueil)</span>
+                <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="h-4 w-4 accent-accent" />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-white p-2.5 hover:bg-muted/40">
+                <span>Nouveauté</span>
+                <input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} className="h-4 w-4 accent-accent" />
+              </label>
+            </div>
+          </Card>
+
+          {/* Organisation */}
+          <Card title="Organisation du produit" action={<Info className="h-4 w-4 text-muted-foreground" />}>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Badge</label>
+                <input name="badge" defaultValue={initial?.badge ?? ""} placeholder="Promo, Nouveau…" className={`${inputCls} mt-1`} />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Balises</label>
+                <input placeholder="Ajouter balises (bientôt)" disabled className={`${inputCls} mt-1 cursor-not-allowed opacity-60`} />
+              </div>
+            </div>
+          </Card>
+
+          {/* Modèle */}
+          <Card title="Modèle de thème">
+            <select className={selectCls} defaultValue="default">
+              <option value="default">Modèle par défaut : Produit</option>
+            </select>
+          </Card>
+        </aside>
       </div>
 
-      {/* Documents upload */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <label className="text-sm font-semibold">Documents joints (notice, garantie...)</label>
-          <span className="text-xs text-muted-foreground">PDF, DOC, DOCX, XLS, XLSX — 10 Mo max</span>
-        </div>
-        <div
-          ref={docDropRef}
-          onDrop={onDrop("doc")}
-          onDragOver={onDragOver}
-          onClick={() => docInput.current?.click()}
-          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-background/50 px-4 py-6 text-center hover:border-accent"
-        >
-          <FileText className="h-6 w-6 text-accent" />
-          <p className="text-sm font-medium">Glissez-déposez vos documents ici</p>
-          <p className="text-xs text-muted-foreground">ou cliquez pour parcourir</p>
-          <input
-            ref={docInput}
-            type="file"
-            accept={DOC_TYPES.join(",")}
-            multiple
-            className="hidden"
-            onChange={(e: ChangeEvent<HTMLInputElement>) => e.target.files && handleDocFiles(e.target.files)}
-          />
-        </div>
-        {documents.length > 0 && (
-          <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
-            {documents.map((d, i) => (
-              <li key={d.url} className="flex items-center gap-3 px-3 py-2 text-sm">
-                <FileText className="h-4 w-4 text-accent" />
-                <a href={d.url} target="_blank" rel="noopener noreferrer" className="flex-1 truncate hover:underline">
-                  {d.name}
-                </a>
-                <span className="text-xs text-muted-foreground">{formatSize(d.size)}</span>
-                <button
-                  type="button"
-                  onClick={() => setDocuments((p) => p.filter((_, idx) => idx !== i))}
-                  className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  aria-label="Retirer le document"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
+      {/* Footer actions */}
       {uploading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Upload en cours...
         </p>
       )}
       {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
-
-      <div>
-        <label className="text-sm font-medium">Points forts (un par ligne)</label>
-        <textarea rows={3} value={highlights} onChange={(e) => setHighlights(e.target.value)} className={input} />
-      </div>
-
-      <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="is_active" defaultChecked={initial?.is_active ?? true} /> Actif (visible sur la boutique)
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="is_featured" defaultChecked={initial?.is_featured ?? false} /> En vedette
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="is_new" defaultChecked={initial?.is_new ?? false} /> Nouveauté
-        </label>
-      </div>
-
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <div className="flex justify-end gap-2">
+      <div className="sticky bottom-0 z-10 -mx-6 flex justify-end gap-2 border-t border-border bg-background/95 px-6 py-3 backdrop-blur">
         <button
           type="submit"
           disabled={submitting || uploading}
-          className="rounded-lg bg-primary px-5 py-2 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+          className="rounded-lg bg-primary px-5 py-2 font-semibold text-primary-foreground shadow hover:opacity-90 disabled:opacity-60"
         >
           {submitting ? "Enregistrement..." : "Enregistrer"}
         </button>
