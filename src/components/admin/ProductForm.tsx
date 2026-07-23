@@ -125,8 +125,45 @@ export function ProductForm({
   const [isFeatured, setIsFeatured] = useState(initial?.is_featured ?? false);
   const [isNew, setIsNew] = useState(initial?.is_new ?? false);
   const [trackStock, setTrackStock] = useState(true);
+  const [description, setDescription] = useState<string>(initial?.description ?? "");
+  const [showHtml, setShowHtml] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
+      editorRef.current.innerHTML = description || "";
+    }
+  }, [showHtml]);
+
+  function exec(cmd: string, value?: string) {
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, value);
+    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+  }
+
+  function onEditorInput() {
+    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+  }
+
+  function promptLink() {
+    const url = window.prompt("URL du lien", "https://");
+    if (url) exec("createLink", url);
+  }
+  function promptImage() {
+    const url = window.prompt("URL de l'image", "https://");
+    if (url) exec("insertImage", url);
+  }
+  function promptVideo() {
+    const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
+    if (!url) return;
+    const html = `<div class="my-2"><iframe src="${url}" class="w-full aspect-video rounded" allowfullscreen></iframe></div>`;
+    exec("insertHTML", html);
+  }
+  function setBlock(tag: string) {
+    exec("formatBlock", tag);
+  }
 
   async function handleImageFiles(files: FileList | File[]) {
     setUploadError(null);
