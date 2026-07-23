@@ -391,7 +391,27 @@ export function ProductForm({
                   <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Choisir depuis la bibliothèque"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button
+                    type="button"
+                    onClick={() => { saveSelection(); descImgInput.current?.click(); }}
+                    disabled={descUploading}
+                    className="rounded p-1.5 hover:bg-muted disabled:opacity-50"
+                    title="Importer une image depuis mon ordinateur"
+                  >
+                    {descUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  </button>
+                  <input
+                    ref={descImgInput}
+                    type="file"
+                    accept={IMAGE_TYPES.join(",")}
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files) uploadAndInsertFromDesc(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
                   <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
