@@ -94,7 +94,10 @@ function ProductPage() {
               {product.stock > 0 ? `En stock (${product.stock} disponibles)` : "Rupture"}
             </p>
 
-            <p className="mt-5 text-base text-foreground/80">{product.description}</p>
+            <div
+              className="product-description mt-5 text-base text-foreground/80"
+              dangerouslySetInnerHTML={{ __html: product.description || "" }}
+            />
 
             {product.highlights.length > 0 && (
               <ul className="mt-5 space-y-2">
