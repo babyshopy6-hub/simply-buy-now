@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
+import { META_PIXEL_ID, META_PIXEL_SCRIPT, META_PIXEL_NOSCRIPT, metaPixel } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
