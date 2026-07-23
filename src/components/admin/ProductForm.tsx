@@ -431,6 +431,8 @@ export function ProductForm({
                     suppressContentEditableWarning
                     onInput={onEditorInput}
                     onBlur={onEditorInput}
+                    onKeyUp={saveSelection}
+                    onMouseUp={saveSelection}
                     dangerouslySetInnerHTML={{ __html: initial?.description ?? "" }}
                     className="prose prose-sm min-h-[180px] max-w-none px-3 py-2 text-sm outline-none [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic"
                   />
