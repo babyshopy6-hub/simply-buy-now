@@ -83,6 +83,16 @@ function CheckoutPage() {
           total: result.total,
         }));
       } catch {}
+      metaPixel.purchase({
+        orderNumber: result.orderNumber,
+        total: result.total,
+        items: detailed.map((d) => ({
+          slug: d.product.slug,
+          name: d.product.name,
+          price: d.product.price,
+          qty: d.qty,
+        })),
+      });
       clear();
       navigate({ to: "/order-confirmation", search: { n: result.orderNumber } });
     } catch (err) {
