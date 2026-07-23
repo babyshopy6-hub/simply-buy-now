@@ -441,7 +441,17 @@ export function ProductForm({
                       e.target.value = "";
                     }}
                   />
-                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
+                  <input
+                    ref={descVideoInput}
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files) uploadAndInsertVideo(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo (URL ou fichier)"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => setShowHtml((v) => !v)} className={`rounded p-1.5 hover:bg-muted ${showHtml ? "bg-muted text-foreground" : ""}`} title="Afficher le HTML"><Code className="h-3.5 w-3.5" /></button>
