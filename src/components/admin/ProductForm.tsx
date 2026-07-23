@@ -134,6 +134,7 @@ export function ProductForm({
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const descImgInput = useRef<HTMLInputElement>(null);
+  const descVideoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
@@ -214,11 +215,39 @@ export function ProductForm({
     }
   }
   function promptVideo() {
-    const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
-    if (!url) return;
-    const html = `<div class="my-2"><iframe src="${url}" class="w-full aspect-video rounded" allowfullscreen></iframe></div>`;
+    const url = window.prompt("URL vidéo (YouTube/Vimeo embed) — laissez vide pour importer un fichier", "https://");
+    if (url === null) return;
+    if (url === "" || url === "https://") {
+      descVideoInput.current?.click();
+      return;
+    }
+    const html = `<div class="my-4"><iframe src="${url}" class="w-full aspect-video rounded-xl" allowfullscreen></iframe></div>`;
     exec("insertHTML", html);
   }
+  async function uploadAndInsertVideo(files: FileList | File[]) {
+    const arr = Array.from(files).filter((f) => f.type.startsWith("video/") && f.size <= 50 * 1024 * 1024);
+    if (arr.length === 0) {
+      setUploadError("Vidéo non supportée ou > 50 Mo");
+      return;
+    }
+    setUploadError(null);
+    setDescUploading(true);
+    try {
+      for (const f of arr) {
+        const url = await uploadOne(f, "images");
+        const html = `<div class="my-4"><video src="${url}" controls class="w-full rounded-xl"></video></div>`;
+        restoreSelection();
+        const ok = document.execCommand("insertHTML", false, html);
+        if (!ok && editorRef.current) editorRef.current.insertAdjacentHTML("beforeend", html);
+        if (editorRef.current) setDescription(editorRef.current.innerHTML);
+      }
+    } catch (e: any) {
+      setUploadError(e?.message ?? "Échec de l'upload");
+    } finally {
+      setDescUploading(false);
+    }
+  }
+
   function setBlock(tag: string) {
     exec("formatBlock", tag);
   }
@@ -412,7 +441,17 @@ export function ProductForm({
                       e.target.value = "";
                     }}
                   />
-                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
+                  <input
+                    ref={descVideoInput}
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files) uploadAndInsertVideo(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo (URL ou fichier)"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => setShowHtml((v) => !v)} className={`rounded p-1.5 hover:bg-muted ${showHtml ? "bg-muted text-foreground" : ""}`} title="Afficher le HTML"><Code className="h-3.5 w-3.5" /></button>
