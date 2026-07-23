@@ -7,6 +7,7 @@ import { listProducts } from "@/lib/shop.functions";
 import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
+import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
 import catCamera from "@/assets/cat-camera.jpg.asset.json";
 import catDoorbell from "@/assets/cat-doorbell.jpg.asset.json";
