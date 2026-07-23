@@ -127,7 +127,9 @@ export function ProductForm({
   const [trackStock, setTrackStock] = useState(true);
   const [description, setDescription] = useState<string>(initial?.description ?? "");
   const [showHtml, setShowHtml] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
 
@@ -136,6 +138,22 @@ export function ProductForm({
       editorRef.current.innerHTML = description || "";
     }
   }, [showHtml]);
+
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editorRef.current?.contains(sel.anchorNode)) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    }
+  }
+  function restoreSelection() {
+    editorRef.current?.focus();
+    const range = savedRangeRef.current;
+    if (range) {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }
 
   function exec(cmd: string, value?: string) {
     editorRef.current?.focus();
@@ -151,9 +169,18 @@ export function ProductForm({
     const url = window.prompt("URL du lien", "https://");
     if (url) exec("createLink", url);
   }
-  function promptImage() {
-    const url = window.prompt("URL de l'image", "https://");
-    if (url) exec("insertImage", url);
+  function openImagePicker() {
+    saveSelection();
+    setPickerOpen(true);
+  }
+  function insertImagesIntoEditor(urls: string[]) {
+    if (urls.length === 0) return;
+    restoreSelection();
+    const html = urls
+      .map((u) => `<img src="${u}" alt="" class="my-2 max-w-full rounded-md" />`)
+      .join("");
+    document.execCommand("insertHTML", false, html);
+    if (editorRef.current) setDescription(editorRef.current.innerHTML);
   }
   function promptVideo() {
     const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
