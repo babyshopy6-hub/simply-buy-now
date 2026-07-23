@@ -127,7 +127,9 @@ export function ProductForm({
   const [trackStock, setTrackStock] = useState(true);
   const [description, setDescription] = useState<string>(initial?.description ?? "");
   const [showHtml, setShowHtml] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
 
@@ -136,6 +138,22 @@ export function ProductForm({
       editorRef.current.innerHTML = description || "";
     }
   }, [showHtml]);
+
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editorRef.current?.contains(sel.anchorNode)) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    }
+  }
+  function restoreSelection() {
+    editorRef.current?.focus();
+    const range = savedRangeRef.current;
+    if (range) {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }
 
   function exec(cmd: string, value?: string) {
     editorRef.current?.focus();
@@ -151,9 +169,18 @@ export function ProductForm({
     const url = window.prompt("URL du lien", "https://");
     if (url) exec("createLink", url);
   }
-  function promptImage() {
-    const url = window.prompt("URL de l'image", "https://");
-    if (url) exec("insertImage", url);
+  function openImagePicker() {
+    saveSelection();
+    setPickerOpen(true);
+  }
+  function insertImagesIntoEditor(urls: string[]) {
+    if (urls.length === 0) return;
+    restoreSelection();
+    const html = urls
+      .map((u) => `<img src="${u}" alt="" class="my-2 max-w-full rounded-md" />`)
+      .join("");
+    document.execCommand("insertHTML", false, html);
+    if (editorRef.current) setDescription(editorRef.current.innerHTML);
   }
   function promptVideo() {
     const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
@@ -333,7 +360,7 @@ export function ProductForm({
                   <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={promptImage} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
@@ -601,6 +628,227 @@ export function ProductForm({
           {submitting ? "Enregistrement..." : "Enregistrer"}
         </button>
       </div>
+
+      {pickerOpen && (
+        <ImagePickerModal
+          onClose={() => setPickerOpen(false)}
+          onConfirm={(urls) => {
+            setPickerOpen(false);
+            insertImagesIntoEditor(urls);
+          }}
+        />
+      )}
     </form>
+  );
+}
+
+/* ---------- Image Picker Modal ---------- */
+
+type LibraryImage = { path: string; name: string; url: string; size: number; ext: string };
+
+function ImagePickerModal({
+  onClose,
+  onConfirm,
+}: {
+  onClose: () => void;
+  onConfirm: (urls: string[]) => void;
+}) {
+  const [items, setItems] = useState<LibraryImage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error } = await supabase.storage
+        .from("products")
+        .list("images", { limit: 200, sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw new Error(error.message);
+      const files = (data ?? []).filter((f) => f.name && !f.name.endsWith("/"));
+      const paths = files.map((f) => `images/${f.name}`);
+      if (paths.length === 0) {
+        setItems([]);
+        return;
+      }
+      const { data: signed, error: sErr } = await supabase.storage
+        .from("products")
+        .createSignedUrls(paths, SIGNED_URL_TTL);
+      if (sErr) throw new Error(sErr.message);
+      const mapped: LibraryImage[] = files.map((f, i) => ({
+        path: `images/${f.name}`,
+        name: f.name,
+        url: signed?.[i]?.signedUrl ?? "",
+        size: (f as any).metadata?.size ?? 0,
+        ext: (f.name.split(".").pop() ?? "").toUpperCase(),
+      }));
+      setItems(mapped.filter((m) => m.url));
+    } catch (e: any) {
+      setError(e?.message ?? "Erreur de chargement");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function toggle(url: string) {
+    setSelected((p) => (p.includes(url) ? p.filter((u) => u !== url) : [...p, url]));
+  }
+
+  async function handleUpload(files: FileList | File[]) {
+    const arr = Array.from(files);
+    for (const f of arr) {
+      if (!IMAGE_TYPES.includes(f.type)) {
+        setError(`Format non supporté : ${f.name}`);
+        return;
+      }
+      if (f.size > IMAGE_MAX) {
+        setError(`${f.name} dépasse 5 Mo`);
+        return;
+      }
+    }
+    setUploading(true);
+    setError(null);
+    try {
+      const newUrls: string[] = [];
+      for (const f of arr) newUrls.push(await uploadOne(f, "images"));
+      setSelected((p) => [...p, ...newUrls]);
+      await load();
+    } catch (e: any) {
+      setError(e?.message ?? "Échec de l'upload");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const filtered = items.filter((it) => it.name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="text-lg font-semibold">Sélectionner une image</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-muted"
+            aria-label="Fermer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        <div className="border-b border-border px-6 py-4">
+          <div className="flex items-center gap-2">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher des fichiers"
+              className={`${inputCls} flex-1`}
+            />
+          </div>
+
+          <div
+            onDrop={(e) => {
+              e.preventDefault();
+              if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files);
+            }}
+            onDragOver={(e) => e.preventDefault()}
+            className="mt-4 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/20 px-4 py-8 text-center"
+          >
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:opacity-90 disabled:opacity-60"
+              >
+                {uploading ? "Import..." : "Ajouter une image"}
+              </button>
+              <input
+                ref={inputRef}
+                type="file"
+                accept={IMAGE_TYPES.join(",")}
+                multiple
+                className="hidden"
+                onChange={(e) => e.target.files && handleUpload(e.target.files)}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">Glisser-déposer des images (JPG, PNG, GIF, WEBP, SVG — 5 Mo max)</p>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          {loading ? (
+            <div className="flex items-center justify-center py-16 text-muted-foreground">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Chargement...
+            </div>
+          ) : error ? (
+            <p className="text-sm text-destructive">{error}</p>
+          ) : filtered.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">Aucune image dans la bibliothèque.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
+              {filtered.map((it) => {
+                const isSel = selected.includes(it.url);
+                return (
+                  <button
+                    type="button"
+                    key={it.path}
+                    onClick={() => toggle(it.url)}
+                    className={`group relative flex flex-col overflow-hidden rounded-lg border-2 text-left transition ${
+                      isSel ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-accent/50"
+                    }`}
+                  >
+                    <span className="absolute left-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded border border-border bg-white">
+                      {isSel && <span className="h-3 w-3 rounded-sm bg-accent" />}
+                    </span>
+                    <div className="aspect-square w-full overflow-hidden bg-muted/30">
+                      <img src={it.url} alt={it.name} className="h-full w-full object-cover" />
+                    </div>
+                    <div className="border-t border-border bg-white px-2 py-1.5">
+                      <p className="truncate text-xs font-medium">{it.name.split("-").slice(2).join("-") || it.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{it.ext}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <footer className="flex items-center justify-end gap-2 border-t border-border px-6 py-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium hover:bg-muted"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            disabled={selected.length === 0}
+            onClick={() => onConfirm(selected)}
+            className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow hover:opacity-90 disabled:opacity-50"
+          >
+            Terminé{selected.length > 0 ? ` (${selected.length})` : ""}
+          </button>
+        </footer>
+      </div>
+    </div>
   );
 }
