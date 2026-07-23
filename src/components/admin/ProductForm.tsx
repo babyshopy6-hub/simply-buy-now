@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type DragEvent, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type DragEvent, type ChangeEvent, type MouseEvent } from "react";
 import {
   Upload,
   X,
@@ -60,6 +60,21 @@ function formatSize(n: number) {
 
 function sanitizeName(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9.\-_]+/g, "-").replace(/-+/g, "-");
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function normalizeUrl(value: string) {
+  const trimmed = value.trim();
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed) || trimmed.startsWith("/")) return trimmed;
+  return `https://${trimmed}`;
 }
 
 async function uploadOne(file: File, folder: "images" | "documents") {
@@ -139,38 +154,112 @@ export function ProductForm({
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
       editorRef.current.innerHTML = description || "";
+      placeCaretAtEnd();
     }
   }, [showHtml]);
 
+  function keepEditorFocus(e: MouseEvent<HTMLElement>) {
+    e.preventDefault();
+  }
+
+  function syncDescriptionFromEditor() {
+    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+  }
+
+  function rangeIsInsideEditor(range: Range | null) {
+    const editor = editorRef.current;
+    return !!editor && !!range && editor.contains(range.commonAncestorContainer);
+  }
+
+  function placeCaretAtEnd() {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    savedRangeRef.current = range.cloneRange();
+  }
+
   function saveSelection() {
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editorRef.current?.contains(sel.anchorNode)) {
-      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+    if (range && rangeIsInsideEditor(range)) {
+      savedRangeRef.current = range.cloneRange();
     }
   }
+
   function restoreSelection() {
-    editorRef.current?.focus();
+    const editor = editorRef.current;
+    if (!editor) return false;
+    editor.focus();
     const range = savedRangeRef.current;
-    if (range) {
+    if (range && rangeIsInsideEditor(range)) {
       const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(range);
+      return true;
     }
+    placeCaretAtEnd();
+    return true;
+  }
+
+  function insertHtmlAtSelection(html: string) {
+    const editor = editorRef.current;
+    if (!editor) return;
+    restoreSelection();
+    const sel = window.getSelection();
+    const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+    if (!range || !rangeIsInsideEditor(range)) {
+      editor.insertAdjacentHTML("beforeend", html);
+      syncDescriptionFromEditor();
+      placeCaretAtEnd();
+      return;
+    }
+    range.deleteContents();
+    const fragment = range.createContextualFragment(html);
+    const lastNode = fragment.lastChild;
+    range.insertNode(fragment);
+    if (lastNode) {
+      const nextRange = document.createRange();
+      nextRange.setStartAfter(lastNode);
+      nextRange.collapse(true);
+      sel?.removeAllRanges();
+      sel?.addRange(nextRange);
+      savedRangeRef.current = nextRange.cloneRange();
+    }
+    syncDescriptionFromEditor();
   }
 
   function exec(cmd: string, value?: string) {
-    editorRef.current?.focus();
+    restoreSelection();
     document.execCommand(cmd, false, value);
-    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+    syncDescriptionFromEditor();
+    saveSelection();
   }
 
   function onEditorInput() {
-    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+    syncDescriptionFromEditor();
+    saveSelection();
   }
 
   function promptLink() {
-    const url = window.prompt("URL du lien", "https://");
-    if (url) exec("createLink", url);
+    saveSelection();
+    const rawUrl = window.prompt("URL du lien", "https://");
+    if (!rawUrl || rawUrl === "https://") return;
+    const url = normalizeUrl(rawUrl);
+    restoreSelection();
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) {
+      document.execCommand("createLink", false, url);
+      syncDescriptionFromEditor();
+      saveSelection();
+      return;
+    }
+    insertHtmlAtSelection(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`);
   }
   function openImagePicker() {
     saveSelection();
@@ -179,21 +268,9 @@ export function ProductForm({
   function insertImagesIntoEditor(urls: string[]) {
     if (urls.length === 0 || !editorRef.current) return;
     const html = urls
-      .map((u) => `<p><img src="${u}" alt="" class="my-2 max-w-full rounded-md" /></p>`)
+      .map((u) => `<p><img src="${escapeHtml(u)}" alt="" /></p><p><br></p>`)
       .join("");
-    editorRef.current.focus();
-    const sel = window.getSelection();
-    const range = savedRangeRef.current;
-    if (range && sel) {
-      sel.removeAllRanges();
-      sel.addRange(range);
-      const ok = document.execCommand("insertHTML", false, html);
-      if (!ok) editorRef.current.insertAdjacentHTML("beforeend", html);
-    } else {
-      editorRef.current.insertAdjacentHTML("beforeend", html);
-    }
-    setDescription(editorRef.current.innerHTML);
-    savedRangeRef.current = null;
+    insertHtmlAtSelection(html);
   }
 
   async function uploadAndInsertFromDesc(files: FileList | File[]) {
@@ -215,14 +292,15 @@ export function ProductForm({
     }
   }
   function promptVideo() {
+    saveSelection();
     const url = window.prompt("URL vidéo (YouTube/Vimeo embed) — laissez vide pour importer un fichier", "https://");
     if (url === null) return;
     if (url === "" || url === "https://") {
       descVideoInput.current?.click();
       return;
     }
-    const html = `<div class="my-4"><iframe src="${url}" class="w-full aspect-video rounded-xl" allowfullscreen></iframe></div>`;
-    exec("insertHTML", html);
+    const html = `<div><iframe src="${escapeHtml(normalizeUrl(url))}" allowfullscreen></iframe></div><p><br></p>`;
+    insertHtmlAtSelection(html);
   }
   async function uploadAndInsertVideo(files: FileList | File[]) {
     const arr = Array.from(files).filter((f) => f.type.startsWith("video/") && f.size <= 50 * 1024 * 1024);
@@ -235,11 +313,7 @@ export function ProductForm({
     try {
       for (const f of arr) {
         const url = await uploadOne(f, "images");
-        const html = `<div class="my-4"><video src="${url}" controls class="w-full rounded-xl"></video></div>`;
-        restoreSelection();
-        const ok = document.execCommand("insertHTML", false, html);
-        if (!ok && editorRef.current) editorRef.current.insertAdjacentHTML("beforeend", html);
-        if (editorRef.current) setDescription(editorRef.current.innerHTML);
+        insertHtmlAtSelection(`<div><video src="${escapeHtml(url)}" controls></video></div><p><br></p>`);
       }
     } catch (e: any) {
       setUploadError(e?.message ?? "Échec de l'upload");
@@ -387,8 +461,9 @@ export function ProductForm({
               <div className="mt-1 overflow-hidden rounded-lg border border-input bg-white">
                 {/* Toolbar fonctionnelle */}
                 <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/30 px-2 py-1.5 text-muted-foreground">
-                  <button type="button" onClick={() => exec("removeFormat")} className="rounded p-1.5 hover:bg-muted" aria-label="Effacer le formatage" title="Effacer le formatage"><span className="text-xs">✨</span></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("removeFormat")} className="rounded p-1.5 hover:bg-muted" aria-label="Effacer le formatage" title="Effacer le formatage"><span className="text-xs">✨</span></button>
                   <select
+                    onMouseDown={saveSelection}
                     onChange={(e) => { setBlock(e.target.value); e.currentTarget.selectedIndex = 0; }}
                     defaultValue=""
                     className="rounded bg-transparent px-2 py-1 text-xs outline-none"
@@ -403,26 +478,28 @@ export function ProductForm({
                     <option value="pre">Code</option>
                   </select>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" onClick={() => exec("bold")} className="rounded p-1.5 hover:bg-muted" title="Gras"><Bold className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => exec("italic")} className="rounded p-1.5 hover:bg-muted" title="Italique"><Italic className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => exec("underline")} className="rounded p-1.5 hover:bg-muted" title="Souligné"><Underline className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("bold")} className="rounded p-1.5 hover:bg-muted" title="Gras"><Bold className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("italic")} className="rounded p-1.5 hover:bg-muted" title="Italique"><Italic className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("underline")} className="rounded p-1.5 hover:bg-muted" title="Souligné"><Underline className="h-3.5 w-3.5" /></button>
                   <label className="rounded p-1.5 hover:bg-muted cursor-pointer relative" title="Couleur du texte">
                     <span className="text-xs font-semibold">A</span>
                     <input
                       type="color"
+                      onMouseDown={saveSelection}
                       onChange={(e) => exec("foreColor", e.target.value)}
                       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     />
                   </label>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" onClick={() => exec("justifyLeft")} className="rounded p-1.5 hover:bg-muted" title="Aligner à gauche"><AlignLeft className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => exec("insertUnorderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste à puces"><span className="text-xs">•≡</span></button>
-                  <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("justifyLeft")} className="rounded p-1.5 hover:bg-muted" title="Aligner à gauche"><AlignLeft className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("insertUnorderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste à puces"><span className="text-xs">•≡</span></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Choisir depuis la bibliothèque"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Choisir depuis la bibliothèque"><ImageIcon className="h-3.5 w-3.5" /></button>
                   <button
                     type="button"
+                    onMouseDown={keepEditorFocus}
                     onClick={() => { saveSelection(); descImgInput.current?.click(); }}
                     disabled={descUploading}
                     className="rounded p-1.5 hover:bg-muted disabled:opacity-50"
@@ -451,10 +528,21 @@ export function ProductForm({
                       e.target.value = "";
                     }}
                   />
-                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo (URL ou fichier)"><Video className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo (URL ou fichier)"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => setShowHtml((v) => !v)} className={`rounded p-1.5 hover:bg-muted ${showHtml ? "bg-muted text-foreground" : ""}`} title="Afficher le HTML"><Code className="h-3.5 w-3.5" /></button>
+                  <button type="button" onMouseDown={keepEditorFocus} onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler"><MoreHorizontal className="h-3.5 w-3.5" /></button>
+                  <button
+                    type="button"
+                    onMouseDown={keepEditorFocus}
+                    onClick={() => {
+                      if (!showHtml) syncDescriptionFromEditor();
+                      setShowHtml((v) => !v);
+                    }}
+                    className={`rounded p-1.5 hover:bg-muted ${showHtml ? "bg-muted text-foreground" : ""}`}
+                    title="Afficher le HTML"
+                  >
+                    <Code className="h-3.5 w-3.5" />
+                  </button>
                 </div>
                 {showHtml ? (
                   <textarea
@@ -472,8 +560,7 @@ export function ProductForm({
                     onBlur={onEditorInput}
                     onKeyUp={saveSelection}
                     onMouseUp={saveSelection}
-                    dangerouslySetInnerHTML={{ __html: initial?.description ?? "" }}
-                    className="prose prose-sm min-h-[180px] max-w-none px-3 py-2 text-sm outline-none [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic"
+                    className="prose prose-sm min-h-[220px] max-w-none px-3 py-2 text-sm outline-none [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_iframe]:aspect-video [&_iframe]:w-full [&_iframe]:rounded-xl [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_video]:my-3 [&_video]:w-full [&_video]:rounded-xl"
                   />
                 )}
               </div>
