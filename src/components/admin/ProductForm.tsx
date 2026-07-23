@@ -360,7 +360,7 @@ export function ProductForm({
                   <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={promptImage} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
