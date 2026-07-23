@@ -253,7 +253,7 @@ export function ProductForm({
       slug,
       name,
       category: String(f.get("category") || "").trim(),
-      description: String(f.get("description") || ""),
+      description,
       price: Number(f.get("price") || 0),
       old_price: f.get("old_price") ? Number(f.get("old_price")) : null,
       image_url: images[0] ?? null,
