@@ -59,10 +59,28 @@ function ProductPage() {
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
+  useEffect(() => {
+    if (product) {
+      metaPixel.viewContent({
+        slug: product.slug,
+        name: product.name,
+        price: product.price,
+        category: (product as { category?: string }).category,
+      });
+    }
+  }, [product?.slug]);
+
   if (!product) return null;
 
-  const handleAdd = () => add(product, qty);
-  const handleBuyNow = () => { add(product, qty); navigate({ to: "/checkout" }); };
+  const handleAdd = () => {
+    add(product, qty);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+  };
+  const handleBuyNow = () => {
+    add(product, qty);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+    navigate({ to: "/checkout" });
+  };
 
   return (
     <div className="min-h-screen bg-background">
