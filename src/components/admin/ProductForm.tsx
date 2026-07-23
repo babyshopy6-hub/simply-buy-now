@@ -187,7 +187,7 @@ export function ProductForm({
   function saveSelection() {
     const sel = window.getSelection();
     const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
-    if (rangeIsInsideEditor(range)) {
+    if (range && rangeIsInsideEditor(range)) {
       savedRangeRef.current = range.cloneRange();
     }
   }
@@ -197,7 +197,7 @@ export function ProductForm({
     if (!editor) return false;
     editor.focus();
     const range = savedRangeRef.current;
-    if (rangeIsInsideEditor(range)) {
+    if (range && rangeIsInsideEditor(range)) {
       const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(range);
@@ -213,7 +213,7 @@ export function ProductForm({
     restoreSelection();
     const sel = window.getSelection();
     const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
-    if (!rangeIsInsideEditor(range)) {
+    if (!range || !rangeIsInsideEditor(range)) {
       editor.insertAdjacentHTML("beforeend", html);
       syncDescriptionFromEditor();
       placeCaretAtEnd();
