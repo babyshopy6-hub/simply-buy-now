@@ -128,10 +128,12 @@ export function ProductForm({
   const [description, setDescription] = useState<string>(initial?.description ?? "");
   const [showHtml, setShowHtml] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [descUploading, setDescUploading] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+  const descImgInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
@@ -174,13 +176,42 @@ export function ProductForm({
     setPickerOpen(true);
   }
   function insertImagesIntoEditor(urls: string[]) {
-    if (urls.length === 0) return;
-    restoreSelection();
+    if (urls.length === 0 || !editorRef.current) return;
     const html = urls
-      .map((u) => `<img src="${u}" alt="" class="my-2 max-w-full rounded-md" />`)
+      .map((u) => `<p><img src="${u}" alt="" class="my-2 max-w-full rounded-md" /></p>`)
       .join("");
-    document.execCommand("insertHTML", false, html);
-    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+    editorRef.current.focus();
+    const sel = window.getSelection();
+    const range = savedRangeRef.current;
+    if (range && sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand("insertHTML", false, html);
+      if (!ok) editorRef.current.insertAdjacentHTML("beforeend", html);
+    } else {
+      editorRef.current.insertAdjacentHTML("beforeend", html);
+    }
+    setDescription(editorRef.current.innerHTML);
+    savedRangeRef.current = null;
+  }
+
+  async function uploadAndInsertFromDesc(files: FileList | File[]) {
+    const arr = Array.from(files).filter((f) => IMAGE_TYPES.includes(f.type) && f.size <= IMAGE_MAX);
+    if (arr.length === 0) {
+      setUploadError("Format non supporté ou fichier > 5 Mo");
+      return;
+    }
+    setUploadError(null);
+    setDescUploading(true);
+    try {
+      const urls: string[] = [];
+      for (const f of arr) urls.push(await uploadOne(f, "images"));
+      insertImagesIntoEditor(urls);
+    } catch (e: any) {
+      setUploadError(e?.message ?? "Échec de l'upload");
+    } finally {
+      setDescUploading(false);
+    }
   }
   function promptVideo() {
     const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
@@ -360,7 +391,27 @@ export function ProductForm({
                   <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={openImagePicker} className="rounded p-1.5 hover:bg-muted" title="Choisir depuis la bibliothèque"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button
+                    type="button"
+                    onClick={() => { saveSelection(); descImgInput.current?.click(); }}
+                    disabled={descUploading}
+                    className="rounded p-1.5 hover:bg-muted disabled:opacity-50"
+                    title="Importer une image depuis mon ordinateur"
+                  >
+                    {descUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  </button>
+                  <input
+                    ref={descImgInput}
+                    type="file"
+                    accept={IMAGE_TYPES.join(",")}
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files) uploadAndInsertFromDesc(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
                   <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
                   <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
@@ -380,6 +431,8 @@ export function ProductForm({
                     suppressContentEditableWarning
                     onInput={onEditorInput}
                     onBlur={onEditorInput}
+                    onKeyUp={saveSelection}
+                    onMouseUp={saveSelection}
                     dangerouslySetInnerHTML={{ __html: initial?.description ?? "" }}
                     className="prose prose-sm min-h-[180px] max-w-none px-3 py-2 text-sm outline-none [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic"
                   />
