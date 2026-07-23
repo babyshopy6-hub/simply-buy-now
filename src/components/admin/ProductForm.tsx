@@ -128,10 +128,12 @@ export function ProductForm({
   const [description, setDescription] = useState<string>(initial?.description ?? "");
   const [showHtml, setShowHtml] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [descUploading, setDescUploading] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+  const descImgInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
