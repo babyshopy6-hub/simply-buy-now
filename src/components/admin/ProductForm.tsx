@@ -176,13 +176,42 @@ export function ProductForm({
     setPickerOpen(true);
   }
   function insertImagesIntoEditor(urls: string[]) {
-    if (urls.length === 0) return;
-    restoreSelection();
+    if (urls.length === 0 || !editorRef.current) return;
     const html = urls
-      .map((u) => `<img src="${u}" alt="" class="my-2 max-w-full rounded-md" />`)
+      .map((u) => `<p><img src="${u}" alt="" class="my-2 max-w-full rounded-md" /></p>`)
       .join("");
-    document.execCommand("insertHTML", false, html);
-    if (editorRef.current) setDescription(editorRef.current.innerHTML);
+    editorRef.current.focus();
+    const sel = window.getSelection();
+    const range = savedRangeRef.current;
+    if (range && sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand("insertHTML", false, html);
+      if (!ok) editorRef.current.insertAdjacentHTML("beforeend", html);
+    } else {
+      editorRef.current.insertAdjacentHTML("beforeend", html);
+    }
+    setDescription(editorRef.current.innerHTML);
+    savedRangeRef.current = null;
+  }
+
+  async function uploadAndInsertFromDesc(files: FileList | File[]) {
+    const arr = Array.from(files).filter((f) => IMAGE_TYPES.includes(f.type) && f.size <= IMAGE_MAX);
+    if (arr.length === 0) {
+      setUploadError("Format non supporté ou fichier > 5 Mo");
+      return;
+    }
+    setUploadError(null);
+    setDescUploading(true);
+    try {
+      const urls: string[] = [];
+      for (const f of arr) urls.push(await uploadOne(f, "images"));
+      insertImagesIntoEditor(urls);
+    } catch (e: any) {
+      setUploadError(e?.message ?? "Échec de l'upload");
+    } finally {
+      setDescUploading(false);
+    }
   }
   function promptVideo() {
     const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
