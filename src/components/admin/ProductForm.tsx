@@ -298,35 +298,65 @@ export function ProductForm({
             <div className="mt-5">
               <label className="text-sm font-medium">Description</label>
               <div className="mt-1 overflow-hidden rounded-lg border border-input bg-white">
-                {/* Toolbar (visuel Shopify) */}
+                {/* Toolbar fonctionnelle */}
                 <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/30 px-2 py-1.5 text-muted-foreground">
-                  <button type="button" className="rounded p-1.5 hover:bg-muted" aria-label="IA"><span className="text-xs">✨</span></button>
-                  <select className="rounded bg-transparent px-2 py-1 text-xs outline-none">
-                    <option>Paragraphe</option>
-                    <option>Titre 1</option>
-                    <option>Titre 2</option>
+                  <button type="button" onClick={() => exec("removeFormat")} className="rounded p-1.5 hover:bg-muted" aria-label="Effacer le formatage" title="Effacer le formatage"><span className="text-xs">✨</span></button>
+                  <select
+                    onChange={(e) => { setBlock(e.target.value); e.currentTarget.selectedIndex = 0; }}
+                    defaultValue=""
+                    className="rounded bg-transparent px-2 py-1 text-xs outline-none"
+                    title="Style de texte"
+                  >
+                    <option value="" disabled>Paragraphe</option>
+                    <option value="p">Paragraphe</option>
+                    <option value="h1">Titre 1</option>
+                    <option value="h2">Titre 2</option>
+                    <option value="h3">Titre 3</option>
+                    <option value="blockquote">Citation</option>
+                    <option value="pre">Code</option>
                   </select>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Bold className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Italic className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Underline className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><span className="text-xs font-semibold">A</span></button>
+                  <button type="button" onClick={() => exec("bold")} className="rounded p-1.5 hover:bg-muted" title="Gras"><Bold className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => exec("italic")} className="rounded p-1.5 hover:bg-muted" title="Italique"><Italic className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => exec("underline")} className="rounded p-1.5 hover:bg-muted" title="Souligné"><Underline className="h-3.5 w-3.5" /></button>
+                  <label className="rounded p-1.5 hover:bg-muted cursor-pointer relative" title="Couleur du texte">
+                    <span className="text-xs font-semibold">A</span>
+                    <input
+                      type="color"
+                      onChange={(e) => exec("foreColor", e.target.value)}
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    />
+                  </label>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><AlignLeft className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => exec("justifyLeft")} className="rounded p-1.5 hover:bg-muted" title="Aligner à gauche"><AlignLeft className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => exec("insertUnorderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste à puces"><span className="text-xs">•≡</span></button>
+                  <button type="button" onClick={() => exec("insertOrderedList")} className="rounded p-1.5 hover:bg-muted" title="Liste numérotée"><span className="text-xs">1.</span></button>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><LinkIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><ImageIcon className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Video className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={promptLink} className="rounded p-1.5 hover:bg-muted" title="Insérer un lien"><LinkIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={promptImage} className="rounded p-1.5 hover:bg-muted" title="Insérer une image"><ImageIcon className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={promptVideo} className="rounded p-1.5 hover:bg-muted" title="Insérer une vidéo"><Video className="h-3.5 w-3.5" /></button>
                   <span className="mx-1 h-4 w-px bg-border" />
-                  <button type="button" className="ml-auto rounded p-1.5 hover:bg-muted"><MoreHorizontal className="h-3.5 w-3.5" /></button>
-                  <button type="button" className="rounded p-1.5 hover:bg-muted"><Code className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => { exec("undo"); }} className="ml-auto rounded p-1.5 hover:bg-muted" title="Annuler / Rétablir"><MoreHorizontal className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => setShowHtml((v) => !v)} className={`rounded p-1.5 hover:bg-muted ${showHtml ? "bg-muted text-foreground" : ""}`} title="Afficher le HTML"><Code className="h-3.5 w-3.5" /></button>
                 </div>
-                <textarea
-                  name="description"
-                  rows={7}
-                  defaultValue={initial?.description ?? ""}
-                  className="w-full resize-y bg-white px-3 py-2 text-sm outline-none"
-                />
+                {showHtml ? (
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={10}
+                    className="w-full resize-y bg-white px-3 py-2 font-mono text-xs outline-none"
+                  />
+                ) : (
+                  <div
+                    ref={editorRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onInput={onEditorInput}
+                    onBlur={onEditorInput}
+                    dangerouslySetInnerHTML={{ __html: initial?.description ?? "" }}
+                    className="prose prose-sm min-h-[180px] max-w-none px-3 py-2 text-sm outline-none [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic"
+                  />
+                )}
               </div>
             </div>
           </Card>
