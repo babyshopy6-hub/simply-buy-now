@@ -6,7 +6,8 @@ import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
-import { useState, type FormEvent } from "react";
+import { metaPixel } from "@/lib/meta-pixel";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Commande — BabiShop" }, { name: "description", content: "Finalisez votre commande avec paiement à la livraison." }] }),
@@ -25,6 +26,16 @@ function CheckoutPage() {
   const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
   const defaultName = meta.full_name || meta.name || "";
   const defaultPhone = meta.phone || user?.phone || "";
+  const icFired = useRef(false);
+  useEffect(() => {
+    if (icFired.current || count === 0) return;
+    icFired.current = true;
+    metaPixel.initiateCheckout(
+      detailed.map((d) => ({ slug: d.product.slug, qty: d.qty, price: d.product.price })),
+      total,
+    );
+  }, [count, detailed, total]);
+
 
   if (count === 0) {
     return (
@@ -72,6 +83,16 @@ function CheckoutPage() {
           total: result.total,
         }));
       } catch {}
+      metaPixel.purchase({
+        orderNumber: result.orderNumber,
+        total: result.total,
+        items: detailed.map((d) => ({
+          slug: d.product.slug,
+          name: d.product.name,
+          price: d.product.price,
+          qty: d.qty,
+        })),
+      });
       clear();
       navigate({ to: "/order-confirmation", search: { n: result.orderNumber } });
     } catch (err) {

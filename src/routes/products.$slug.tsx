@@ -5,7 +5,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
-import { useState } from "react";
+import { metaPixel } from "@/lib/meta-pixel";
+import { useEffect, useState } from "react";
 import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
@@ -58,10 +59,28 @@ function ProductPage() {
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
+  useEffect(() => {
+    if (product) {
+      metaPixel.viewContent({
+        slug: product.slug,
+        name: product.name,
+        price: product.price,
+        category: (product as { category?: string }).category,
+      });
+    }
+  }, [product?.slug]);
+
   if (!product) return null;
 
-  const handleAdd = () => add(product, qty);
-  const handleBuyNow = () => { add(product, qty); navigate({ to: "/checkout" }); };
+  const handleAdd = () => {
+    add(product, qty);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+  };
+  const handleBuyNow = () => {
+    add(product, qty);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+    navigate({ to: "/checkout" });
+  };
 
   return (
     <div className="min-h-screen bg-background">

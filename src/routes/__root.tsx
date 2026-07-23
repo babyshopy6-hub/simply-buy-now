@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
+import { META_PIXEL_SCRIPT, META_PIXEL_NOSCRIPT, metaPixel } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
@@ -108,6 +109,14 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr">
       <head>
         <HeadContent />
+        <script
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }}
+        />
+        <noscript
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: META_PIXEL_NOSCRIPT }}
+        />
       </head>
       <body>
         {children}
@@ -119,6 +128,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Track PageView on client-side route changes (initial PageView is fired by base script).
+    let first = true;
+    const unsub = router.subscribe("onResolved", () => {
+      if (first) {
+        first = false;
+        return;
+      }
+      metaPixel.pageView();
+    });
+    return () => unsub();
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -128,4 +151,5 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+
 
