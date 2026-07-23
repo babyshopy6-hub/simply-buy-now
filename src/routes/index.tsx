@@ -18,8 +18,8 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
       { name: "description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
-      { property: "og:title", content: "BabiShop — Sécurité connectée en Côte d'Ivoire" },
-      { property: "og:description", content: "Protégez votre maison avec les meilleures solutions connectées. Paiement à la livraison." },
+      { property: "og:title", content: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
+      { property: "og:description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: heroSecurity.url },
       { name: "twitter:card", content: "summary_large_image" },
