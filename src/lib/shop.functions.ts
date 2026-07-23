@@ -95,12 +95,12 @@ const orderInput = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const sb = serverClient();
     const subtotal = data.items.reduce((s, i) => s + i.price * i.qty, 0);
     const total = subtotal + data.shipping_fee;
     const orderNumber = "BS-" + Date.now().toString().slice(-8);
 
-    const { data: order, error: e1 } = await supabaseAdmin
+    const { data: order, error: e1 } = await sb
       .from("orders")
       .insert({
         order_number: orderNumber,
@@ -117,7 +117,7 @@ export const createOrder = createServerFn({ method: "POST" })
       .single();
     if (e1) throw new Error(e1.message);
 
-    const { error: e2 } = await supabaseAdmin.from("order_items").insert(
+    const { error: e2 } = await sb.from("order_items").insert(
       data.items.map((i) => ({
         order_id: order.id,
         product_slug: i.slug,
