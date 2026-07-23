@@ -4,6 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/lib/auth";
 import { useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
