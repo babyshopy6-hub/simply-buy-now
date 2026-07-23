@@ -16,10 +16,15 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
   const navigate = useNavigate();
+  const session = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = useServerFn(createOrder);
   const total = subtotal + (count > 0 ? SHOP.shippingFee : 0);
+  const user = session?.user;
+  const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
+  const defaultName = meta.full_name || meta.name || "";
+  const defaultPhone = meta.phone || user?.phone || "";
 
   if (count === 0) {
     return (
