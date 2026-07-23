@@ -26,6 +26,16 @@ function CheckoutPage() {
   const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
   const defaultName = meta.full_name || meta.name || "";
   const defaultPhone = meta.phone || user?.phone || "";
+  const icFired = useRef(false);
+  useEffect(() => {
+    if (icFired.current || count === 0) return;
+    icFired.current = true;
+    metaPixel.initiateCheckout(
+      detailed.map((d) => ({ slug: d.product.slug, qty: d.qty, price: d.product.price })),
+      total,
+    );
+  }, [count, detailed, total]);
+
 
   if (count === 0) {
     return (
