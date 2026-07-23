@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type DragEvent, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type DragEvent, type ChangeEvent } from "react";
 import {
   Upload,
   X,
