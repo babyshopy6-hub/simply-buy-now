@@ -6,7 +6,8 @@ import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
-import { useState, type FormEvent } from "react";
+import { metaPixel } from "@/lib/meta-pixel";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Commande — BabiShop" }, { name: "description", content: "Finalisez votre commande avec paiement à la livraison." }] }),
