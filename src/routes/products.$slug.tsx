@@ -5,7 +5,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
-import { useState } from "react";
+import { metaPixel } from "@/lib/meta-pixel";
+import { useEffect, useState } from "react";
 import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
