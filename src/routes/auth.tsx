@@ -120,6 +120,7 @@ function AuthPage() {
             {mode === "signin" ? "Pas de compte ? Créer un compte" : "Déjà un compte ? Se connecter"}
           </button>
         </form>
+        </div>
 
         <p className="mt-6 text-center text-sm">
           <Link to="/" className="text-muted-foreground hover:text-accent">← Retour à la boutique</Link>
