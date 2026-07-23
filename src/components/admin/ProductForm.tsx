@@ -134,6 +134,7 @@ export function ProductForm({
   const imgInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const descImgInput = useRef<HTMLInputElement>(null);
+  const descVideoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
