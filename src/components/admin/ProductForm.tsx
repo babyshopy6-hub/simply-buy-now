@@ -214,11 +214,39 @@ export function ProductForm({
     }
   }
   function promptVideo() {
-    const url = window.prompt("URL vidéo (YouTube/Vimeo embed)", "https://");
-    if (!url) return;
-    const html = `<div class="my-2"><iframe src="${url}" class="w-full aspect-video rounded" allowfullscreen></iframe></div>`;
+    const url = window.prompt("URL vidéo (YouTube/Vimeo embed) — laissez vide pour importer un fichier", "https://");
+    if (url === null) return;
+    if (url === "" || url === "https://") {
+      descVideoInput.current?.click();
+      return;
+    }
+    const html = `<div class="my-4"><iframe src="${url}" class="w-full aspect-video rounded-xl" allowfullscreen></iframe></div>`;
     exec("insertHTML", html);
   }
+  async function uploadAndInsertVideo(files: FileList | File[]) {
+    const arr = Array.from(files).filter((f) => f.type.startsWith("video/") && f.size <= 50 * 1024 * 1024);
+    if (arr.length === 0) {
+      setUploadError("Vidéo non supportée ou > 50 Mo");
+      return;
+    }
+    setUploadError(null);
+    setDescUploading(true);
+    try {
+      for (const f of arr) {
+        const url = await uploadOne(f, "images");
+        const html = `<div class="my-4"><video src="${url}" controls class="w-full rounded-xl"></video></div>`;
+        restoreSelection();
+        const ok = document.execCommand("insertHTML", false, html);
+        if (!ok && editorRef.current) editorRef.current.insertAdjacentHTML("beforeend", html);
+        if (editorRef.current) setDescription(editorRef.current.innerHTML);
+      }
+    } catch (e: any) {
+      setUploadError(e?.message ?? "Échec de l'upload");
+    } finally {
+      setDescUploading(false);
+    }
+  }
+
   function setBlock(tag: string) {
     exec("formatBlock", tag);
   }
