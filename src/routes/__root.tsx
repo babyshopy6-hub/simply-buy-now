@@ -146,9 +146,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <Outlet />
-      </CartProvider>
+      <SettingsProvider>
+        <CartProvider>
+          <Outlet />
+        </CartProvider>
+      </SettingsProvider>
     </QueryClientProvider>
   );
 }
