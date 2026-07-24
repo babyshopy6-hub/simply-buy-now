@@ -105,6 +105,7 @@ function CheckoutPage() {
             image: d.product.image,
           })),
           shipping_fee: shippingFee,
+          hp: get("website"),
         },
       });
       try {
