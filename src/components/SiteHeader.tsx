@@ -17,6 +17,7 @@ const TABS = [
 
 export function SiteHeader() {
   const { count } = useCart();
+  const s = useSiteSettings();
 
   return (
     <>
@@ -24,15 +25,19 @@ export function SiteHeader() {
         <div className="mx-auto w-full max-w-6xl">
           {/* Brand row */}
           <div className="flex items-center justify-between px-4 pt-3 pb-2 md:pt-5">
-            <Link to="/" className="flex items-center">
-              <img src={wordmark} alt="BabiShop" className="h-8 w-auto md:h-11" />
+            <Link to="/" className="flex items-center gap-2">
+              {s.shop_logo ? (
+                <img src={s.shop_logo} alt={s.shop_name} className="h-8 w-auto md:h-11" />
+              ) : (
+                <img src={wordmark} alt={s.shop_name} className="h-8 w-auto md:h-11" />
+              )}
             </Link>
             <div className="flex items-center gap-4">
               <a
-                href={`tel:${SHOP.phoneRaw}`}
+                href={`tel:${s.shop_phone_raw}`}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary md:text-sm"
               >
-                <Phone className="h-3.5 w-3.5 md:h-4 md:w-4" /> {SHOP.phone}
+                <Phone className="h-3.5 w-3.5 md:h-4 md:w-4" /> {s.shop_phone}
               </a>
               <Link
                 to="/cart"
