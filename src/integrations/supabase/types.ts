@@ -254,6 +254,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      place_order: {
+        Args: {
+          p_customer_address: string
+          p_customer_name: string
+          p_customer_notes: string
+          p_customer_phone: string
+          p_items: Json
+          p_shipping_fee: number
+        }
+        Returns: {
+          order_number: string
+          total: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"
