@@ -25,6 +25,7 @@ import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
+import { Route as AuthenticatedAdminHeroRouteImport } from './routes/_authenticated/admin.hero'
 import { Route as AuthenticatedAdminCommandesRouteImport } from './routes/_authenticated/admin.commandes'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin.produits.index'
 import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
@@ -110,6 +111,11 @@ const AuthenticatedAdminParametresRoute =
     path: '/parametres',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminHeroRoute = AuthenticatedAdminHeroRouteImport.update({
+  id: '/hero',
+  path: '/hero',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminCommandesRoute =
   AuthenticatedAdminCommandesRouteImport.update({
     id: '/commandes',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
   '/_authenticated/admin/commandes': typeof AuthenticatedAdminCommandesRoute
+  '/_authenticated/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/products/$slug'
     | '/admin/commandes'
+    | '/admin/hero'
     | '/admin/parametres'
     | '/admin/'
     | '/admin/produits/$id'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/promos'
     | '/products/$slug'
     | '/admin/commandes'
+    | '/admin/hero'
     | '/admin/parametres'
     | '/admin'
     | '/admin/produits/$id'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/products/$slug'
     | '/_authenticated/admin/commandes'
+    | '/_authenticated/admin/hero'
     | '/_authenticated/admin/parametres'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/produits/$id'
@@ -395,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/hero': {
+      id: '/_authenticated/admin/hero'
+      path: '/hero'
+      fullPath: '/admin/hero'
+      preLoaderRoute: typeof AuthenticatedAdminHeroRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/commandes': {
       id: '/_authenticated/admin/commandes'
       path: '/commandes'
@@ -428,6 +447,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCommandesRoute: typeof AuthenticatedAdminCommandesRoute
+  AuthenticatedAdminHeroRoute: typeof AuthenticatedAdminHeroRoute
   AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminProduitsIdRoute: typeof AuthenticatedAdminProduitsIdRoute
@@ -437,6 +457,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCommandesRoute: AuthenticatedAdminCommandesRoute,
+  AuthenticatedAdminHeroRoute: AuthenticatedAdminHeroRoute,
   AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminProduitsIdRoute: AuthenticatedAdminProduitsIdRoute,

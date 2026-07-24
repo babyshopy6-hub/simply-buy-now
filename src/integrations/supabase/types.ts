@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      hero_settings: {
+        Row: {
+          background_image_url: string
+          background_overlay_color: string
+          badge_text: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          primary_button_link: string
+          primary_button_text: string
+          primary_color: string
+          secondary_button_link: string
+          secondary_button_text: string
+          title_highlight: string
+          title_part1: string
+          updated_at: string
+        }
+        Insert: {
+          background_image_url?: string
+          background_overlay_color?: string
+          badge_text?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          primary_button_link?: string
+          primary_button_text?: string
+          primary_color?: string
+          secondary_button_link?: string
+          secondary_button_text?: string
+          title_highlight?: string
+          title_part1?: string
+          updated_at?: string
+        }
+        Update: {
+          background_image_url?: string
+          background_overlay_color?: string
+          badge_text?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          primary_button_link?: string
+          primary_button_text?: string
+          primary_color?: string
+          secondary_button_link?: string
+          secondary_button_text?: string
+          title_highlight?: string
+          title_part1?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
