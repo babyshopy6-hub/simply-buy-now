@@ -55,9 +55,22 @@ function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
   const listFn = useServerFn(listProducts);
+  const heroFn = useServerFn(getHeroSettings);
   const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
+  const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
 
-  const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
+  const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
+  const heroTitle1 = hero?.title_part1 ?? "Protégez votre maison avec les meilleures";
+  const heroTitleHl = hero?.title_highlight ?? "solutions connectées";
+  const heroDesc = hero?.description ??
+    "Découvrez nos caméras de surveillance, sonnettes connectées, serrures intelligentes et accessoires de sécurité. Livraison rapide partout en Côte d'Ivoire.";
+  const heroImg = hero?.background_image_url && hero.background_image_url.length > 0 ? hero.background_image_url : heroSecurity.url;
+  const heroPrimaryTxt = hero?.primary_button_text ?? "Découvrir le catalogue";
+  const heroPrimaryLink = hero?.primary_button_link ?? "#produits";
+  const heroSecondaryTxt = hero?.secondary_button_text ?? "Nous contacter";
+  const heroSecondaryLink = hero?.secondary_button_link ?? `tel:${SHOP.phoneRaw}`;
+  const accent = hero?.primary_color ?? "#B88933";
+  const overlay = hero?.background_overlay_color ?? "#0F1F1A";
   const filtered =
     tab === "Nouveautés" ? products.filter((p) => p.isNew) :
     tab === "En vedette" ? products.filter((p) => p.isFeatured || true) :
