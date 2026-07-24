@@ -95,40 +95,18 @@ const orderInput = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const subtotal = data.items.reduce((s, i) => s + i.price * i.qty, 0);
-    const total = subtotal + data.shipping_fee;
-    const orderNumber = "BS-" + Date.now().toString().slice(-8);
-
-    const { data: order, error: e1 } = await supabaseAdmin
-      .from("orders")
-      .insert({
-        order_number: orderNumber,
-        customer_name: data.customer_name,
-        customer_phone: data.customer_phone,
-        customer_address: data.customer_address,
-        customer_notes: data.customer_notes ?? null,
-        subtotal,
-        shipping_fee: data.shipping_fee,
-        total,
-        status: "nouvelle",
-      })
-      .select("id, order_number")
-      .single();
-    if (e1) throw new Error(e1.message);
-
-    const { error: e2 } = await supabaseAdmin.from("order_items").insert(
-      data.items.map((i) => ({
-        order_id: order.id,
-        product_slug: i.slug,
-        product_name: i.name,
-        unit_price: i.price,
-        quantity: i.qty,
-        image_url: i.image ?? null,
-      })),
-    );
-    if (e2) throw new Error(e2.message);
-
-    return { orderNumber: order.order_number, total };
+    const sb = serverClient();
+    const { data: rows, error } = await sb.rpc("place_order", {
+      p_customer_name: data.customer_name,
+      p_customer_phone: data.customer_phone,
+      p_customer_address: data.customer_address,
+      p_customer_notes: data.customer_notes ?? "",
+      p_shipping_fee: data.shipping_fee,
+      p_items: data.items as unknown as never,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row) throw new Error("Order creation failed");
+    return { orderNumber: row.order_number as string, total: row.total as number };
   });
 
