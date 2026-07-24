@@ -120,7 +120,7 @@ export const adminListOrders = createServerFn({ method: "GET" })
     const supabaseAdmin = context.supabase;
     const { data, error } = await supabaseAdmin
       .from("orders")
-      .select("*, order_items(*)")
+      .select("id, order_number, user_id, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, admin_notes, created_at, updated_at, order_items(*)")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -143,7 +143,7 @@ export const adminUpdateOrder = createServerFn({ method: "POST" })
     const patch: { status?: z.infer<typeof statusEnum>; admin_notes?: string } = {};
     if (data.status) patch.status = data.status;
     if (typeof data.admin_notes === "string") patch.admin_notes = data.admin_notes;
-    const { data: row, error } = await supabaseAdmin.from("orders").update(patch).eq("id", data.id).select("*").single();
+    const { data: row, error } = await supabaseAdmin.from("orders").update(patch).eq("id", data.id).select("id, order_number, user_id, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, admin_notes, created_at, updated_at").single();
     if (error) throw new Error(error.message);
     return row;
   });

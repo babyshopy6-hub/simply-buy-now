@@ -68,6 +68,7 @@ export type Database = {
       orders: {
         Row: {
           admin_notes: string | null
+          client_ip: unknown
           created_at: string
           customer_address: string
           customer_name: string
@@ -84,6 +85,7 @@ export type Database = {
         }
         Insert: {
           admin_notes?: string | null
+          client_ip?: unknown
           created_at?: string
           customer_address: string
           customer_name: string
@@ -100,6 +102,7 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          client_ip?: unknown
           created_at?: string
           customer_address?: string
           customer_name?: string
@@ -256,10 +259,12 @@ export type Database = {
       }
       place_order: {
         Args: {
+          p_client_ip?: string
           p_customer_address: string
           p_customer_name: string
           p_customer_notes: string
           p_customer_phone: string
+          p_honeypot?: string
           p_items: Json
           p_shipping_fee: number
         }

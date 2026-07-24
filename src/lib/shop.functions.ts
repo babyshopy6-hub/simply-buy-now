@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
@@ -90,11 +91,25 @@ const orderInput = z.object({
     image: z.string().optional(),
   })).min(1),
   shipping_fee: z.number().int().nonnegative(),
+  hp: z.string().optional(),
 });
 
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
   .handler(async ({ data }) => {
+    // Extract client IP from request headers (Cloudflare / standard proxies).
+    let clientIp: string | null = null;
+    try {
+      const req = getRequest();
+      const h = req?.headers;
+      if (h) {
+        const cf = h.get("cf-connecting-ip");
+        const xff = h.get("x-forwarded-for");
+        const real = h.get("x-real-ip");
+        clientIp = cf || (xff ? xff.split(",")[0]?.trim() ?? null : null) || real || null;
+      }
+    } catch { /* ignore */ }
+
     const sb = serverClient();
     const { data: rows, error } = await sb.rpc("place_order", {
       p_customer_name: data.customer_name,
@@ -103,7 +118,9 @@ export const createOrder = createServerFn({ method: "POST" })
       p_customer_notes: data.customer_notes ?? "",
       p_shipping_fee: data.shipping_fee,
       p_items: data.items as unknown as never,
-    });
+      p_honeypot: data.hp ?? null,
+      p_client_ip: clientIp,
+    } as never);
     if (error) throw new Error(error.message);
     const row = Array.isArray(rows) ? rows[0] : rows;
     if (!row) throw new Error("Order creation failed");
