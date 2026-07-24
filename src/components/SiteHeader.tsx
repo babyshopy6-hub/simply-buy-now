@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart, Phone, Search, User, Camera, Mic, Home, LayoutGrid, MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { SHOP } from "@/lib/products";
+import { useSiteSettings } from "@/lib/settings-context";
 import wordmark from "@/assets/babishop-wordmark.png";
 
 const TABS = [
@@ -17,6 +17,7 @@ const TABS = [
 
 export function SiteHeader() {
   const { count } = useCart();
+  const s = useSiteSettings();
 
   return (
     <>
@@ -24,15 +25,19 @@ export function SiteHeader() {
         <div className="mx-auto w-full max-w-6xl">
           {/* Brand row */}
           <div className="flex items-center justify-between px-4 pt-3 pb-2 md:pt-5">
-            <Link to="/" className="flex items-center">
-              <img src={wordmark} alt="BabiShop" className="h-8 w-auto md:h-11" />
+            <Link to="/" className="flex items-center gap-2">
+              {s.shop_logo ? (
+                <img src={s.shop_logo} alt={s.shop_name} className="h-8 w-auto md:h-11" />
+              ) : (
+                <img src={wordmark} alt={s.shop_name} className="h-8 w-auto md:h-11" />
+              )}
             </Link>
             <div className="flex items-center gap-4">
               <a
-                href={`tel:${SHOP.phoneRaw}`}
+                href={`tel:${s.shop_phone_raw}`}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary md:text-sm"
               >
-                <Phone className="h-3.5 w-3.5 md:h-4 md:w-4" /> {SHOP.phone}
+                <Phone className="h-3.5 w-3.5 md:h-4 md:w-4" /> {s.shop_phone}
               </a>
               <Link
                 to="/cart"
@@ -140,15 +145,33 @@ function MobileBottomNav({ count }: { count: number }) {
 }
 
 export function SiteFooter() {
+  const s = useSiteSettings();
+  const socials: [string, string][] = [
+    ["Facebook", s.social_facebook],
+    ["Instagram", s.social_instagram],
+    ["TikTok", s.social_tiktok],
+    ["YouTube", s.social_youtube],
+    ["X", s.social_x],
+    ["LinkedIn", s.social_linkedin],
+  ].filter(([, u]) => !!u) as [string, string][];
   return (
     <footer className="mt-16 bg-primary text-primary-foreground pb-20 md:pb-0">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 text-sm sm:grid-cols-3 md:grid-cols-5">
         <div className="col-span-2 sm:col-span-1">
           <h4 className="mb-3 text-xs font-bold uppercase tracking-widest text-accent">Contact</h4>
-          <p className="text-primary-foreground/80">Abidjan, Côte d'Ivoire</p>
-          <a href={`tel:${SHOP.phoneRaw}`} className="mt-2 inline-flex items-center gap-2 hover:text-accent">
-            <Phone className="h-4 w-4" /> {SHOP.phone}
+          <p className="text-primary-foreground/80">{s.shop_address}</p>
+          <a href={`tel:${s.shop_phone_raw}`} className="mt-2 inline-flex items-center gap-2 hover:text-accent">
+            <Phone className="h-4 w-4" /> {s.shop_phone}
           </a>
+          {socials.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              {socials.map(([label, url]) => (
+                <a key={label} href={url} target="_blank" rel="noreferrer" className="hover:text-accent">
+                  {label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         {[
           { title: "Catégories", items: [
@@ -187,7 +210,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-primary-foreground/10">
         <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-primary-foreground/70">
-          © {new Date().getFullYear()} {SHOP.name}. Tous droits réservés.
+          © {new Date().getFullYear()} {s.shop_name}. Tous droits réservés.
         </div>
       </div>
     </footer>

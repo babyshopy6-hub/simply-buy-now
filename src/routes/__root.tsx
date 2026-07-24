@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { META_PIXEL_SCRIPT, META_PIXEL_NOSCRIPT, metaPixel } from "../lib/meta-pixel";
+import { SettingsProvider } from "../lib/settings-context";
 
 function NotFoundComponent() {
   return (
@@ -145,9 +146,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <Outlet />
-      </CartProvider>
+      <SettingsProvider>
+        <CartProvider>
+          <Outlet />
+        </CartProvider>
+      </SettingsProvider>
     </QueryClientProvider>
   );
 }
