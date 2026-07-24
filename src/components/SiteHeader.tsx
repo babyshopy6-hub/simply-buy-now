@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart, Phone, Search, User, Camera, Mic, Home, LayoutGrid, MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { SHOP } from "@/lib/products";
+import { useSiteSettings } from "@/lib/settings-context";
 import wordmark from "@/assets/babishop-wordmark.png";
 
 const TABS = [
