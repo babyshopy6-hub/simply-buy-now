@@ -41,19 +41,21 @@ export type SiteSettings = {
   shipping_fee: string;
 };
 
+// Empty defaults on purpose: the admin fills these in Paramètres before launch.
+// Do NOT hardcode a shop name/phone/email here — they would leak into production.
 const DEFAULTS: SiteSettings = {
-  shop_name: SHOP.name,
-  shop_tagline: SHOP.tagline,
-  shop_description: "Caméras, sonnettes, serrures et maison connectée — livrés à Abidjan avec paiement à la livraison.",
+  shop_name: "",
+  shop_tagline: "",
+  shop_description: "",
   shop_logo: "",
   shop_logo_dark: "",
   shop_favicon: "",
 
-  shop_phone: SHOP.phone,
-  shop_phone_raw: SHOP.phoneRaw,
-  shop_whatsapp: SHOP.phoneRaw,
-  shop_email: SHOP.email,
-  shop_address: SHOP.address,
+  shop_phone: "",
+  shop_phone_raw: "",
+  shop_whatsapp: "",
+  shop_email: "",
+  shop_address: "",
 
   social_facebook: "",
   social_instagram: "",
