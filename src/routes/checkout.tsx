@@ -146,6 +146,10 @@ function CheckoutPage() {
         <p className="mt-1 text-muted-foreground">Paiement à la livraison — vous payez à la réception.</p>
 
         <form onSubmit={onSubmit} className="mt-8 grid gap-6 lg:grid-cols-3">
+          {/* Honeypot anti-spam — hidden from humans, filled only by bots */}
+          <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+            <label>Ne pas remplir<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
+          </div>
           <div className="space-y-4 lg:col-span-2">
             {!user && (
               <div className="rounded-2xl border border-border bg-card p-5">
