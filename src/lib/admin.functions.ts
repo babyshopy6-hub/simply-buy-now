@@ -120,7 +120,7 @@ export const adminListOrders = createServerFn({ method: "GET" })
     const supabaseAdmin = context.supabase;
     const { data, error } = await supabaseAdmin
       .from("orders")
-      .select("*, order_items(*)")
+      .select("id, order_number, user_id, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, admin_notes, created_at, updated_at, order_items(*)")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
