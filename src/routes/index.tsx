@@ -81,7 +81,7 @@ function Home() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(100deg, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.65) 45%, oklch(0.15 0.02 172 / 0.35) 100%)",
+                "linear-gradient(100deg, #0F1F1A 0%, rgba(15,31,26,0.85) 45%, rgba(0,0,0,0.55) 100%)",
             }}
           />
           <div className="relative flex min-h-[420px] flex-col justify-center gap-5 px-6 py-14 text-primary-foreground sm:px-12 sm:py-20 md:max-w-2xl">
