@@ -210,7 +210,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-primary-foreground/10">
         <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-primary-foreground/70">
-          © {new Date().getFullYear()} {SHOP.name}. Tous droits réservés.
+          © {new Date().getFullYear()} {s.shop_name}. Tous droits réservés.
         </div>
       </div>
     </footer>
