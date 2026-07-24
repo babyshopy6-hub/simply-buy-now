@@ -7,6 +7,7 @@ import { createOrder } from "@/lib/shop.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
+import { Truck, Package } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
@@ -14,14 +15,19 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
+type Mode = "livraison" | "expedition";
+const EXPEDITION_FEE = 3500;
+
 function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
   const navigate = useNavigate();
   const session = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>("livraison");
   const submit = useServerFn(createOrder);
-  const total = subtotal + (count > 0 ? SHOP.shippingFee : 0);
+  const shippingFee = mode === "livraison" ? SHOP.shippingFee : EXPEDITION_FEE;
+  const total = subtotal + (count > 0 ? shippingFee : 0);
   const user = session?.user;
   const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
   const defaultName = meta.full_name || meta.name || "";
@@ -57,13 +63,40 @@ function CheckoutPage() {
     setSubmitting(true);
     setError(null);
     const form = new FormData(e.currentTarget);
+    const get = (k: string) => String(form.get(k) ?? "").trim();
     try {
+      let customer_name: string;
+      let customer_phone: string;
+      let customer_address: string;
+      const notesParts: string[] = [];
+
+      if (mode === "livraison") {
+        customer_name = get("name");
+        customer_phone = get("phone");
+        customer_address = `${get("city")} — ${get("address")}`;
+        notesParts.push("Mode: Livraison à domicile");
+        if (get("notes")) notesParts.push(`Instructions: ${get("notes")}`);
+      } else {
+        customer_name = get("exp_name");
+        customer_phone = get("exp_phone");
+        const country = get("exp_country");
+        const city = get("exp_city");
+        const region = get("exp_region");
+        const addr = get("exp_address");
+        const postal = get("exp_postal");
+        customer_address = `${country} — ${city} — ${region} — ${addr}${postal ? ` (${postal})` : ""}`;
+        notesParts.push("Mode: Expédition");
+        if (get("exp_email")) notesParts.push(`Email: ${get("exp_email")}`);
+        if (get("exp_carrier")) notesParts.push(`Transporteur: ${get("exp_carrier")}`);
+        if (get("exp_notes")) notesParts.push(`Instructions: ${get("exp_notes")}`);
+      }
+
       const result = await submit({
         data: {
-          customer_name: String(form.get("name")),
-          customer_phone: String(form.get("phone")),
-          customer_address: `${form.get("city")} — ${form.get("address")}`,
-          customer_notes: String(form.get("notes") || ""),
+          customer_name,
+          customer_phone,
+          customer_address,
+          customer_notes: notesParts.join(" | "),
           items: detailed.map((d) => ({
             slug: d.product.slug,
             name: d.product.name,
@@ -71,14 +104,16 @@ function CheckoutPage() {
             qty: d.qty,
             image: d.product.image,
           })),
-          shipping_fee: SHOP.shippingFee,
+          shipping_fee: shippingFee,
         },
       });
       try {
         sessionStorage.setItem("babishop_last_order", JSON.stringify({
           orderNumber: result.orderNumber,
-          name: form.get("name"),
-          phone: form.get("phone"),
+          name: customer_name,
+          phone: customer_phone,
+          address: customer_address,
+          mode,
           items: detailed.map((d) => ({ name: d.product.name, qty: d.qty, price: d.product.price })),
           total: result.total,
         }));
@@ -136,21 +171,88 @@ function CheckoutPage() {
                 <p className="mt-2 text-xs text-muted-foreground">Vous pouvez aussi commander directement sans compte ci-dessous.</p>
               </div>
             )}
+
+            {/* Mode de réception */}
             <div className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="font-semibold">Vos informations</h2>
-              {user && (
-                <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
+              <h2 className="font-semibold">Mode de réception</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choisissez comment recevoir votre commande.</p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ModeCard
+                  active={mode === "livraison"}
+                  onClick={() => setMode("livraison")}
+                  icon={<Truck className="h-6 w-6" />}
+                  title="Livraison à domicile"
+                  desc="Livré chez vous à Abidjan"
+                  fee={SHOP.shippingFee}
+                />
+                <ModeCard
+                  active={mode === "expedition"}
+                  onClick={() => setMode("expedition")}
+                  icon={<Package className="h-6 w-6" />}
+                  title="Expédition"
+                  desc="Envoi vers une autre ville ou pays"
+                  fee={EXPEDITION_FEE}
+                />
+              </div>
+            </div>
+
+            {/* Formulaire selon mode */}
+            <div key={mode} className="animate-in fade-in slide-in-from-top-1 duration-200">
+              {mode === "livraison" ? (
+                <div className="rounded-2xl border border-border bg-card p-5">
+                  <h2 className="font-semibold">Vos informations</h2>
+                  {user && (
+                    <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
+                  )}
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Field name="name" label="Nom complet" required defaultValue={defaultName} />
+                    <Field name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                    <Field name="city" label="Ville" required defaultValue="Abidjan" />
+                    <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
+                  </div>
+                  <div className="mt-4">
+                    <label className="text-sm font-medium">Instructions pour le livreur (optionnel)</label>
+                    <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Points de repère pour le livreur..." />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-border bg-card p-5">
+                    <h2 className="font-semibold">Informations du destinataire</h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <Field name="exp_name" label="Nom complet" required defaultValue={defaultName} />
+                      <Field name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                      <div className="sm:col-span-2">
+                        <Field name="exp_email" label="E-mail (optionnel)" type="email" defaultValue={user?.email ?? ""} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-card p-5">
+                    <h2 className="font-semibold">Adresse d'expédition</h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <Field name="exp_country" label="Pays" required defaultValue="Côte d'Ivoire" />
+                      <Field name="exp_city" label="Ville" required />
+                      <Field name="exp_region" label="Commune / Région" required />
+                      <Field name="exp_postal" label="Code postal (optionnel)" />
+                      <div className="sm:col-span-2">
+                        <Field name="exp_address" label="Adresse complète" required placeholder="Rue, immeuble, numéro..." />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-card p-5">
+                    <h2 className="font-semibold">Informations complémentaires</h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4">
+                      <Field name="exp_carrier" label="Nom du transporteur (optionnel)" placeholder="DHL, La Poste, Chronopost..." />
+                      <div>
+                        <label className="text-sm font-medium">Instructions de livraison (optionnel)</label>
+                        <textarea name="exp_notes" rows={3} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Précisions pour l'expédition..." />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field name="name" label="Nom complet" required defaultValue={defaultName} />
-                <Field name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
-                <Field name="city" label="Ville" required defaultValue="Abidjan" />
-                <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
-              </div>
-              <div className="mt-4">
-                <label className="text-sm font-medium">Instructions (optionnel)</label>
-                <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Points de repère pour le livreur..." />
-              </div>
             </div>
 
             <div className="rounded-2xl border-2 border-accent bg-accent/10 p-5">
@@ -172,7 +274,10 @@ function CheckoutPage() {
                 </div>
               ))}
               <div className="border-t border-border pt-2 flex justify-between"><span>Sous-total</span><span>{formatFCFA(subtotal)}</span></div>
-              <div className="flex justify-between"><span>Livraison</span><span>{formatFCFA(SHOP.shippingFee)}</span></div>
+              <div className="flex justify-between">
+                <span>{mode === "livraison" ? "Livraison" : "Expédition"}</span>
+                <span>{formatFCFA(shippingFee)}</span>
+              </div>
               <div className="mt-2 flex justify-between border-t border-border pt-2 text-base font-bold">
                 <span>Total à payer</span><span className="text-primary">{formatFCFA(total)}</span>
               </div>
@@ -189,6 +294,35 @@ function CheckoutPage() {
       </div>
       <SiteFooter />
     </div>
+  );
+}
+
+function ModeCard({ active, onClick, icon, title, desc, fee }: {
+  active: boolean; onClick: () => void; icon: React.ReactNode; title: string; desc: string; fee: number;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`group relative flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-all ${
+        active
+          ? "border-primary bg-primary/5 shadow-sm"
+          : "border-border bg-background hover:border-primary/40"
+      }`}
+    >
+      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="font-semibold">{title}</p>
+          {active && <span className="inline-block h-2 w-2 rounded-full bg-accent" />}
+        </div>
+        <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
+        <p className="mt-1 text-sm font-medium text-primary">{formatFCFA(fee)}</p>
+      </div>
+    </button>
   );
 }
 
