@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
+import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
