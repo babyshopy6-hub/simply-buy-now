@@ -148,6 +148,18 @@ export const adminUpdateOrder = createServerFn({ method: "POST" })
     return row;
   });
 
+export const adminDeleteOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const { error: itemsErr } = await context.supabase.from("order_items").delete().eq("order_id", data.id);
+    if (itemsErr) throw new Error(itemsErr.message);
+    const { error } = await context.supabase.from("orders").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 // ---- Settings ----
 
 export const adminListSettings = createServerFn({ method: "GET" })

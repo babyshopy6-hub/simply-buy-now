@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListOrders, adminUpdateOrder } from "@/lib/admin.functions";
+import { adminListOrders, adminUpdateOrder, adminDeleteOrder } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/commandes")({
   component: OrdersAdmin,
@@ -22,10 +22,15 @@ const STATUS_LABEL: Record<string, string> = {
 function OrdersAdmin() {
   const listFn = useServerFn(adminListOrders);
   const updateFn = useServerFn(adminUpdateOrder);
+  const deleteFn = useServerFn(adminDeleteOrder);
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listFn() });
   const update = useMutation({
     mutationFn: (v: { id: string; status?: any; admin_notes?: string }) => updateFn({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteFn({ data: { id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
   });
   const [openId, setOpenId] = useState<string | null>(null);
@@ -111,6 +116,17 @@ function OrdersAdmin() {
                             <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                           ))}
                         </select>
+                        <button
+                          onClick={() => {
+                            if (confirm(`Supprimer définitivement la commande ${o.order_number} ?`)) {
+                              remove.mutate(o.id);
+                            }
+                          }}
+                          disabled={remove.isPending}
+                          className="ml-auto inline-flex items-center gap-1 rounded border border-destructive/50 bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Supprimer
+                        </button>
                       </div>
                     </div>
                   )}
