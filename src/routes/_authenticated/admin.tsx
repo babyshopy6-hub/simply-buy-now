@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { amIAdmin } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — BabiShop" }, { name: "robots", content: "noindex" }] }),
@@ -31,6 +31,7 @@ function AdminLayout() {
     { to: "/admin" as const, label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { to: "/admin/produits" as const, label: "Produits", icon: Package },
     { to: "/admin/commandes" as const, label: "Commandes", icon: ShoppingBag },
+    { to: "/admin/utilisateurs" as const, label: "Utilisateurs", icon: Users },
     { to: "/admin/hero" as const, label: "Hero Banner", icon: ImageIcon },
     { to: "/admin/parametres" as const, label: "Paramètres", icon: Settings },
   ];
