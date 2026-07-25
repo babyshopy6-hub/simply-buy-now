@@ -22,10 +22,15 @@ const STATUS_LABEL: Record<string, string> = {
 function OrdersAdmin() {
   const listFn = useServerFn(adminListOrders);
   const updateFn = useServerFn(adminUpdateOrder);
+  const deleteFn = useServerFn(adminDeleteOrder);
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listFn() });
   const update = useMutation({
     mutationFn: (v: { id: string; status?: any; admin_notes?: string }) => updateFn({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteFn({ data: { id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
   });
   const [openId, setOpenId] = useState<string | null>(null);
