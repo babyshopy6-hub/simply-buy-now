@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListOrders, adminUpdateOrder } from "@/lib/admin.functions";
+import { adminListOrders, adminUpdateOrder, adminDeleteOrder } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/commandes")({
   component: OrdersAdmin,
