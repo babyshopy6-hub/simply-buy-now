@@ -168,6 +168,83 @@ export function ProductForm({
   const descImgInput = useRef<HTMLInputElement>(null);
   const descVideoInput = useRef<HTMLInputElement>(null);
 
+  // ---- Categories & attributes ----
+  const loadTree = useServerFn(listCategoriesTree);
+  const treeQ = useQuery<CategoryDTO[]>({ queryKey: ["admin", "attributes-tree"], queryFn: () => loadTree() });
+  const tree = treeQ.data ?? [];
+
+  const [categoryId, setCategoryId] = useState<string | null>((initial as any)?.category_id ?? null);
+  const [categoryText, setCategoryText] = useState<string>(initial?.category ?? "");
+  const selectedCategory = useMemo(() => tree.find((c) => c.id === categoryId) ?? null, [tree, categoryId]);
+
+  // Enabled attributes per selected category: slug -> selected values
+  const [enabled, setEnabled] = useState<Record<string, string[]>>(() => {
+    const m: Record<string, string[]> = {};
+    for (const e of (initial as any)?.enabled_attributes ?? []) m[e.attribute_slug] = e.values ?? [];
+    return m;
+  });
+  // Ad-hoc custom values added locally (not persisted globally)
+  const [customValues, setCustomValues] = useState<Record<string, { value: string; meta?: any }[]>>({});
+  // Per-variant overrides (keyed by JSON of options)
+  const [variantData, setVariantData] = useState<Record<string, { stock: number; price: number | null; sku: string | null }>>(() => {
+    const m: Record<string, { stock: number; price: number | null; sku: string | null }> = {};
+    for (const v of (initial as any)?.variants ?? []) m[JSON.stringify(v.options)] = { stock: v.stock ?? 0, price: v.price ?? null, sku: v.sku ?? null };
+    return m;
+  });
+
+  // When category changes, keep the text category in sync
+  useEffect(() => {
+    if (selectedCategory) setCategoryText(selectedCategory.name);
+  }, [selectedCategory]);
+
+  function toggleAttrEnabled(slug: string) {
+    setEnabled((prev) => {
+      const next = { ...prev };
+      if (slug in next) delete next[slug];
+      else next[slug] = [];
+      return next;
+    });
+  }
+  function toggleAttrValue(slug: string, value: string) {
+    setEnabled((prev) => {
+      const cur = prev[slug] ?? [];
+      const has = cur.includes(value);
+      return { ...prev, [slug]: has ? cur.filter((v) => v !== value) : [...cur, value] };
+    });
+  }
+  function addCustomValue(slug: string, value: string, meta?: any) {
+    const v = value.trim();
+    if (!v) return;
+    setCustomValues((prev) => {
+      const arr = prev[slug] ?? [];
+      if (arr.some((x) => x.value === v)) return prev;
+      return { ...prev, [slug]: [...arr, { value: v, meta }] };
+    });
+    setEnabled((prev) => {
+      const cur = prev[slug] ?? [];
+      return { ...prev, [slug]: cur.includes(v) ? cur : [...cur, v] };
+    });
+  }
+
+  // Attributes affecting variants (enabled + affects_variants)
+  const variantAttrs = useMemo(() => {
+    if (!selectedCategory) return [];
+    return selectedCategory.attributes.filter((a) => a.affects_variants && (enabled[a.slug]?.length ?? 0) > 0);
+  }, [selectedCategory, enabled]);
+
+  const variantRows = useMemo(() => {
+    if (variantAttrs.length === 0) return [] as { key: string; options: Record<string, string> }[];
+    // Cartesian product
+    let combos: Record<string, string>[] = [{}];
+    for (const a of variantAttrs) {
+      const values = enabled[a.slug] ?? [];
+      const next: Record<string, string>[] = [];
+      for (const c of combos) for (const v of values) next.push({ ...c, [a.slug]: v });
+      combos = next;
+    }
+    return combos.map((options) => ({ key: JSON.stringify(options), options }));
+  }, [variantAttrs, enabled]);
+
   useEffect(() => {
     if (editorRef.current && !showHtml && editorRef.current.innerHTML !== description) {
       editorRef.current.innerHTML = description || "";
@@ -182,6 +259,7 @@ export function ProductForm({
   function syncDescriptionFromEditor() {
     if (editorRef.current) setDescription(editorRef.current.innerHTML);
   }
+
 
   function rangeIsInsideEditor(range: Range | null) {
     const editor = editorRef.current;
