@@ -1100,7 +1100,45 @@ export function ProductForm({
   );
 }
 
+/* ---------- Custom value input ---------- */
+
+function CustomValueInput({
+  attrSlug,
+  inputType,
+  onAdd,
+}: {
+  attrSlug: string;
+  inputType: "select" | "color" | "text";
+  onAdd: (value: string, meta?: any) => void;
+}) {
+  const [v, setV] = useState("");
+  const [hex, setHex] = useState("#000000");
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      <input
+        value={v}
+        onChange={(e) => setV(e.target.value)}
+        placeholder="+ Ajouter une valeur"
+        className="w-40 rounded border border-input bg-white px-2 py-1 text-xs outline-none focus:border-accent"
+      />
+      {inputType === "color" && (
+        <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="h-7 w-7 cursor-pointer rounded border border-border" />
+      )}
+      <button
+        type="button"
+        disabled={!v.trim()}
+        onClick={() => { onAdd(v.trim(), inputType === "color" ? { hex } : undefined); setV(""); }}
+        className="rounded bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
+        aria-label={`Ajouter une valeur à ${attrSlug}`}
+      >
+        <Plus className="h-3 w-3" />
+      </button>
+    </div>
+  );
+}
+
 /* ---------- Image Picker Modal ---------- */
+
 
 type LibraryImage = { path: string; name: string; url: string; size: number; ext: string };
 
