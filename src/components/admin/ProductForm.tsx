@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type DragEvent, type ChangeEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type DragEvent, type ChangeEvent, type MouseEvent } from "react";
 import {
   Upload,
   X,
@@ -17,15 +17,30 @@ import {
   Pencil,
   Info,
   Share2,
+  Plus,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
 
 export type ProductDocument = { name: string; url: string; size: number; type: string };
+
+export type EnabledAttribute = { attribute_slug: string; values: string[] };
+export type ProductVariantInput = {
+  sku: string | null;
+  price: number | null;
+  stock: number;
+  options: Record<string, string>;
+  image_url: string | null;
+};
 
 export type ProductFormValues = {
   slug: string;
   name: string;
   category: string;
+  category_id: string | null;
+  enabled_attributes: EnabledAttribute[];
   description: string;
   price: number;
   old_price: number | null;
@@ -38,7 +53,9 @@ export type ProductFormValues = {
   is_new: boolean;
   is_featured: boolean;
   is_active: boolean;
+  variants: ProductVariantInput[];
 };
+
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"];
 const DOC_TYPES = [
