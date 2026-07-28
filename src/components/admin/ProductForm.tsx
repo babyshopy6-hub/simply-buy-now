@@ -505,10 +505,30 @@ export function ProductForm({
     const name = String(f.get("name") || "").trim();
     const rawSlug = String(f.get("slug") || "").trim();
     const slug = slugify(rawSlug || name);
+
+    const enabled_attributes: EnabledAttribute[] = Object.entries(enabled)
+      .filter(([, values]) => values.length > 0)
+      .map(([attribute_slug, values]) => ({ attribute_slug, values }));
+
+    const variants: ProductVariantInput[] = variantRows.map((row) => {
+      const d = variantData[row.key];
+      return {
+        sku: d?.sku ?? null,
+        price: d?.price ?? null,
+        stock: d?.stock ?? 0,
+        options: row.options,
+        image_url: null,
+      };
+    });
+
+    const category = selectedCategory ? selectedCategory.name : String(f.get("category") || categoryText || "").trim();
+
     const values: ProductFormValues = {
       slug,
       name,
-      category: String(f.get("category") || "").trim(),
+      category,
+      category_id: categoryId,
+      enabled_attributes,
       description,
       price: Number(f.get("price") || 0),
       old_price: f.get("old_price") ? Number(f.get("old_price")) : null,
@@ -521,9 +541,11 @@ export function ProductForm({
       is_new: isNew,
       is_featured: isFeatured,
       is_active: isActive,
+      variants,
     };
     onSubmit(values);
   }
+
 
   const title = mode === "edit" ? "Modifier le produit" : "Ajouter un produit";
 
