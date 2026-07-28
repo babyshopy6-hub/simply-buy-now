@@ -31,10 +31,17 @@ const productDocument = z.object({
   type: z.string().min(1),
 });
 
+const enabledAttribute = z.object({
+  attribute_slug: z.string().min(1),
+  values: z.array(z.string()),
+});
+
 const productInput = z.object({
   slug: z.string().min(1).regex(/^[a-z0-9-]+$/, "slug: lowercase, digits, dashes only"),
   name: z.string().min(1),
   category: z.string().min(1),
+  category_id: z.string().uuid().nullable().optional(),
+  enabled_attributes: z.array(enabledAttribute).default([]),
   description: z.string().optional().default(""),
   price: z.number().int().nonnegative(),
   old_price: z.number().int().nonnegative().nullable().optional(),
@@ -48,6 +55,7 @@ const productInput = z.object({
   is_featured: z.boolean().default(false),
   is_active: z.boolean().default(true),
 });
+
 
 export const adminListProducts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
