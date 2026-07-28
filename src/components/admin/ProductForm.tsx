@@ -740,17 +740,179 @@ export function ProductForm({
 
           {/* Catégorie */}
           <Card title="Catégorie">
-            <input
-              name="category"
-              required
-              defaultValue={initial?.category ?? ""}
-              placeholder="Choisir une catégorie de produits"
-              className={inputCls}
-            />
+            {tree.length > 0 ? (
+              <div className="space-y-2">
+                <select
+                  value={categoryId ?? ""}
+                  onChange={(e) => setCategoryId(e.target.value || null)}
+                  className={selectCls}
+                >
+                  <option value="">— Aucune / Personnalisée —</option>
+                  {tree.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                {!categoryId && (
+                  <input
+                    name="category"
+                    value={categoryText}
+                    onChange={(e) => setCategoryText(e.target.value)}
+                    placeholder="Nom de catégorie personnalisé"
+                    className={inputCls}
+                  />
+                )}
+                {categoryId && (
+                  <input type="hidden" name="category" value={selectedCategory?.name ?? ""} />
+                )}
+              </div>
+            ) : (
+              <input
+                name="category"
+                required
+                value={categoryText}
+                onChange={(e) => setCategoryText(e.target.value)}
+                placeholder="Choisir une catégorie de produits"
+                className={inputCls}
+              />
+            )}
             <p className="mt-2 text-xs text-muted-foreground">
-              Détermine les filtres et l'organisation dans la boutique.
+              Choisissez une catégorie pour activer les options spécifiques (taille, couleur, pointure…).
             </p>
           </Card>
+
+          {/* Options du produit — dynamique */}
+          {selectedCategory && selectedCategory.attributes.length > 0 && (
+            <Card title="Options du produit">
+              <p className="mb-3 text-xs text-muted-foreground">
+                Activez les options disponibles pour ce produit et cochez les valeurs proposées.
+              </p>
+              <div className="space-y-3">
+                {selectedCategory.attributes.map((attr) => {
+                  const isOn = attr.slug in enabled;
+                  const selectedVals = enabled[attr.slug] ?? [];
+                  const customVals = customValues[attr.slug] ?? [];
+                  const allVals = [
+                    ...attr.values.map((v) => ({ value: v.value, meta: v.meta })),
+                    ...customVals,
+                  ];
+                  return (
+                    <div key={attr.id} className="rounded-lg border border-border p-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="text-sm font-medium">{attr.name}</span>
+                          {attr.affects_variants && (
+                            <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                              variantes
+                            </span>
+                          )}
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                          <span>{isOn ? "Activé" : "Désactivé"}</span>
+                          <span
+                            onClick={() => toggleAttrEnabled(attr.slug)}
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition ${isOn ? "bg-primary" : "bg-muted"}`}
+                          >
+                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${isOn ? "translate-x-4" : "translate-x-0.5"}`} />
+                          </span>
+                        </label>
+                      </div>
+                      {isOn && (
+                        <div className="mt-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            {allVals.map((v) => {
+                              const checked = selectedVals.includes(v.value);
+                              return (
+                                <button
+                                  key={v.value}
+                                  type="button"
+                                  onClick={() => toggleAttrValue(attr.slug, v.value)}
+                                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${checked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white hover:bg-muted"}`}
+                                >
+                                  {attr.input_type === "color" && v.meta?.hex && (
+                                    <span className="h-3 w-3 rounded-full border border-white/40" style={{ backgroundColor: v.meta.hex }} />
+                                  )}
+                                  <span>{v.value}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <CustomValueInput
+                            attrSlug={attr.slug}
+                            inputType={attr.input_type}
+                            onAdd={(v, meta) => addCustomValue(attr.slug, v, meta)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+
+          {/* Variantes générées */}
+          {variantRows.length > 0 && (
+            <Card title={`Variantes (${variantRows.length})`} action={<span className="text-xs text-muted-foreground">Stock & prix par combinaison</span>}>
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2 text-left">Combinaison</th>
+                      <th className="px-3 py-2 text-left">SKU</th>
+                      <th className="px-3 py-2 text-right">Prix (override)</th>
+                      <th className="px-3 py-2 text-right">Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {variantRows.map((row) => {
+                      const d = variantData[row.key] ?? { stock: 0, price: null, sku: null };
+                      return (
+                        <tr key={row.key} className="border-t border-border">
+                          <td className="px-3 py-2">
+                            <div className="flex flex-wrap gap-1">
+                              {Object.entries(row.options).map(([k, v]) => (
+                                <span key={k} className="rounded bg-muted px-1.5 py-0.5 text-xs">{v}</span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-3 py-2">
+                            <input
+                              type="text"
+                              value={d.sku ?? ""}
+                              onChange={(e) => setVariantData((p) => ({ ...p, [row.key]: { ...d, sku: e.target.value || null } }))}
+                              placeholder="—"
+                              className="w-28 rounded-md border border-input bg-white px-2 py-1 text-xs outline-none focus:border-accent"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              value={d.price ?? ""}
+                              onChange={(e) => setVariantData((p) => ({ ...p, [row.key]: { ...d, price: e.target.value === "" ? null : Number(e.target.value) } }))}
+                              placeholder="Prix produit"
+                              className="w-24 rounded-md border border-input bg-white px-2 py-1 text-right text-xs outline-none focus:border-accent"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              value={d.stock}
+                              onChange={(e) => setVariantData((p) => ({ ...p, [row.key]: { ...d, stock: Number(e.target.value || 0) } }))}
+                              className="w-20 rounded-md border border-input bg-white px-2 py-1 text-right text-xs outline-none focus:border-accent"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
+
+
 
           {/* Prix */}
           <Card title="Prix">
