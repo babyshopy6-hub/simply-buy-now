@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminGetProduct, adminUpdateProduct } from "@/lib/admin.functions";
 import { adminReplaceVariants, adminListVariants } from "@/lib/attributes.functions";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
+import { ProductVideoManager } from "@/components/admin/ProductVideoManager";
 
 export const Route = createFileRoute("/_authenticated/admin/produits/$id")({
   component: EditProduct,
@@ -68,6 +69,7 @@ function EditProduct() {
         submitting={mut.isPending}
         error={mut.error?.message}
       />
+      <ProductVideoManager productId={id} />
     </div>
   );
 }
