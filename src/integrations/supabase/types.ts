@@ -345,6 +345,9 @@ export type Database = {
           slug: string
           stock: number
           updated_at: string
+          video_generation_id: string | null
+          video_status: string | null
+          video_url: string | null
         }
         Insert: {
           badge?: string | null
@@ -367,6 +370,9 @@ export type Database = {
           slug: string
           stock?: number
           updated_at?: string
+          video_generation_id?: string | null
+          video_status?: string | null
+          video_url?: string | null
         }
         Update: {
           badge?: string | null
@@ -389,6 +395,9 @@ export type Database = {
           slug?: string
           stock?: number
           updated_at?: string
+          video_generation_id?: string | null
+          video_status?: string | null
+          video_url?: string | null
         }
         Relationships: [
           {
