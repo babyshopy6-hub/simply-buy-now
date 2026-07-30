@@ -182,7 +182,22 @@ function AttributesAdmin() {
                 Slug : <code className="rounded bg-muted px-1">{selected.slug}</code>. Ajoutez des attributs pour cette catégorie —
                 les produits liés à cette catégorie pourront ensuite activer ces options.
               </p>
+              <CategoryImageField
+                key={selected.id}
+                value={selected.image_url}
+                saving={catPatch.isPending}
+                onSave={(url) =>
+                  catPatch.mutate({
+                    id: selected.id,
+                    name: selected.name,
+                    slug: selected.slug,
+                    sort_order: selected.sort_order,
+                    image_url: url,
+                  })
+                }
+              />
             </Card>
+
 
             <Card
               title="Attributs de la catégorie"
