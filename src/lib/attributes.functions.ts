@@ -30,8 +30,10 @@ export type CategoryDTO = {
   name: string;
   slug: string;
   sort_order: number;
+  image_url: string | null;
   attributes: AttributeDTO[];
 };
+
 
 // Public: list all categories with their attributes and values (used by product form & shop)
 export const listCategoriesTree = createServerFn({ method: "GET" }).handler(async () => {
