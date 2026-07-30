@@ -91,8 +91,22 @@ function Home() {
   const { add } = useCart();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
+  const catFn = useServerFn(listCategoriesTree);
   const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
   const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
+  const { data: dbCategories, isLoading: catsLoading } = useQuery<CategoryDTO[]>({
+    queryKey: ["shop", "categories"],
+    queryFn: () => catFn(),
+    staleTime: 30_000,
+  });
+  const categories = (dbCategories && dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES).map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    image: c.image_url || FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
+    fallback: FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
+  }));
+
 
   const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
   const heroTitle1 = hero?.title_part1 ?? "Protégez votre maison avec les meilleures";
