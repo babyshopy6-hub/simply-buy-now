@@ -224,14 +224,15 @@ function Home() {
                 Catégories
               </h3>
               <ul className="divide-y divide-border bg-card">
-                {CATEGORIES.map((c) => (
-                  <li key={c}>
+                {categories.map((c) => (
+                  <li key={c.id}>
                     <a href="#produits" className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-secondary">
-                      <span>{c}</span>
+                      <span>{c.name}</span>
                       <span className="text-muted-foreground">›</span>
                     </a>
                   </li>
                 ))}
+
               </ul>
             </div>
 
