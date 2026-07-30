@@ -5,8 +5,9 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
+import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
 import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
@@ -31,15 +32,49 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const CATEGORIES = ["Caméras de surveillance", "Sonnettes connectées", "Serrures intelligentes", "Maison connectée"];
 const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
 
-const HERO_CATEGORIES = [
-  { label: "Caméras de surveillance", img: catCamera.url },
-  { label: "Sonnettes connectées", img: catDoorbell.url },
-  { label: "Serrures intelligentes", img: catLock.url },
-  { label: "Maison connectée", img: catSmartHome.url },
+// Fallback visuals used when a category has no image set in the admin
+const FALLBACK_CATEGORY_IMAGES: Record<string, string> = {
+  "cameras-de-surveillance": catCamera.url,
+  "sonnettes-connectees": catDoorbell.url,
+  "serrures-intelligentes": catLock.url,
+  "maison-connectee": catSmartHome.url,
+};
+const FALLBACK_IMAGE_LIST = [catCamera.url, catDoorbell.url, catLock.url, catSmartHome.url];
+
+const DEFAULT_CATEGORIES: { id: string; name: string; slug: string; image_url: string | null }[] = [
+  { id: "d1", name: "Caméras de surveillance", slug: "cameras-de-surveillance", image_url: catCamera.url },
+  { id: "d2", name: "Sonnettes connectées", slug: "sonnettes-connectees", image_url: catDoorbell.url },
+  { id: "d3", name: "Serrures intelligentes", slug: "serrures-intelligentes", image_url: catLock.url },
+  { id: "d4", name: "Maison connectée", slug: "maison-connectee", image_url: catSmartHome.url },
 ];
+
+/** Image with skeleton placeholder + graceful fallback */
+function CategoryImage({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [current, setCurrent] = useState(src);
+  useEffect(() => {
+    setCurrent(src);
+    setLoaded(false);
+  }, [src]);
+  return (
+    <>
+      {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" aria-hidden />}
+      <img
+        src={current}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (current !== fallback) setCurrent(fallback);
+          else setLoaded(true);
+        }}
+        className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110 ${loaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
+  );
+}
 
 function Stars({ n = 5 }: { n?: number }) {
   return (
@@ -51,13 +86,28 @@ function Stars({ n = 5 }: { n?: number }) {
   );
 }
 
+
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
+  const catFn = useServerFn(listCategoriesTree);
   const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
   const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
+  const { data: dbCategories, isLoading: catsLoading } = useQuery<CategoryDTO[]>({
+    queryKey: ["shop", "categories"],
+    queryFn: () => catFn(),
+    staleTime: 30_000,
+  });
+  const categories = (dbCategories && dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES).map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    image: c.image_url || FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
+    fallback: FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
+  }));
+
 
   const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
   const heroTitle1 = hero?.title_part1 ?? "Protégez votre maison avec les meilleures";
@@ -133,35 +183,35 @@ function Home() {
       {/* Category tiles */}
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {HERO_CATEGORIES.map((c) => (
-            <a
-              key={c.label}
-              href="#produits"
-              className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-xl border border-border bg-primary"
-            >
-              <img
-                src={c.img}
-                alt={c.label}
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.4) 55%, transparent 100%)",
-                }}
-              />
-              <div className="relative w-full p-4 text-primary-foreground">
-                <h3 className="text-sm font-bold uppercase tracking-wide sm:text-base">{c.label}</h3>
-                <span className="mt-2 inline-flex translate-y-2 items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-accent-foreground opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  Découvrir <ArrowRight className="h-3 w-3" />
-                </span>
-              </div>
-            </a>
-          ))}
+          {catsLoading && !dbCategories
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="aspect-[4/5] animate-pulse rounded-xl border border-border bg-muted" />
+              ))
+            : categories.map((c) => (
+                <a
+                  key={c.id}
+                  href="#produits"
+                  className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-xl border border-border bg-primary"
+                >
+                  <CategoryImage src={c.image} alt={c.name} fallback={c.fallback} />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(to top, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.4) 55%, transparent 100%)",
+                    }}
+                  />
+                  <div className="relative w-full p-4 text-primary-foreground">
+                    <h3 className="text-sm font-bold uppercase tracking-wide sm:text-base">{c.name}</h3>
+                    <span className="mt-2 inline-flex translate-y-2 items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-accent-foreground opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      Découvrir <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </a>
+              ))}
         </div>
+
       </section>
 
 
@@ -175,14 +225,15 @@ function Home() {
                 Catégories
               </h3>
               <ul className="divide-y divide-border bg-card">
-                {CATEGORIES.map((c) => (
-                  <li key={c}>
+                {categories.map((c) => (
+                  <li key={c.id}>
                     <a href="#produits" className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-secondary">
-                      <span>{c}</span>
+                      <span>{c.name}</span>
                       <span className="text-muted-foreground">›</span>
                     </a>
                   </li>
                 ))}
+
               </ul>
             </div>
 

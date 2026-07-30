@@ -30,8 +30,10 @@ export type CategoryDTO = {
   name: string;
   slug: string;
   sort_order: number;
+  image_url: string | null;
   attributes: AttributeDTO[];
 };
+
 
 // Public: list all categories with their attributes and values (used by product form & shop)
 export const listCategoriesTree = createServerFn({ method: "GET" }).handler(async () => {
@@ -50,7 +52,7 @@ export const listCategoriesTree = createServerFn({ method: "GET" }).handler(asyn
   });
   const { data: cats, error: e1 } = await sb
     .from("product_categories")
-    .select("id, name, slug, sort_order")
+    .select("id, name, slug, sort_order, image_url")
     .order("sort_order", { ascending: true });
   if (e1) throw new Error(e1.message);
   const { data: attrs, error: e2 } = await sb
@@ -92,6 +94,7 @@ export const listCategoriesTree = createServerFn({ method: "GET" }).handler(asyn
     name: c.name,
     slug: c.slug,
     sort_order: c.sort_order,
+    image_url: c.image_url ?? null,
     attributes: attrsByCat.get(c.id) ?? [],
   }));
   return tree;
@@ -106,6 +109,7 @@ const categoryInput = z.object({
     .min(1)
     .regex(/^[a-z0-9-]+$/, "slug: lowercase, digits, dashes"),
   sort_order: z.number().int().default(0),
+  image_url: z.string().nullable().optional(),
 });
 
 export const adminUpsertCategory = createServerFn({ method: "POST" })
@@ -115,11 +119,11 @@ export const adminUpsertCategory = createServerFn({ method: "POST" })
     await requireAdmin(context.supabase, context.userId);
     const table = context.supabase.from("product_categories" as any);
     if (data.id) {
-      const { data: row, error } = await table.update({ name: data.name, slug: data.slug, sort_order: data.sort_order }).eq("id", data.id).select("*").single();
+      const { data: row, error } = await table.update({ name: data.name, slug: data.slug, sort_order: data.sort_order, image_url: data.image_url ?? null }).eq("id", data.id).select("*").single();
       if (error) throw new Error(error.message);
       return row;
     }
-    const { data: row, error } = await table.insert({ name: data.name, slug: data.slug, sort_order: data.sort_order }).select("*").single();
+    const { data: row, error } = await table.insert({ name: data.name, slug: data.slug, sort_order: data.sort_order, image_url: data.image_url ?? null }).select("*").single();
     if (error) throw new Error(error.message);
     return row;
   });

@@ -21,7 +21,7 @@ export const generateProductVideo = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
     const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) throw new Error("OPENROUTER_API_KEY manquant côté serveur");
+    if (!apiKey) throw new Error("MISSING_OPENROUTER_KEY: la clé OPENROUTER_API_KEY n'est pas configurée sur le serveur. Ajoute-la dans les secrets du projet (Paramètres → Secrets) puis réessaie.");
 
     const resp = await fetch(`${OPENROUTER_BASE}/videos`, {
       method: "POST",
@@ -64,7 +64,7 @@ export const checkProductVideoStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
     const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) throw new Error("OPENROUTER_API_KEY manquant côté serveur");
+    if (!apiKey) throw new Error("MISSING_OPENROUTER_KEY: la clé OPENROUTER_API_KEY n'est pas configurée sur le serveur. Ajoute-la dans les secrets du projet (Paramètres → Secrets) puis réessaie.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

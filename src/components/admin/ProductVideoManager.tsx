@@ -114,7 +114,22 @@ export function ProductVideoManager({ productId }: { productId: string }) {
         )}
       </div>
 
-      {error && (
+      {error?.includes("MISSING_OPENROUTER_KEY") && (
+        <div className="mt-3 rounded-lg border border-amber-400/50 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Clé API vidéo manquante</p>
+          <p className="mt-1">
+            La génération vidéo nécessite une clé <code>OPENROUTER_API_KEY</code> côté serveur. Elle n'est pas encore
+            configurée pour ce projet.
+          </p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>Crée une clé sur openrouter.ai (Keys).</li>
+            <li>Demande à Lovable de l'enregistrer dans les secrets du projet.</li>
+            <li>Reviens ici et relance la génération.</li>
+          </ol>
+        </div>
+      )}
+
+      {error && !error.includes("MISSING_OPENROUTER_KEY") && (
         <div className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="flex-1">
