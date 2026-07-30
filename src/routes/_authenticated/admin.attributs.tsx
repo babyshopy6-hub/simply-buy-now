@@ -14,6 +14,7 @@ import {
   type AttributeDTO,
 } from "@/lib/attributes.functions";
 import { Plus, Trash2, Tag, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/attributs")({
   head: () => ({ meta: [{ title: "Attributs — Admin" }, { name: "robots", content: "noindex" }] }),
@@ -196,7 +197,7 @@ function AttributesAdmin() {
                 key={selected.id}
                 value={selected.image_url}
                 saving={catPatch.isPending}
-                onSave={(url) =>
+                onSave={(url: string | null) =>
                   catPatch.mutate({
                     id: selected.id,
                     name: selected.name,
@@ -415,5 +416,88 @@ function AttributeRow({
         </button>
       </div>
     </li>
+  );
+}
+
+function CategoryImageField({
+  value,
+  onSave,
+  saving,
+}: {
+  value: string | null;
+  onSave: (url: string | null) => void;
+  saving?: boolean;
+}) {
+  const [url, setUrl] = useState(value ?? "");
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function handleFile(file: File) {
+    setErr(null);
+    setUploading(true);
+    try {
+      const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
+      const path = `categories/${Date.now()}-${safe}`;
+      const { error: upErr } = await supabase.storage
+        .from("products")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (upErr) throw new Error(upErr.message);
+      const { data, error } = await supabase.storage
+        .from("products")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 50);
+      if (error) throw new Error(error.message);
+      setUrl(data.signedUrl);
+      onSave(data.signedUrl);
+    } catch (e: any) {
+      setErr(e?.message ?? "Échec de l'upload");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 space-y-2 border-t border-border pt-4">
+      <label className="text-xs font-semibold">Image de la catégorie (page d'accueil)</label>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+          {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : null}
+        </div>
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="URL de l'image"
+          className={inputCls + " max-w-md"}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="cursor-pointer rounded-lg border border-border bg-white px-2.5 py-1 text-xs hover:bg-muted">
+          {uploading ? "Import..." : "Importer une image"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
+          />
+        </label>
+        <button
+          type="button"
+          disabled={saving || uploading}
+          onClick={() => onSave(url.trim() || null)}
+          className="rounded-lg bg-primary px-2.5 py-1 text-xs text-primary-foreground disabled:opacity-50"
+        >
+          {saving ? "Enregistrement..." : "Enregistrer l'image"}
+        </button>
+        {url && (
+          <button
+            type="button"
+            onClick={() => { setUrl(""); onSave(null); }}
+            className="rounded-lg border border-border px-2.5 py-1 text-xs text-destructive hover:bg-destructive/10"
+          >
+            Retirer
+          </button>
+        )}
+      </div>
+      {err && <p className="text-xs text-destructive">{err}</p>}
+    </div>
   );
 }
