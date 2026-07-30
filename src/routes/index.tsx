@@ -31,15 +31,49 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const CATEGORIES = ["Caméras de surveillance", "Sonnettes connectées", "Serrures intelligentes", "Maison connectée"];
 const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
 
-const HERO_CATEGORIES = [
-  { label: "Caméras de surveillance", img: catCamera.url },
-  { label: "Sonnettes connectées", img: catDoorbell.url },
-  { label: "Serrures intelligentes", img: catLock.url },
-  { label: "Maison connectée", img: catSmartHome.url },
+// Fallback visuals used when a category has no image set in the admin
+const FALLBACK_CATEGORY_IMAGES: Record<string, string> = {
+  "cameras-de-surveillance": catCamera.url,
+  "sonnettes-connectees": catDoorbell.url,
+  "serrures-intelligentes": catLock.url,
+  "maison-connectee": catSmartHome.url,
+};
+const FALLBACK_IMAGE_LIST = [catCamera.url, catDoorbell.url, catLock.url, catSmartHome.url];
+
+const DEFAULT_CATEGORIES: { id: string; name: string; slug: string; image_url: string | null }[] = [
+  { id: "d1", name: "Caméras de surveillance", slug: "cameras-de-surveillance", image_url: catCamera.url },
+  { id: "d2", name: "Sonnettes connectées", slug: "sonnettes-connectees", image_url: catDoorbell.url },
+  { id: "d3", name: "Serrures intelligentes", slug: "serrures-intelligentes", image_url: catLock.url },
+  { id: "d4", name: "Maison connectée", slug: "maison-connectee", image_url: catSmartHome.url },
 ];
+
+/** Image with skeleton placeholder + graceful fallback */
+function CategoryImage({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [current, setCurrent] = useState(src);
+  useEffect(() => {
+    setCurrent(src);
+    setLoaded(false);
+  }, [src]);
+  return (
+    <>
+      {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" aria-hidden />}
+      <img
+        src={current}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (current !== fallback) setCurrent(fallback);
+          else setLoaded(true);
+        }}
+        className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110 ${loaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
+  );
+}
 
 function Stars({ n = 5 }: { n?: number }) {
   return (
@@ -50,6 +84,7 @@ function Stars({ n = 5 }: { n?: number }) {
     </div>
   );
 }
+
 
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
