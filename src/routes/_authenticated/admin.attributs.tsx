@@ -72,14 +72,24 @@ function AttributesAdmin() {
   // --- category mutations ---
   const upsertCat = useServerFn(adminUpsertCategory);
   const delCat = useServerFn(adminDeleteCategory);
+  const invalidateCats = () => {
+    qc.invalidateQueries({ queryKey: ["admin", "attributes-tree"] });
+    qc.invalidateQueries({ queryKey: ["shop", "categories"] });
+  };
   const catCreate = useMutation({
     mutationFn: (v: { name: string; slug: string }) => upsertCat({ data: { name: v.name, slug: v.slug, sort_order: (tree.length + 1) * 10 } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "attributes-tree"] }),
+    onSuccess: invalidateCats,
+  });
+  const catPatch = useMutation({
+    mutationFn: (v: { id: string; name: string; slug: string; sort_order: number; image_url: string | null }) =>
+      upsertCat({ data: v }),
+    onSuccess: invalidateCats,
   });
   const catDelete = useMutation({
     mutationFn: (id: string) => delCat({ data: { id } }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin", "attributes-tree"] }); setSelectedCatId(null); },
+    onSuccess: () => { invalidateCats(); setSelectedCatId(null); },
   });
+
 
   // --- attribute mutations ---
   const upsertAttr = useServerFn(adminUpsertAttribute);
