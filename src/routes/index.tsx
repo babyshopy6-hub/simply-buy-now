@@ -6,7 +6,7 @@ import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/product
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Star, ArrowRight } from "lucide-react";
+import { ShoppingCart, Star, ShieldCheck, Phone, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
