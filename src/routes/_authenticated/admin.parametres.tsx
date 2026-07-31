@@ -194,6 +194,7 @@ function SettingsAdmin() {
             Personnalisez l'identité, les couleurs et les infos de contact — tout est appliqué en direct sur la boutique.
           </p>
         </div>
+        {tab !== "integrations" && (
         <div className="flex items-center gap-2">
           {savedFlash && <span className="text-xs font-semibold text-primary">Enregistré ✓</span>}
           <button
@@ -211,6 +212,7 @@ function SettingsAdmin() {
             Enregistrer{dirty.size > 0 ? ` (${dirty.size})` : ""}
           </button>
         </div>
+        )}
       </header>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
