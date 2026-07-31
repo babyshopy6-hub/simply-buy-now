@@ -6,7 +6,7 @@ import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/product
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Star, Truck, ShieldCheck, Phone, ArrowRight } from "lucide-react";
+import { ShoppingCart, Star, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
@@ -361,26 +361,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Reassurance */}
-      <section className="border-t border-border bg-secondary">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-3">
-          {[
-            { icon: Truck, title: "Livraison rapide", desc: "Partout à Abidjan sous 24-48h" },
-            { icon: ShieldCheck, title: "Paiement sécurisé", desc: "Payez cash à la livraison" },
-            { icon: Phone, title: "Un vrai humain", desc: `Appelez-nous : ${SHOP.phone}` },
-          ].map((f) => (
-            <div key={f.title} className="flex items-start gap-3">
-              <f.icon className="mt-1 h-5 w-5 text-accent" />
-              <div>
-                <p className="font-semibold">{f.title}</p>
-                <p className="text-sm text-muted-foreground">{f.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <SiteFooter />
     </div>
   );
 }
