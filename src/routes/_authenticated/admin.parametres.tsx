@@ -78,6 +78,12 @@ const SECTIONS: Section[] = [
       { key: "shipping_fee", label: "Frais de livraison (FCFA)", type: "number", placeholder: "2000" },
     ],
   },
+  {
+    id: "integrations",
+    label: "Intégrations",
+    icon: KeyRound,
+    fields: [],
+  },
 ];
 
 const DEFAULTS: Record<string, string> = {
