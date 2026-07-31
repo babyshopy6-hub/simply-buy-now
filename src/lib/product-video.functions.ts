@@ -10,6 +10,31 @@ async function requireAdmin(supabase: any, userId: string) {
 
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
+/** Vérifie que la clé OpenRouter est bien présente côté serveur et valide. */
+export const getVideoApiKeyStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) {
+      return { configured: false, valid: false, message: "Aucune clé enregistrée côté serveur." };
+    }
+    try {
+      const resp = await fetch(`${OPENROUTER_BASE}/key`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      if (resp.status === 401 || resp.status === 403) {
+        return { configured: true, valid: false, message: "Clé enregistrée mais refusée par OpenRouter (invalide ou révoquée)." };
+      }
+      if (!resp.ok) {
+        return { configured: true, valid: false, message: `OpenRouter a répondu HTTP ${resp.status}.` };
+      }
+      return { configured: true, valid: true, message: "Clé enregistrée et validée par OpenRouter." };
+    } catch {
+      return { configured: true, valid: false, message: "Impossible de contacter OpenRouter pour vérifier la clé." };
+    }
+  });
+
 export const generateProductVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>

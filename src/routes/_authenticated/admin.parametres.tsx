@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListSettings, adminUpdateSetting } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save } from "lucide-react";
+import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save, KeyRound } from "lucide-react";
+import { IntegrationsSettings } from "@/components/admin/IntegrationsSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/parametres")({
   component: SettingsAdmin,
@@ -76,6 +77,12 @@ const SECTIONS: Section[] = [
     fields: [
       { key: "shipping_fee", label: "Frais de livraison (FCFA)", type: "number", placeholder: "2000" },
     ],
+  },
+  {
+    id: "integrations",
+    label: "Intégrations",
+    icon: KeyRound,
+    fields: [],
   },
 ];
 
@@ -187,6 +194,7 @@ function SettingsAdmin() {
             Personnalisez l'identité, les couleurs et les infos de contact — tout est appliqué en direct sur la boutique.
           </p>
         </div>
+        {tab !== "integrations" && (
         <div className="flex items-center gap-2">
           {savedFlash && <span className="text-xs font-semibold text-primary">Enregistré ✓</span>}
           <button
@@ -204,6 +212,7 @@ function SettingsAdmin() {
             Enregistrer{dirty.size > 0 ? ` (${dirty.size})` : ""}
           </button>
         </div>
+        )}
       </header>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
@@ -229,7 +238,8 @@ function SettingsAdmin() {
 
         {/* Fields */}
         <div className="space-y-3">
-          {isLoading && <p className="text-muted-foreground">Chargement…</p>}
+          {tab === "integrations" && <IntegrationsSettings />}
+          {tab !== "integrations" && isLoading && <p className="text-muted-foreground">Chargement…</p>}
           {currentSection.fields.map((f) => {
             const val = values[f.key] ?? "";
             return (
