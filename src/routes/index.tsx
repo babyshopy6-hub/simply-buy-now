@@ -7,74 +7,11 @@ import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
 import { ShoppingCart, Star, ShieldCheck, Phone, ArrowRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
-import catCamera from "@/assets/cat-camera.jpg.asset.json";
-import catDoorbell from "@/assets/cat-doorbell.jpg.asset.json";
-import catLock from "@/assets/cat-lock.jpg.asset.json";
-import catSmartHome from "@/assets/cat-smarthome.jpg.asset.json";
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
-      { name: "description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
-      { property: "og:title", content: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
-      { property: "og:description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
-      { property: "og:type", content: "website" },
-      { property: "og:image", content: heroSecurity.url },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: heroSecurity.url },
-    ],
-  }),
-  component: Home,
-});
-
-const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
-
-// Fallback visuals used when a category has no image set in the admin
-const FALLBACK_CATEGORY_IMAGES: Record<string, string> = {
-  "cameras-de-surveillance": catCamera.url,
-  "sonnettes-connectees": catDoorbell.url,
-  "serrures-intelligentes": catLock.url,
-  "maison-connectee": catSmartHome.url,
-};
-const FALLBACK_IMAGE_LIST = [catCamera.url, catDoorbell.url, catLock.url, catSmartHome.url];
-
-const DEFAULT_CATEGORIES: { id: string; name: string; slug: string; image_url: string | null }[] = [
-  { id: "d1", name: "Caméras de surveillance", slug: "cameras-de-surveillance", image_url: catCamera.url },
-  { id: "d2", name: "Sonnettes connectées", slug: "sonnettes-connectees", image_url: catDoorbell.url },
-  { id: "d3", name: "Serrures intelligentes", slug: "serrures-intelligentes", image_url: catLock.url },
-  { id: "d4", name: "Maison connectée", slug: "maison-connectee", image_url: catSmartHome.url },
-];
-
-/** Image with skeleton placeholder + graceful fallback */
-function CategoryImage({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const [current, setCurrent] = useState(src);
-  useEffect(() => {
-    setCurrent(src);
-    setLoaded(false);
-  }, [src]);
-  return (
-    <>
-      {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" aria-hidden />}
-      <img
-        src={current}
-        alt={alt}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        onError={() => {
-          if (current !== fallback) setCurrent(fallback);
-          else setLoaded(true);
-        }}
-        className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110 ${loaded ? "opacity-100" : "opacity-0"}`}
-      />
-    </>
-  );
-}
 
 function Stars({ n = 5 }: { n?: number }) {
   return (
@@ -87,6 +24,8 @@ function Stars({ n = 5 }: { n?: number }) {
 }
 
 
+const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
+
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
@@ -95,18 +34,13 @@ function Home() {
   const catFn = useServerFn(listCategoriesTree);
   const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
   const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
-  const { data: dbCategories, isLoading: catsLoading } = useQuery<CategoryDTO[]>({
+  const { data: dbCategories } = useQuery<CategoryDTO[]>({
     queryKey: ["shop", "categories"],
     queryFn: () => catFn(),
     staleTime: 30_000,
   });
-  const categories = (dbCategories && dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES).map((c, i) => ({
-    id: c.id,
-    name: c.name,
-    slug: c.slug,
-    image: c.image_url || FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
-    fallback: FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
-  }));
+  const categories = dbCategories ?? [];
+
 
 
   const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
@@ -180,42 +114,8 @@ function Home() {
         </div>
       </section>
 
-      {/* Category tiles */}
-      <section className="mx-auto max-w-6xl px-4 py-10">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {catsLoading && !dbCategories
-            ? Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="aspect-[4/5] animate-pulse rounded-xl border border-border bg-muted" />
-              ))
-            : categories.map((c) => (
-                <a
-                  key={c.id}
-                  href="#produits"
-                  className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-xl border border-border bg-primary"
-                >
-                  <CategoryImage src={c.image} alt={c.name} fallback={c.fallback} />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to top, oklch(0.318 0.036 172 / 0.92) 0%, oklch(0.318 0.036 172 / 0.4) 55%, transparent 100%)",
-                    }}
-                  />
-                  <div className="relative w-full p-4 text-primary-foreground">
-                    <h3 className="text-sm font-bold uppercase tracking-wide sm:text-base">{c.name}</h3>
-                    <span className="mt-2 inline-flex translate-y-2 items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-accent-foreground opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                      Découvrir <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </div>
-                </a>
-              ))}
-        </div>
-
-      </section>
-
-
       {/* Main: sidebar + grid */}
+
       <section id="produits" className="mx-auto max-w-6xl px-4 pb-12">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
           {/* Sidebar */}
