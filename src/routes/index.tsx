@@ -7,7 +7,7 @@ import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
 import { ShoppingCart, Star, ShieldCheck, Phone, ArrowRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
