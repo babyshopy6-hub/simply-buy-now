@@ -24,6 +24,8 @@ function Stars({ n = 5 }: { n?: number }) {
 }
 
 
+const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
+
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
   const { add } = useCart();
@@ -32,18 +34,13 @@ function Home() {
   const catFn = useServerFn(listCategoriesTree);
   const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
   const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
-  const { data: dbCategories, isLoading: catsLoading } = useQuery<CategoryDTO[]>({
+  const { data: dbCategories } = useQuery<CategoryDTO[]>({
     queryKey: ["shop", "categories"],
     queryFn: () => catFn(),
     staleTime: 30_000,
   });
-  const categories = (dbCategories && dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES).map((c, i) => ({
-    id: c.id,
-    name: c.name,
-    slug: c.slug,
-    image: c.image_url || FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
-    fallback: FALLBACK_CATEGORY_IMAGES[c.slug] || FALLBACK_IMAGE_LIST[i % FALLBACK_IMAGE_LIST.length],
-  }));
+  const categories = dbCategories ?? [];
+
 
 
   const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
