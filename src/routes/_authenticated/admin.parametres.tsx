@@ -238,7 +238,8 @@ function SettingsAdmin() {
 
         {/* Fields */}
         <div className="space-y-3">
-          {isLoading && <p className="text-muted-foreground">Chargement…</p>}
+          {tab === "integrations" && <IntegrationsSettings />}
+          {tab !== "integrations" && isLoading && <p className="text-muted-foreground">Chargement…</p>}
           {currentSection.fields.map((f) => {
             const val = values[f.key] ?? "";
             return (
