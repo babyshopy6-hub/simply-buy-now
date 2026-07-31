@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListSettings, adminUpdateSetting } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save } from "lucide-react";
+import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save, KeyRound } from "lucide-react";
+import { IntegrationsSettings } from "@/components/admin/IntegrationsSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/parametres")({
   component: SettingsAdmin,
