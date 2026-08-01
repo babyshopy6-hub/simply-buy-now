@@ -26,8 +26,12 @@ function Stars({ n = 5 }: { n?: number }) {
 
 const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
 
+const PER_PAGE = 8;
+
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
+  const [cat, setCat] = useState<string>("Toutes");
+  const [page, setPage] = useState(1);
   const { add } = useCart();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
@@ -56,10 +60,17 @@ function Home() {
   const accent = hero?.primary_color ?? "#B88933";
   const overlay = hero?.background_overlay_color ?? "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
-  const filtered =
+  const byTab =
     tab === "Nouveautés" ? products.filter((p) => p.isNew) :
-    tab === "En vedette" ? products.filter((p) => p.isFeatured || true) :
+    tab === "En vedette" ? (products.some((p) => p.isFeatured) ? products.filter((p) => p.isFeatured) : products) :
     products;
+  const filtered = cat === "Toutes" ? byTab : byTab.filter((p) => p.category === cat);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, totalPages);
+  const pageItems = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const catNames = ["Toutes", ...Array.from(new Set([...categories.map((c) => c.name), ...products.map((p) => p.category)]))];
+  const selectTab = (t: (typeof TABS)[number]) => { setTab(t); setPage(1); };
+  const selectCat = (c: string) => { setCat(c); setPage(1); };
 
   return (
     <div className="min-h-screen bg-background">
@@ -125,15 +136,18 @@ function Home() {
                 Catégories
               </h3>
               <ul className="divide-y divide-border bg-card">
-                {categories.map((c) => (
-                  <li key={c.id}>
-                    <a href="#produits" className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-secondary">
-                      <span>{c.name}</span>
+                {catNames.map((c) => (
+                  <li key={c}>
+                    <button
+                      type="button"
+                      onClick={() => selectCat(c)}
+                      className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-secondary ${cat === c ? "bg-secondary font-semibold text-primary" : ""}`}
+                    >
+                      <span>{c}</span>
                       <span className="text-muted-foreground">›</span>
-                    </a>
+                    </button>
                   </li>
                 ))}
-
               </ul>
             </div>
 
@@ -173,13 +187,14 @@ function Home() {
 
           {/* Products area */}
           <div>
+            <h2 className="mb-3 text-xl font-bold text-primary sm:text-2xl">Produits</h2>
             {/* Tabs */}
-            <div className="mb-4 flex flex-wrap items-center gap-0 border-b border-border bg-secondary">
+            <div className="mb-3 flex flex-wrap items-center gap-0 border-b border-border bg-secondary">
               {TABS.map((t) => (
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setTab(t)}
+                  onClick={() => selectTab(t)}
                   className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition sm:text-sm ${
                     tab === t
                       ? "border-b-2 border-accent bg-card text-primary"
@@ -191,8 +206,29 @@ function Home() {
               ))}
             </div>
 
+            {/* Filtres catégories (mobile + desktop) */}
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {catNames.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => selectCat(c)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    cat === c
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border bg-card text-muted-foreground hover:text-primary"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+              <span className="ml-auto text-xs text-muted-foreground">
+                {filtered.length} produit{filtered.length > 1 ? "s" : ""}
+              </span>
+            </div>
+
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {filtered.map((p) => {
+              {pageItems.map((p) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
@@ -257,6 +293,46 @@ function Home() {
                 );
               })}
             </div>
+
+            {filtered.length === 0 && (
+              <p className="py-10 text-center text-sm text-muted-foreground">Aucun produit dans cette sélection.</p>
+            )}
+
+            {totalPages > 1 && (
+              <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination des produits">
+                <button
+                  type="button"
+                  onClick={() => setPage(current - 1)}
+                  disabled={current === 1}
+                  className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  Précédent
+                </button>
+                {Array.from({ length: totalPages }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setPage(i + 1)}
+                    aria-current={current === i + 1 ? "page" : undefined}
+                    className={`h-8 w-8 rounded text-xs font-bold transition ${
+                      current === i + 1
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-muted-foreground hover:text-primary"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setPage(current + 1)}
+                  disabled={current === totalPages}
+                  className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  Suivant
+                </button>
+              </nav>
+            )}
           </div>
         </div>
       </section>
@@ -265,3 +341,24 @@ function Home() {
     </div>
   );
 }
+
+export const Route = createFileRoute("/")({
+  component: Home,
+  head: () => ({
+    meta: [
+      { title: "BabiShop — Caméras, sonnettes et serrures connectées à Abidjan" },
+      {
+        name: "description",
+        content:
+          "Achetez vos caméras de surveillance, sonnettes et serrures connectées en Côte d'Ivoire. Paiement à la livraison, livraison rapide à Abidjan.",
+      },
+      { property: "og:title", content: "BabiShop — Sécurité connectée à Abidjan" },
+      {
+        property: "og:description",
+        content: "Caméras, sonnettes et serrures intelligentes livrées partout en Côte d'Ivoire. Paiement à la livraison.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+});
