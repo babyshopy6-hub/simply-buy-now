@@ -136,15 +136,18 @@ function Home() {
                 Catégories
               </h3>
               <ul className="divide-y divide-border bg-card">
-                {categories.map((c) => (
-                  <li key={c.id}>
-                    <a href="#produits" className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-secondary">
-                      <span>{c.name}</span>
+                {catNames.map((c) => (
+                  <li key={c}>
+                    <button
+                      type="button"
+                      onClick={() => selectCat(c)}
+                      className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-secondary ${cat === c ? "bg-secondary font-semibold text-primary" : ""}`}
+                    >
+                      <span>{c}</span>
                       <span className="text-muted-foreground">›</span>
-                    </a>
+                    </button>
                   </li>
                 ))}
-
               </ul>
             </div>
 
