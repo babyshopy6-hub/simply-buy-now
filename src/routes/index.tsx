@@ -60,10 +60,17 @@ function Home() {
   const accent = hero?.primary_color ?? "#B88933";
   const overlay = hero?.background_overlay_color ?? "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
-  const filtered =
+  const byTab =
     tab === "Nouveautés" ? products.filter((p) => p.isNew) :
-    tab === "En vedette" ? products.filter((p) => p.isFeatured || true) :
+    tab === "En vedette" ? products.filter((p) => p.isFeatured) :
     products;
+  const filtered = cat === "Toutes" ? byTab : byTab.filter((p) => p.category === cat);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, totalPages);
+  const pageItems = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const catNames = ["Toutes", ...Array.from(new Set([...categories.map((c) => c.name), ...products.map((p) => p.category)]))];
+  const selectTab = (t: (typeof TABS)[number]) => { setTab(t); setPage(1); };
+  const selectCat = (c: string) => { setCat(c); setPage(1); };
 
   return (
     <div className="min-h-screen bg-background">
