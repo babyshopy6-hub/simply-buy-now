@@ -187,13 +187,14 @@ function Home() {
 
           {/* Products area */}
           <div>
+            <h2 className="mb-3 text-xl font-bold text-primary sm:text-2xl">Produits</h2>
             {/* Tabs */}
-            <div className="mb-4 flex flex-wrap items-center gap-0 border-b border-border bg-secondary">
+            <div className="mb-3 flex flex-wrap items-center gap-0 border-b border-border bg-secondary">
               {TABS.map((t) => (
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setTab(t)}
+                  onClick={() => selectTab(t)}
                   className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition sm:text-sm ${
                     tab === t
                       ? "border-b-2 border-accent bg-card text-primary"
@@ -205,8 +206,29 @@ function Home() {
               ))}
             </div>
 
+            {/* Filtres catégories (mobile + desktop) */}
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {catNames.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => selectCat(c)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    cat === c
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border bg-card text-muted-foreground hover:text-primary"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+              <span className="ml-auto text-xs text-muted-foreground">
+                {filtered.length} produit{filtered.length > 1 ? "s" : ""}
+              </span>
+            </div>
+
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {filtered.map((p) => {
+              {pageItems.map((p) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
