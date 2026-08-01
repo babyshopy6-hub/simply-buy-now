@@ -293,6 +293,46 @@ function Home() {
                 );
               })}
             </div>
+
+            {filtered.length === 0 && (
+              <p className="py-10 text-center text-sm text-muted-foreground">Aucun produit dans cette sélection.</p>
+            )}
+
+            {totalPages > 1 && (
+              <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination des produits">
+                <button
+                  type="button"
+                  onClick={() => setPage(current - 1)}
+                  disabled={current === 1}
+                  className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  Précédent
+                </button>
+                {Array.from({ length: totalPages }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setPage(i + 1)}
+                    aria-current={current === i + 1 ? "page" : undefined}
+                    className={`h-8 w-8 rounded text-xs font-bold transition ${
+                      current === i + 1
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-muted-foreground hover:text-primary"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setPage(current + 1)}
+                  disabled={current === totalPages}
+                  className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  Suivant
+                </button>
+              </nav>
+            )}
           </div>
         </div>
       </section>
