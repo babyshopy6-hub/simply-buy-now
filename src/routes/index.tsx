@@ -341,3 +341,24 @@ function Home() {
     </div>
   );
 }
+
+export const Route = createFileRoute("/")({
+  component: Home,
+  head: () => ({
+    meta: [
+      { title: "BabiShop — Caméras, sonnettes et serrures connectées à Abidjan" },
+      {
+        name: "description",
+        content:
+          "Achetez vos caméras de surveillance, sonnettes et serrures connectées en Côte d'Ivoire. Paiement à la livraison, livraison rapide à Abidjan.",
+      },
+      { property: "og:title", content: "BabiShop — Sécurité connectée à Abidjan" },
+      {
+        property: "og:description",
+        content: "Caméras, sonnettes et serrures intelligentes livrées partout en Côte d'Ivoire. Paiement à la livraison.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+});
