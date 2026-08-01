@@ -26,8 +26,12 @@ function Stars({ n = 5 }: { n?: number }) {
 
 const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
 
+const PER_PAGE = 8;
+
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
+  const [cat, setCat] = useState<string>("Toutes");
+  const [page, setPage] = useState(1);
   const { add } = useCart();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
