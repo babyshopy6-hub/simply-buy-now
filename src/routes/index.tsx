@@ -62,7 +62,7 @@ function Home() {
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
   const byTab =
     tab === "Nouveautés" ? products.filter((p) => p.isNew) :
-    tab === "En vedette" ? products.filter((p) => p.isFeatured) :
+    tab === "En vedette" ? (products.some((p) => p.isFeatured) ? products.filter((p) => p.isFeatured) : products) :
     products;
   const filtered = cat === "Toutes" ? byTab : byTab.filter((p) => p.category === cat);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
