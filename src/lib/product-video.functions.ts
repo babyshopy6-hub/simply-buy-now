@@ -1,21 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-
-async function requireAdmin(supabase: any, userId: string) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden: admin only");
-}
-
-const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
+import { OPENROUTER_BASE, requireAdmin, getOpenRouterKey } from "./product-video.server";
 
 /** Vérifie que la clé OpenRouter est bien présente côté serveur et valide. */
 export const getVideoApiKeyStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const apiKey = getOpenRouterKey();
     if (!apiKey) {
       return { configured: false, valid: false, message: "Aucune clé enregistrée côté serveur." };
     }
@@ -45,7 +38,7 @@ export const generateProductVideo = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const apiKey = getOpenRouterKey();
     if (!apiKey) throw new Error("MISSING_OPENROUTER_KEY: la clé OPENROUTER_API_KEY n'est pas configurée sur le serveur. Ajoute-la dans les secrets du projet (Paramètres → Secrets) puis réessaie.");
 
     const resp = await fetch(`${OPENROUTER_BASE}/videos`, {
@@ -88,7 +81,7 @@ export const checkProductVideoStatus = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ productId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context.supabase, context.userId);
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const apiKey = getOpenRouterKey();
     if (!apiKey) throw new Error("MISSING_OPENROUTER_KEY: la clé OPENROUTER_API_KEY n'est pas configurée sur le serveur. Ajoute-la dans les secrets du projet (Paramètres → Secrets) puis réessaie.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
