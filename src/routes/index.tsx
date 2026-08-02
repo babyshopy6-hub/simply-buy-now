@@ -24,12 +24,12 @@ function Stars({ n = 5 }: { n?: number }) {
 }
 
 
-const TABS = ["En vedette", "Meilleures ventes", "Nouveautés"] as const;
+const TABS = ["Tous les produits", "En vedette", "Nouveautés"] as const;
 
 const PER_PAGE = 8;
 
 function Home() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("En vedette");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Tous les produits");
   const [cat, setCat] = useState<string>("Toutes");
   const [page, setPage] = useState(1);
   const { add } = useCart();
@@ -61,7 +61,7 @@ function Home() {
   const overlay = hero?.background_overlay_color ?? "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
   const byTab =
-    tab === "Nouveautés" ? products.filter((p) => p.isNew) :
+    tab === "Nouveautés" ? (products.some((p) => p.isNew) ? products.filter((p) => p.isNew) : products) :
     tab === "En vedette" ? (products.some((p) => p.isFeatured) ? products.filter((p) => p.isFeatured) : products) :
     products;
   const filtered = cat === "Toutes" ? byTab : byTab.filter((p) => p.category === cat);
