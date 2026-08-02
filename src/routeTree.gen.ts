@@ -24,6 +24,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as ApiPublicEnvcheckRouteImport } from './routes/api/public/envcheck'
 import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
 import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
 import { Route as AuthenticatedAdminHeroRouteImport } from './routes/_authenticated/admin.hero'
@@ -107,6 +108,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const ApiPublicEnvcheckRoute = ApiPublicEnvcheckRouteImport.update({
+  id: '/api/public/envcheck',
+  path: '/api/public/envcheck',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminUtilisateursRoute =
   AuthenticatedAdminUtilisateursRouteImport.update({
     id: '/utilisateurs',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
+  '/api/public/envcheck': typeof ApiPublicEnvcheckRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
+  '/api/public/envcheck': typeof ApiPublicEnvcheckRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/hero': typeof AuthenticatedAdminHeroRoute
   '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/_authenticated/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
+  '/api/public/envcheck': typeof ApiPublicEnvcheckRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/_authenticated/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/admin/hero'
     | '/admin/parametres'
     | '/admin/utilisateurs'
+    | '/api/public/envcheck'
     | '/admin/'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/admin/hero'
     | '/admin/parametres'
     | '/admin/utilisateurs'
+    | '/api/public/envcheck'
     | '/admin'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/hero'
     | '/_authenticated/admin/parametres'
     | '/_authenticated/admin/utilisateurs'
+    | '/api/public/envcheck'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/produits/$id'
     | '/_authenticated/admin/produits/nouveau'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  ApiPublicEnvcheckRoute: typeof ApiPublicEnvcheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/envcheck': {
+      id: '/api/public/envcheck'
+      path: '/api/public/envcheck'
+      fullPath: '/api/public/envcheck'
+      preLoaderRoute: typeof ApiPublicEnvcheckRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/utilisateurs': {
       id: '/_authenticated/admin/utilisateurs'
@@ -538,7 +558,18 @@ const rootRouteChildren: RootRouteChildren = {
   OrderConfirmationRoute: OrderConfirmationRoute,
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  ApiPublicEnvcheckRoute: ApiPublicEnvcheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
