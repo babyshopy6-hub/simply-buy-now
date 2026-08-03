@@ -8,7 +8,7 @@ import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect, useState } from "react";
-import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
+import { Check, Phone, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -73,10 +73,6 @@ function ProductPage() {
 
   if (!product) return null;
 
-  const handleAdd = () => {
-    add(product, qty);
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-  };
   const handleBuyNow = () => {
     add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
@@ -113,9 +109,6 @@ function ProductPage() {
               )}
             </div>
 
-            <p className="mt-1 text-sm font-medium text-primary">
-              {product.stock > 0 ? `En stock (${product.stock} disponibles)` : "Rupture"}
-            </p>
 
             <div
               className="product-description mt-5 text-base text-foreground/80"
@@ -143,18 +136,12 @@ function ProductPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-4">
                 <button
                   onClick={handleBuyNow}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-base font-semibold text-accent-foreground transition hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-base font-semibold text-accent-foreground transition hover:opacity-90"
                 >
-                  <Zap className="h-5 w-5" /> Acheter maintenant
-                </button>
-                <button
-                  onClick={handleAdd}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
-                >
-                  <ShoppingCart className="h-5 w-5" /> Ajouter au panier
+                  <Zap className="h-5 w-5" /> Acheter
                 </button>
               </div>
 
