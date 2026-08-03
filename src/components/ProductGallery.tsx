@@ -1,0 +1,159 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
+import { PLACEHOLDER_IMAGE } from "@/lib/products";
+
+type Props = {
+  images: string[];
+  alt: string;
+};
+
+export function ProductGallery({ images, alt }: Props) {
+  const list = useMemo(() => {
+    const uniq = Array.from(new Set(images.filter(Boolean)));
+    return uniq.length > 0 ? uniq : [PLACEHOLDER_IMAGE];
+  }, [images]);
+
+  const [index, setIndex] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const [origin, setOrigin] = useState("50% 50%");
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [list]);
+
+  // Préchargement des images pour un changement instantané.
+  useEffect(() => {
+    list.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, [list]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowRight") setIndex((i) => (i + 1) % list.length);
+      if (e.key === "ArrowLeft") setIndex((i) => (i - 1 + list.length) % list.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox, list.length]);
+
+  const active = list[Math.min(index, list.length - 1)] ?? PLACEHOLDER_IMAGE;
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setOrigin(`${x}% ${y}%`);
+  };
+
+  return (
+    <div className="self-start">
+      <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+        <div
+          ref={frameRef}
+          onMouseEnter={() => setZoom(true)}
+          onMouseLeave={() => setZoom(false)}
+          onMouseMove={handleMove}
+          onClick={() => setLightbox(true)}
+          className="group relative aspect-square w-full cursor-zoom-in overflow-hidden"
+        >
+          {list.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt={alt}
+              width={800}
+              height={800}
+              className="absolute inset-0 h-full w-full object-contain transition-[opacity,transform] duration-300 ease-out"
+              style={{
+                opacity: i === index ? 1 : 0,
+                transform: i === index && zoom ? "scale(1.9)" : "scale(1)",
+                transformOrigin: origin,
+                pointerEvents: i === index ? "auto" : "none",
+              }}
+              draggable={false}
+            />
+          ))}
+          <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-primary/80 px-2.5 py-1 text-xs font-medium text-primary-foreground opacity-0 transition group-hover:opacity-100">
+            <ZoomIn className="h-3.5 w-3.5" /> Zoom
+          </span>
+        </div>
+
+        {list.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto border-t border-border p-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
+            {list.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setIndex(i)}
+                onMouseEnter={() => setIndex(i)}
+                aria-label={`${alt} — image ${i + 1}`}
+                aria-current={i === index}
+                className={`aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-background transition sm:h-auto sm:w-auto ${
+                  i === index
+                    ? "ring-2 ring-accent ring-offset-1 ring-offset-secondary"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+              >
+                <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/90 p-4"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            aria-label="Fermer"
+            className="absolute right-4 top-4 rounded-full bg-background/10 p-2 text-background"
+            onClick={() => setLightbox(false)}
+          >
+            <X className="h-6 w-6" />
+          </button>
+          {list.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Image précédente"
+                className="absolute left-3 rounded-full bg-background/10 p-2 text-background"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIndex((i) => (i - 1 + list.length) % list.length);
+                }}
+              >
+                <ChevronLeft className="h-7 w-7" />
+              </button>
+              <button
+                type="button"
+                aria-label="Image suivante"
+                className="absolute right-3 rounded-full bg-background/10 p-2 text-background"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIndex((i) => (i + 1) % list.length);
+                }}
+              >
+                <ChevronRight className="h-7 w-7" />
+              </button>
+            </>
+          )}
+          <img
+            src={active}
+            alt={alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-full cursor-zoom-in object-contain transition-transform duration-300 hover:scale-150"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

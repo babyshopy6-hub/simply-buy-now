@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
+import { ProductGallery } from "@/components/ProductGallery";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
@@ -89,26 +90,11 @@ function ProductPage() {
         <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Retour aux produits</Link>
 
         <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <div className="self-start overflow-hidden rounded-2xl border border-border bg-secondary">
-            <div className="aspect-square w-full">
-              <img
-                src={product.image || PLACEHOLDER_IMAGE}
-                alt={product.name}
-                width={800}
-                height={800}
-                className="h-full w-full object-contain"
-              />
-            </div>
-            {product.images.length > 0 && (
-              <div className="grid grid-cols-4 gap-2 border-t border-border p-2">
-                {[product.image, ...product.images].filter(Boolean).slice(0, 8).map((u: string) => (
-                  <div key={u} className="aspect-square overflow-hidden rounded-lg bg-background">
-                    <img src={u} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ProductGallery
+            images={[product.image, ...product.images]}
+            alt={product.name}
+          />
+
 
 
           <div>
