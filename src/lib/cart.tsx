@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "./products";
+import { trackCart } from "./tracking";
+
 
 export type CartItem = {
   slug: string;
