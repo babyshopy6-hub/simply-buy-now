@@ -27,17 +27,32 @@ const KEY = "babishop_cart_v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const hydrated = useRef(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) setItems(JSON.parse(raw));
     } catch {}
+    hydrated.current = true;
   }, []);
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items]);
+
+  // Suivi des paniers (remarketing) — enregistré côté base, avec anti-rafale.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    const t = setTimeout(() => {
+      void trackCart(
+        items.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),
+        items.reduce((s, i) => s + i.price * i.qty, 0),
+      );
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [items]);
+
 
   const add: CartCtx["add"] = (product, qty = 1) =>
     setItems((prev) => {
