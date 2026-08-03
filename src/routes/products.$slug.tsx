@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
+import { ProductGallery } from "@/components/ProductGallery";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
