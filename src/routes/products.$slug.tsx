@@ -73,10 +73,6 @@ function ProductPage() {
 
   if (!product) return null;
 
-  const handleAdd = () => {
-    add(product, qty);
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-  };
   const handleBuyNow = () => {
     add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
