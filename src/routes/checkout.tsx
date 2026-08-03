@@ -7,6 +7,7 @@ import { createOrder } from "@/lib/shop.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
+import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { Truck, Package } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -91,6 +92,11 @@ function CheckoutPage() {
         if (get("exp_notes")) notesParts.push(`Instructions: ${get("exp_notes")}`);
       }
 
+      void trackCart(
+        detailed.map((d) => ({ slug: d.product.slug, name: d.product.name, qty: d.qty, price: d.product.price })),
+        subtotal,
+        { name: customer_name, phone: customer_phone, email: user?.email ?? null },
+      );
       const result = await submit({
         data: {
           customer_name,
@@ -119,6 +125,7 @@ function CheckoutPage() {
           total: result.total,
         }));
       } catch {}
+      void markCartOrdered(result.orderNumber);
       metaPixel.purchase({
         orderNumber: result.orderNumber,
         total: result.total,

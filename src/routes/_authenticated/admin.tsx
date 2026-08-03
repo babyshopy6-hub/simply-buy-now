@@ -2,8 +2,9 @@ import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tan
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { amIAdmin } from "@/lib/admin.functions";
+import { adminListLeads } from "@/lib/tracking.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — BabiShop" }, { name: "robots", content: "noindex" }] }),
@@ -15,6 +16,16 @@ function AdminLayout() {
   const { data, isLoading } = useQuery({ queryKey: ["amIAdmin"], queryFn: () => check() });
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const listLeads = useServerFn(adminListLeads);
+  const { data: leads } = useQuery({
+    queryKey: ["admin", "leads"],
+    queryFn: () => listLeads(),
+    refetchInterval: 60000,
+    enabled: !!data?.isAdmin,
+  });
+  const leadsBadge =
+    (leads?.accounts ?? []).filter((a: any) => !a.contacted_at).length +
+    (leads?.carts ?? []).filter((c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0).length;
 
   if (isLoading) return <div className="p-10 text-center text-muted-foreground">Vérification...</div>;
   if (!data?.isAdmin) {
@@ -33,6 +44,7 @@ function AdminLayout() {
     { to: "/admin/attributs" as const, label: "Attributs", icon: Tags },
     { to: "/admin/commandes" as const, label: "Commandes", icon: ShoppingBag },
     { to: "/admin/utilisateurs" as const, label: "Utilisateurs", icon: Users },
+    { to: "/admin/visiteurs" as const, label: "Visiteurs & relances", icon: UserPlus, badge: leadsBadge },
     { to: "/admin/hero" as const, label: "Hero Banner", icon: ImageIcon },
 
     { to: "/admin/parametres" as const, label: "Paramètres", icon: Settings },
@@ -74,7 +86,12 @@ function AdminLayout() {
                   className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}
                 >
                   <n.icon className="h-4 w-4" />
-                  {n.label}
+                  <span className="flex-1">{n.label}</span>
+                  {"badge" in n && (n as { badge?: number }).badge ? (
+                    <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
+                      {(n as { badge?: number }).badge}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

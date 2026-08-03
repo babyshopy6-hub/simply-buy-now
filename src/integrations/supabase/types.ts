@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      cart_sessions: {
+        Row: {
+          contacted_at: string | null
+          created_at: string
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          id: string
+          items: Json
+          last_activity_at: string
+          order_number: string | null
+          ordered_at: string | null
+          session_key: string
+          total: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          contacted_at?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          items?: Json
+          last_activity_at?: string
+          order_number?: string | null
+          ordered_at?: string | null
+          session_key: string
+          total?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          contacted_at?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          items?: Json
+          last_activity_at?: string
+          order_number?: string | null
+          ordered_at?: string | null
+          session_key?: string
+          total?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       hero_settings: {
         Row: {
           background_image_url: string
@@ -414,6 +465,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          contacted_at: string | null
           created_at: string
           email: string | null
           full_name: string | null
@@ -421,6 +473,7 @@ export type Database = {
           phone: string | null
         }
         Insert: {
+          contacted_at?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -428,6 +481,7 @@ export type Database = {
           phone?: string | null
         }
         Update: {
+          contacted_at?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -487,6 +541,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_cart_ordered: {
+        Args: { p_order_number: string; p_session_key: string }
+        Returns: undefined
+      }
       place_order: {
         Args: {
           p_client_ip?: string
@@ -502,6 +560,17 @@ export type Database = {
           order_number: string
           total: number
         }[]
+      }
+      track_cart: {
+        Args: {
+          p_email?: string
+          p_items: Json
+          p_name?: string
+          p_phone?: string
+          p_session_key: string
+          p_total: number
+        }
+        Returns: undefined
       }
     }
     Enums: {
