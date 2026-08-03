@@ -30,9 +30,9 @@ export async function trackCart(
       p_session_key: key,
       p_items: items as never,
       p_total: Math.max(0, Math.round(total)),
-      p_name: customer?.name?.slice(0, 120) || null,
-      p_email: customer?.email?.slice(0, 160) || null,
-      p_phone: customer?.phone?.slice(0, 40) || null,
+      p_name: customer?.name?.slice(0, 120) || undefined,
+      p_email: customer?.email?.slice(0, 160) || undefined,
+      p_phone: customer?.phone?.slice(0, 40) || undefined,
     });
   } catch {
     /* tracking must never break the shop */
