@@ -62,14 +62,19 @@ export const metaPixel = {
     total: number;
     items: { slug: string; qty: number; price: number; name?: string }[];
   }) {
+    const value = Number(params.total);
     fbq("track", "Purchase", {
-      content_ids: params.items.map((i) => i.slug),
-      contents: params.items.map((i) => ({ id: i.slug, quantity: i.qty, item_price: i.price })),
-      content_type: "product",
-      num_items: params.items.reduce((s, i) => s + i.qty, 0),
-      value: params.total,
+      value: Number.isFinite(value) ? value : 0,
       currency: "XOF",
-      order_id: params.orderNumber,
+      content_type: "product",
+      content_ids: params.items.map((i) => String(i.slug)),
+      contents: params.items.map((i) => ({
+        id: String(i.slug),
+        quantity: Number(i.qty) || 1,
+        item_price: Number(i.price) || 0,
+      })),
+      num_items: params.items.reduce((s, i) => s + (Number(i.qty) || 0), 0),
+      order_id: String(params.orderNumber),
     });
   },
 };
