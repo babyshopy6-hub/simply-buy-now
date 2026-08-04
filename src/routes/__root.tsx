@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "facebook-domain-verification", content: "eml7aco5gltjlnvax33xf7xu3vooms" },
       { title: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
       { name: "description", content: "Caméras de surveillance, sonnettes connectées, serrures intelligentes et maison connectée. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
       { property: "og:title", content: "BabiShop — Sécurité connectée livrée à Abidjan | Paiement à la livraison" },
