@@ -1,6 +1,6 @@
 // Meta (Facebook) Pixel helper — BabiShop
 // Pixel ID configuré dans Events Manager Meta.
-export const META_PIXEL_ID = "1766245520500885";
+export const META_PIXEL_ID = "1806384164048043";
 
 declare global {
   interface Window {
