@@ -8,7 +8,7 @@ import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect, useState } from "react";
-import { Check, Phone, Zap } from "lucide-react";
+import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
