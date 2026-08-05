@@ -8,7 +8,7 @@ import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect, useState } from "react";
-import { Check, Phone, Zap } from "lucide-react";
+import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -85,11 +85,19 @@ function ProductPage() {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Retour aux produits</Link>
 
-        <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <ProductGallery
-            images={[product.image, ...product.images]}
-            alt={product.name}
-          />
+        <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
+          <div className="lg:sticky lg:top-6 self-start">
+            <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
+
+            <button
+              onClick={handleBuyNow}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              <ShoppingCart className="h-5 w-5" /> Acheter
+            </button>
+          </div>
+
+
 
 
 
