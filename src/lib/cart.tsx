@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "./products";
 import { trackCart } from "./tracking";
+import { getLead, saveLead, type Lead } from "./lead";
+import { LeadCaptureDialog } from "@/components/LeadCaptureDialog";
+
 
 
 export type CartItem = {
