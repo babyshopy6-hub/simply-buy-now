@@ -157,12 +157,18 @@ function ProductPage() {
                 </div>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <button
+                  onClick={handleAddToCart}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-accent bg-background px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-accent/10 sm:text-base"
+                >
+                  <ShoppingCart className="h-5 w-5" /> Ajouter au panier
+                </button>
                 <button
                   onClick={handleBuyNow}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-base font-semibold text-accent-foreground transition hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground transition hover:opacity-90 sm:text-base"
                 >
-                  <Zap className="h-5 w-5" /> Acheter
+                  <Zap className="h-5 w-5" /> Acheter maintenant
                 </button>
               </div>
 
