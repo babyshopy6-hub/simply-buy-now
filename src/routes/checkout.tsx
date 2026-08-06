@@ -31,8 +31,11 @@ function CheckoutPage() {
   const total = subtotal + (count > 0 ? shippingFee : 0);
   const user = session?.user;
   const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
-  const defaultName = meta.full_name || meta.name || "";
-  const defaultPhone = meta.phone || user?.phone || "";
+  const [lead, setLead] = useState<Lead | null>(null);
+  useEffect(() => { setLead(getLead()); }, []);
+  const defaultName = meta.full_name || meta.name || lead?.name || "";
+  const defaultPhone = meta.phone || user?.phone || lead?.phone || "";
+  const prefillKey = `${defaultName}|${defaultPhone}`;
   const icFired = useRef(false);
   useEffect(() => {
     if (icFired.current || count === 0) return;
