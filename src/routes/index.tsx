@@ -32,7 +32,7 @@ function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Tous les produits");
   const [cat, setCat] = useState<string>("Toutes");
   const [page, setPage] = useState(1);
-  const { add } = useCart();
+  const { addWithLead } = useCart();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
   const catFn = useServerFn(listCategoriesTree);
@@ -281,7 +281,7 @@ function Home() {
                       <button
                         type="button"
                         onClick={() => {
-                          add(p, 1);
+                          addWithLead(p, 1);
                           metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
                         }}
                         className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
