@@ -118,7 +118,7 @@ function VisitorsPage() {
         {[
           { label: "Comptes créés", value: accounts.length },
           { label: "Comptes à relancer", value: newAccounts },
-          { label: "Paniers suivis", value: carts.length },
+          { label: "Paniers suivis", value: identifiedCarts.length },
           { label: "Paniers à relancer", value: abandoned },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
