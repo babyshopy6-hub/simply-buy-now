@@ -97,8 +97,13 @@ function VisitorsPage() {
     [carts, q, from, to, onlyTodo],
   );
 
+  const identifiedCarts = carts.filter(
+    (c: any) => !!(c.customer_name ?? "").trim() && (!!(c.customer_phone ?? "").trim() || !!(c.customer_email ?? "").trim()),
+  );
   const newAccounts = accounts.filter((a: any) => !a.contacted_at).length;
-  const abandoned = carts.filter((c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0).length;
+  const abandoned = identifiedCarts.filter(
+    (c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0,
+  ).length;
 
   return (
     <div className="space-y-6">
