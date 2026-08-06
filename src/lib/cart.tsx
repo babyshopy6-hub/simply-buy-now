@@ -17,6 +17,8 @@ export type CartItem = {
 type CartCtx = {
   items: CartItem[];
   add: (product: Product, qty?: number) => void;
+  /** Ajout au panier avec collecte préalable des coordonnées (popup si inconnues). */
+  addWithLead: (product: Product, qty?: number) => void;
   setQty: (slug: string, qty: number) => void;
   remove: (slug: string) => void;
   clear: () => void;
@@ -31,7 +33,7 @@ const KEY = "babishop_cart_v2";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [lead, setLead] = useState<Lead | null>(null);
-  const [askLead, setAskLead] = useState(false);
+  const [pending, setPending] = useState<{ product: Product; qty: number } | null>(null);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -70,8 +72,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
         { slug: product.slug, name: product.name, price: product.price, image: product.image, qty },
       ];
     });
-    if (!getLead()) setAskLead(true);
   };
+
+  const addWithLead: CartCtx["addWithLead"] = (product, qty = 1) => {
+    const existing = getLead();
+    if (existing) {
+      add(product, qty);
+      return;
+    }
+    setPending({ product, qty });
+  };
+
   const setQty = (slug: string, qty: number) =>
     setItems((prev) => prev.map((i) => (i.slug === slug ? { ...i, qty: Math.max(1, qty) } : i)));
   const remove = (slug: string) => setItems((prev) => prev.filter((i) => i.slug !== slug));
@@ -82,20 +93,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const subtotal = detailed.reduce((s, l) => s + l.lineTotal, 0);
 
   return (
-    <Ctx.Provider value={{ items, add, setQty, remove, clear, count, subtotal, detailed }}>
+    <Ctx.Provider value={{ items, add, addWithLead, setQty, remove, clear, count, subtotal, detailed }}>
       {children}
       <LeadCaptureDialog
-        open={askLead}
-        onClose={() => setAskLead(false)}
+        open={!!pending}
+        onClose={() => setPending(null)}
         onSubmit={(l) => {
           saveLead(l);
           setLead(l);
-          setAskLead(false);
-          void trackCart(
-            items.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),
-            items.reduce((s, i) => s + i.price * i.qty, 0),
-            { name: l.name, email: l.email, phone: l.phone },
-          );
+          const p = pending;
+          setPending(null);
+          if (p) {
+            add(p.product, p.qty);
+            const next = [
+              ...items.filter((i) => i.slug !== p.product.slug),
+              {
+                slug: p.product.slug,
+                name: p.product.name,
+                price: p.product.price,
+                qty: (items.find((i) => i.slug === p.product.slug)?.qty ?? 0) + p.qty,
+              },
+            ];
+            void trackCart(
+              next.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),
+              next.reduce((s, i) => s + i.price * i.qty, 0),
+              { name: l.name, email: l.email, phone: l.phone },
+            );
+          }
         }}
       />
     </Ctx.Provider>

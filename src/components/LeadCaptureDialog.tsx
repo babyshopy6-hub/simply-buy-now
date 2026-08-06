@@ -19,6 +19,11 @@ export function LeadCaptureDialog({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const n = name.trim();
+    if (n.length < 2) {
+      setError("Merci d'indiquer votre nom complet.");
+      return;
+    }
     const p = phone.replace(/\s+/g, "");
     if (p.replace(/[^\d]/g, "").length < 8) {
       setError("Merci d'indiquer un numéro de téléphone valide.");
@@ -29,7 +34,7 @@ export function LeadCaptureDialog({
       return;
     }
     onSubmit({
-      name: name.trim().slice(0, 120) || null,
+      name: n.slice(0, 120),
       phone: p.slice(0, 40),
       email: email.trim().slice(0, 160) || null,
     });
@@ -38,24 +43,28 @@ export function LeadCaptureDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-4 sm:items-center">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
-        <h2 className="text-lg font-bold text-foreground">Produit ajouté au panier ✅</h2>
+        <h2 className="text-lg font-bold text-foreground">Vos coordonnées</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Laissez vos coordonnées pour que nous puissions confirmer votre commande et garder votre panier.
+          Indiquez votre nom et votre numéro WhatsApp pour que nous puissions garder votre panier et confirmer votre
+          commande.
         </p>
         <form onSubmit={submit} className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Nom</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+              Nom complet <span className="text-destructive">*</span>
+            </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
+              required
               maxLength={120}
-              placeholder="Votre nom"
+              placeholder="Votre nom complet"
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-              Téléphone <span className="text-destructive">*</span>
+              WhatsApp / Téléphone <span className="text-destructive">*</span>
             </label>
             <input
               value={phone}
@@ -68,9 +77,7 @@ export function LeadCaptureDialog({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-              Email (facultatif)
-            </label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Email (facultatif)</label>
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -93,7 +100,7 @@ export function LeadCaptureDialog({
               onClick={onClose}
               className="rounded-lg bg-secondary px-4 py-2.5 text-sm font-semibold"
             >
-              Plus tard
+              Annuler
             </button>
           </div>
         </form>
