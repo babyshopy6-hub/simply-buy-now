@@ -88,6 +88,8 @@ function VisitorsPage() {
           Array.isArray(c.items) &&
           c.items.length > 0 &&
           (c.total ?? 0) > 0 &&
+          (!!(c.customer_phone ?? "").trim() || !!(c.customer_email ?? "").trim()) &&
+          !!(c.customer_name ?? "").trim() &&
           inRange(c.last_activity_at) &&
           match(c.customer_name, c.customer_email, c.customer_phone) &&
           (!onlyTodo || (!c.contacted_at && !c.order_number)),
