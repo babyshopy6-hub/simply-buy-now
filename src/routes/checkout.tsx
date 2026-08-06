@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
+import { getLead, type Lead } from "@/lib/lead";
 import { Truck, Package } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
