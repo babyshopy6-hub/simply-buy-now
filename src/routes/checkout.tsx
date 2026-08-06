@@ -221,8 +221,8 @@ function CheckoutPage() {
                     <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
                   )}
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field name="name" label="Nom complet" required defaultValue={defaultName} />
-                    <Field name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                    <Field key={prefillKey} name="name" label="Nom complet" required defaultValue={defaultName} />
+                    <Field key={prefillKey} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
                     <Field name="city" label="Ville" required defaultValue="Abidjan" />
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
@@ -236,8 +236,8 @@ function CheckoutPage() {
                   <div className="rounded-2xl border border-border bg-card p-5">
                     <h2 className="font-semibold">Informations du destinataire</h2>
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Field name="exp_name" label="Nom complet" required defaultValue={defaultName} />
-                      <Field name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                      <Field key={prefillKey} name="exp_name" label="Nom complet" required defaultValue={defaultName} />
+                      <Field key={prefillKey} name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
                       <div className="sm:col-span-2">
                         <Field name="exp_email" label="E-mail (optionnel)" type="email" defaultValue={user?.email ?? ""} />
                       </div>
