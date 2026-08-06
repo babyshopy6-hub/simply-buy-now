@@ -88,6 +88,8 @@ function VisitorsPage() {
           Array.isArray(c.items) &&
           c.items.length > 0 &&
           (c.total ?? 0) > 0 &&
+          (!!(c.customer_phone ?? "").trim() || !!(c.customer_email ?? "").trim()) &&
+          !!(c.customer_name ?? "").trim() &&
           inRange(c.last_activity_at) &&
           match(c.customer_name, c.customer_email, c.customer_phone) &&
           (!onlyTodo || (!c.contacted_at && !c.order_number)),
@@ -95,8 +97,13 @@ function VisitorsPage() {
     [carts, q, from, to, onlyTodo],
   );
 
+  const identifiedCarts = carts.filter(
+    (c: any) => !!(c.customer_name ?? "").trim() && (!!(c.customer_phone ?? "").trim() || !!(c.customer_email ?? "").trim()),
+  );
   const newAccounts = accounts.filter((a: any) => !a.contacted_at).length;
-  const abandoned = carts.filter((c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0).length;
+  const abandoned = identifiedCarts.filter(
+    (c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0,
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -111,7 +118,7 @@ function VisitorsPage() {
         {[
           { label: "Comptes créés", value: accounts.length },
           { label: "Comptes à relancer", value: newAccounts },
-          { label: "Paniers suivis", value: carts.length },
+          { label: "Paniers suivis", value: identifiedCarts.length },
           { label: "Paniers à relancer", value: abandoned },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-4">
