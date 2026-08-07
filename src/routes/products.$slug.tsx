@@ -129,6 +129,10 @@ function ProductPage() {
                 <span className="text-lg text-muted-foreground line-through">{formatFCFA(product.oldPrice)}</span>
               )}
             </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              + {formatFCFA(shippingFee)} de livraison à Abidjan — paiement à la livraison
+            </p>
+
 
 
             <div
