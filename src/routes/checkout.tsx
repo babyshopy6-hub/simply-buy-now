@@ -221,11 +221,12 @@ function CheckoutPage() {
                     <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
                   )}
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field key={prefillKey} name="name" label="Nom complet" required defaultValue={defaultName} />
-                    <Field key={prefillKey} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                    <Field key={`name-${prefillKey}`} name="name" label="Nom complet" required defaultValue={defaultName} />
+                    <Field key={`phone-${prefillKey}`} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
                     <Field name="city" label="Ville" required defaultValue="Abidjan" />
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
+
                   <div className="mt-4">
                     <label className="text-sm font-medium">Instructions pour le livreur (optionnel)</label>
                     <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Points de repère pour le livreur..." />
