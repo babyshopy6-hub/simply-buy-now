@@ -237,8 +237,9 @@ function CheckoutPage() {
                   <div className="rounded-2xl border border-border bg-card p-5">
                     <h2 className="font-semibold">Informations du destinataire</h2>
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Field key={prefillKey} name="exp_name" label="Nom complet" required defaultValue={defaultName} />
-                      <Field key={prefillKey} name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                      <Field key={`exp-name-${prefillKey}`} name="exp_name" label="Nom complet" required defaultValue={defaultName} />
+                      <Field key={`exp-phone-${prefillKey}`} name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+
                       <div className="sm:col-span-2">
                         <Field name="exp_email" label="E-mail (optionnel)" type="email" defaultValue={user?.email ?? ""} />
                       </div>
