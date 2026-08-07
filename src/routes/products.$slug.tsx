@@ -57,8 +57,11 @@ function ProductPage() {
     initialData: initial,
   });
   const { add, addWithLead } = useCart();
+  const settings = useSiteSettings();
+  const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+
 
   useEffect(() => {
     if (product) {
