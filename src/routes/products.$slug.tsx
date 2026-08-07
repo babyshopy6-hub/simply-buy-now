@@ -6,6 +6,8 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
+import { useSiteSettings } from "@/lib/settings-context";
+
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect, useState } from "react";
 import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
@@ -57,8 +59,11 @@ function ProductPage() {
     initialData: initial,
   });
   const { add, addWithLead } = useCart();
+  const settings = useSiteSettings();
+  const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+
 
   useEffect(() => {
     if (product) {
@@ -129,6 +134,10 @@ function ProductPage() {
                 <span className="text-lg text-muted-foreground line-through">{formatFCFA(product.oldPrice)}</span>
               )}
             </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              + {formatFCFA(shippingFee)} de livraison à Abidjan — paiement à la livraison
+            </p>
+
 
 
             <div

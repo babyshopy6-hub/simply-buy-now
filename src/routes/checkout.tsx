@@ -221,11 +221,12 @@ function CheckoutPage() {
                     <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
                   )}
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field key={prefillKey} name="name" label="Nom complet" required defaultValue={defaultName} />
-                    <Field key={prefillKey} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                    <Field key={`name-${prefillKey}`} name="name" label="Nom complet" required defaultValue={defaultName} />
+                    <Field key={`phone-${prefillKey}`} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
                     <Field name="city" label="Ville" required defaultValue="Abidjan" />
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
+
                   <div className="mt-4">
                     <label className="text-sm font-medium">Instructions pour le livreur (optionnel)</label>
                     <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent" placeholder="Points de repère pour le livreur..." />
@@ -236,8 +237,9 @@ function CheckoutPage() {
                   <div className="rounded-2xl border border-border bg-card p-5">
                     <h2 className="font-semibold">Informations du destinataire</h2>
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Field key={prefillKey} name="exp_name" label="Nom complet" required defaultValue={defaultName} />
-                      <Field key={prefillKey} name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+                      <Field key={`exp-name-${prefillKey}`} name="exp_name" label="Nom complet" required defaultValue={defaultName} />
+                      <Field key={`exp-phone-${prefillKey}`} name="exp_phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
+
                       <div className="sm:col-span-2">
                         <Field name="exp_email" label="E-mail (optionnel)" type="email" defaultValue={user?.email ?? ""} />
                       </div>
