@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
+import { HeroCarousel } from "@/components/HeroCarousel";
 
 
 function Stars({ n = 5 }: { n?: number }) {
@@ -53,6 +54,11 @@ function Home() {
   const heroDesc = hero?.description ??
     "Découvrez nos caméras de surveillance, sonnettes connectées, serrures intelligentes et accessoires de sécurité. Livraison rapide partout en Côte d'Ivoire.";
   const heroImg = hero?.background_image_url && hero.background_image_url.length > 0 ? hero.background_image_url : heroSecurity.url;
+  const heroSlides = (() => {
+    const raw = (hero?.slides ?? []) as unknown;
+    const list = Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string" && s.length > 0) : [];
+    return list.length > 0 ? list : [heroImg];
+  })();
   const heroPrimaryTxt = hero?.primary_button_text ?? "Découvrir le catalogue";
   const heroPrimaryLink = hero?.primary_button_link ?? "#produits";
   const heroSecondaryTxt = hero?.secondary_button_text ?? "Nous contacter";
