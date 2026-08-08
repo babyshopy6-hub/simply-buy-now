@@ -76,54 +76,37 @@ function Home() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      {/* Hero banner */}
-      <section className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: "clamp(420px, 60vw, 620px)" }}>
-          <img
-            src={heroImg}
-            alt="Bannière BabiShop"
-            width={1920}
-            height={1088}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(100deg, ${overlay} 0%, ${overlay}D9 45%, rgba(0,0,0,0.55) 100%)`,
-            }}
-          />
-          <div className="relative flex min-h-[420px] flex-col justify-center gap-5 px-6 py-14 text-primary-foreground sm:px-12 sm:py-20 md:max-w-2xl">
-            <span
-              className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest"
-              style={{ color: accent, borderColor: `${accent}80`, background: `${accent}1A` }}
-            >
-              <ShieldCheck className="h-3.5 w-3.5" /> {heroBadge}
-            </span>
-            <h1 className="text-3xl font-bold leading-[1.1] sm:text-5xl md:text-6xl">
-              {heroTitle1} <span style={{ color: accent }}>{heroTitleHl}</span>
-            </h1>
-            <p className="max-w-xl text-sm text-primary-foreground/85 sm:text-base">
-              {heroDesc}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <a
-                href={heroPrimaryLink}
-                className="inline-flex items-center gap-2 rounded-md px-6 py-3 text-sm font-bold uppercase tracking-wide shadow-lg transition hover:brightness-110"
-                style={{ background: accent, color: "#111" }}
-              >
-                {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
-              </a>
-              <a
-                href={heroSecondaryLink}
-                className="inline-flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 bg-transparent px-6 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-primary-foreground hover:text-primary"
-              >
-                <Phone className="h-4 w-4" /> {heroSecondaryTxt}
-              </a>
-            </div>
-          </div>
+      {/* Hero banner — pleine largeur, carrousel */}
+      <HeroCarousel images={heroSlides} overlay={overlay}>
+        <span
+          className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
+          style={{ color: accent, borderColor: `${accent}80`, background: `${accent}1A` }}
+        >
+          <ShieldCheck className="h-3.5 w-3.5" /> {heroBadge}
+        </span>
+        <h1 className="mt-3 text-xl font-bold leading-tight text-primary-foreground sm:text-3xl lg:text-4xl">
+          {heroTitle1} <span style={{ color: accent }}>{heroTitleHl}</span>
+        </h1>
+        <p className="mt-2 line-clamp-2 max-w-xl text-xs text-primary-foreground/85 sm:text-sm">
+          {heroDesc}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
+          <a
+            href={heroPrimaryLink}
+            className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide shadow-lg transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm"
+            style={{ background: accent, color: "#111" }}
+          >
+            {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
+          </a>
+          <a
+            href={heroSecondaryLink}
+            className="inline-flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 bg-transparent px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-primary-foreground hover:text-primary sm:px-6 sm:py-3 sm:text-sm"
+          >
+            <Phone className="h-4 w-4" /> {heroSecondaryTxt}
+          </a>
         </div>
-      </section>
+      </HeroCarousel>
+
 
       {/* Main: sidebar + grid */}
 
