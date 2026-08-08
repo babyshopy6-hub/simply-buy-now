@@ -25,6 +25,7 @@ type FormState = {
   secondary_button_link: string;
   primary_color: string;
   background_overlay_color: string;
+  slides: string[];
 };
 
 const DEFAULTS: FormState = {
@@ -40,6 +41,7 @@ const DEFAULTS: FormState = {
   secondary_button_link: "/contact",
   primary_color: "#C9962C",
   background_overlay_color: "#0F1F1A",
+  slides: [],
 };
 
 function toFormState(row: HeroSettings | null | undefined): FormState {
@@ -57,18 +59,41 @@ function toFormState(row: HeroSettings | null | undefined): FormState {
     secondary_button_link: row.secondary_button_link,
     primary_color: row.primary_color,
     background_overlay_color: row.background_overlay_color,
+    slides: Array.isArray(row.slides)
+      ? (row.slides as unknown[]).filter((x): x is string => typeof x === "string")
+      : [],
   };
+}
+
+async function compressImage(file: File, maxW = 1920, quality = 0.82): Promise<{ blob: Blob; ext: string; type: string }> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxW / bitmap.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no ctx");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", quality));
+    if (!blob) throw new Error("no blob");
+    return { blob, ext: "webp", type: "image/webp" };
+  } catch {
+    return { blob: file, ext: (file.name.split(".").pop() || "jpg").toLowerCase(), type: file.type || "image/jpeg" };
+  }
 }
 
 async function uploadBrandingFile(file: File): Promise<string> {
   const safe = file.name.toLowerCase().replace(/[^a-z0-9.\-_]+/g, "-");
   const path = `hero-${Date.now()}-${crypto.randomUUID().slice(0, 6)}-${safe}`;
-  const { error } = await supabase.storage.from("branding").upload(path, file, {
-    contentType: file.type,
+  const { blob, ext, type } = await compressImage(file);
+  const finalPath = `${path}.${ext}`;
+  const { error } = await supabase.storage.from("branding").upload(finalPath, blob, {
+    contentType: type,
     upsert: false,
   });
   if (error) throw new Error(error.message);
-  const { data, error: sErr } = await supabase.storage.from("branding").createSignedUrl(path, SIGNED_URL_TTL);
+  const { data, error: sErr } = await supabase.storage.from("branding").createSignedUrl(finalPath, SIGNED_URL_TTL);
   if (sErr) throw new Error(sErr.message);
   return data.signedUrl;
 }
@@ -226,6 +251,13 @@ function HeroAdmin() {
           </div>
         </Card>
 
+        <div className="lg:col-span-2">
+          <SlidesCard
+            slides={form.slides}
+            onChange={(next) => set("slides", next)}
+          />
+        </div>
+
         <Card title="Bouton principal (CTA)">
           <Field label="Texte">
             <input
@@ -359,5 +391,100 @@ function HeroPreview({ form }: { form: FormState }) {
         </div>
       </div>
     </div>
+  );
+}
+
+
+function SlidesCard({ slides, onChange }: { slides: string[]; onChange: (next: string[]) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState<number | null>(null);
+
+  async function onFiles(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setBusy(true);
+    try {
+      const urls: string[] = [];
+      for (const f of files) urls.push(await uploadBrandingFile(f));
+      onChange([...slides, ...urls].slice(0, 12));
+    } catch (err) {
+      alert((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function move(from: number, to: number) {
+    if (to < 0 || to >= slides.length || from === to) return;
+    const next = [...slides];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+  }
+
+  return (
+    <Card title="Bannière d'accueil — carrousel">
+      <p className="text-xs text-muted-foreground">
+        Ajoutez plusieurs images : elles défilent automatiquement toutes les 4,5 s. Glissez-déposez pour réorganiser.
+        Les images sont compressées automatiquement (WebP, 1920px max).
+      </p>
+      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted">
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+        Ajouter des images
+        <input type="file" accept="image/*" multiple className="hidden" onChange={onFiles} disabled={busy} />
+      </label>
+
+      {slides.length === 0 ? (
+        <p className="text-xs text-muted-foreground">Aucune image — l'image de fond ci-dessus sera utilisée.</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {slides.map((url, i) => (
+            <li
+              key={`${url}-${i}`}
+              draggable
+              onDragStart={() => setDrag(i)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => {
+                if (drag !== null) move(drag, i);
+                setDrag(null);
+              }}
+              className="group relative overflow-hidden rounded-lg border border-border bg-background"
+            >
+              <img src={url} alt={`Slide ${i + 1}`} className="h-24 w-full cursor-grab object-cover" />
+              <div className="flex items-center justify-between gap-1 p-1.5">
+                <span className="text-[10px] font-bold text-muted-foreground">#{i + 1}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => move(i, i - 1)}
+                    className="rounded border border-border px-1.5 text-xs hover:bg-muted"
+                    aria-label="Déplacer à gauche"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(i, i + 1)}
+                    className="rounded border border-border px-1.5 text-xs hover:bg-muted"
+                    aria-label="Déplacer à droite"
+                  >
+                    →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChange(slides.filter((_, j) => j !== i))}
+                    className="rounded border border-destructive px-1.5 text-xs text-destructive hover:bg-destructive/10"
+                    aria-label="Supprimer"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
