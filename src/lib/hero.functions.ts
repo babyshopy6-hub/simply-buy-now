@@ -47,6 +47,7 @@ const heroInput = z.object({
   secondary_button_link: z.string().max(500),
   primary_color: z.string().max(30),
   background_overlay_color: z.string().max(30),
+  slides: z.array(z.string().max(2000)).max(12).default([]),
 });
 
 async function requireAdmin(supabase: any, userId: string) {

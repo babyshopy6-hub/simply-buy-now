@@ -1,0 +1,1 @@
+ALTER TABLE public.hero_settings ADD COLUMN IF NOT EXISTS slides jsonb NOT NULL DEFAULT '[]'::jsonb;

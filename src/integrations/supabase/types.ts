@@ -79,6 +79,7 @@ export type Database = {
           primary_color: string
           secondary_button_link: string
           secondary_button_text: string
+          slides: Json
           title_highlight: string
           title_part1: string
           updated_at: string
@@ -96,6 +97,7 @@ export type Database = {
           primary_color?: string
           secondary_button_link?: string
           secondary_button_text?: string
+          slides?: Json
           title_highlight?: string
           title_part1?: string
           updated_at?: string
@@ -113,6 +115,7 @@ export type Database = {
           primary_color?: string
           secondary_button_link?: string
           secondary_button_text?: string
+          slides?: Json
           title_highlight?: string
           title_part1?: string
           updated_at?: string
