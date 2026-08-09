@@ -980,6 +980,90 @@ export function ProductForm({
             </div>
           </Card>
 
+          {/* Livraison & Expédition */}
+          <Card title="Livraison & Expédition" action={<span className="text-xs text-muted-foreground">Par produit</span>}>
+            <div className="space-y-4">
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3">
+                <input
+                  type="checkbox"
+                  checked={freeShipping}
+                  onChange={(e) => setFreeShipping(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-current"
+                />
+                <span className="text-sm">
+                  Livraison gratuite pour ce produit
+                  <span className="block text-xs text-muted-foreground">Aucun frais de livraison ne sera facturé.</span>
+                </span>
+              </label>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Type de livraison</label>
+                <select
+                  value={freeShipping ? "gratuit" : shippingType}
+                  disabled={freeShipping}
+                  onChange={(e) => setShippingType(e.target.value as ProductFormValues["shipping_type"])}
+                  className={`${selectCls} mt-1 disabled:opacity-60`}
+                >
+                  <option value="gratuit">Gratuit</option>
+                  <option value="fixe">Montant fixe</option>
+                  <option value="calcule">Calculé (frais globaux du site)</option>
+                </select>
+              </div>
+
+              {!freeShipping && shippingType === "fixe" && (
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">Coût de livraison</label>
+                  <div className="relative mt-1">
+                    <input
+                      name="shipping_cost"
+                      type="number"
+                      min={0}
+                      defaultValue={initial?.shipping_cost ?? 0}
+                      className={`${inputCls} pr-14`}
+                    />
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">FCFA</span>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Poids (kg)</label>
+                <input
+                  name="weight"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  defaultValue={initial?.weight ?? ""}
+                  className={`${inputCls} mt-1`}
+                  placeholder="0.5"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Zones de livraison couvertes</label>
+                <input
+                  name="delivery_zones"
+                  defaultValue={(initial?.delivery_zones ?? []).join(", ")}
+                  className={`${inputCls} mt-1`}
+                  placeholder="Abidjan, Bouaké, Yamoussoukro"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">Séparez les villes/zones par des virgules.</p>
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Délai estimé</label>
+                <input
+                  name="estimated_delivery_time"
+                  defaultValue={initial?.estimated_delivery_time ?? ""}
+                  className={`${inputCls} mt-1`}
+                  placeholder="24-48h à Abidjan, 3-5 jours à l'intérieur du pays"
+                />
+              </div>
+            </div>
+          </Card>
+
+
+
           {/* Documents joints */}
           <Card title="Documents joints" action={<span className="text-xs text-muted-foreground">PDF, DOC, XLS — 10 Mo max</span>}>
             <div
