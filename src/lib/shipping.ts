@@ -2,20 +2,24 @@ import type { CartItem } from "./cart";
 import { resolveShipping, type ResolvedShipping } from "./products";
 
 export type ShippingPackage = {
-  /** Clé de regroupement (zones identiques). */
+  /** Clé de regroupement (zones + délai identiques). */
   key: string;
   items: { item: CartItem; qty: number }[];
   zones: string[];
   eta: string;
-  /** Frais de livraison de ce colis. */
+  /** Frais de livraison facturés pour ce colis. */
   cost: number;
-  /** true si le colis utilise les frais globaux du site. */
+  /** true si ce colis utilise les frais globaux du site. */
   usesGlobal: boolean;
+  /** true si les frais globaux sont déjà comptés sur un autre colis. */
+  globalIncludedElsewhere: boolean;
 };
 
 /**
  * Construit les colis : chaque produit garde son propre coût de livraison,
  * et les produits ayant des zones différentes forment des colis distincts.
+ * Les produits en mode « calculé » utilisent les frais globaux du site,
+ * comptés une seule fois sur la commande (comme le calcul serveur).
  */
 export function buildPackages(
   items: { product: CartItem; qty: number }[],
@@ -35,24 +39,36 @@ export function buildPackages(
       fallback,
     );
     const key = [...r.zones].sort().join("|") + "::" + r.eta;
-    const existing = map.get(key);
-    if (existing) {
-      existing.items.push({ item: product, qty });
-      existing.cost += r.usesGlobal ? (existing.usesGlobal ? 0 : r.cost) : r.cost;
-      existing.usesGlobal = existing.usesGlobal || r.usesGlobal;
-    } else {
-      map.set(key, {
+    let pkg = map.get(key);
+    if (!pkg) {
+      pkg = {
         key,
-        items: [{ item: product, qty }],
+        items: [],
         zones: r.zones,
         eta: r.eta,
-        cost: r.cost,
-        usesGlobal: r.usesGlobal,
-      });
+        cost: 0,
+        usesGlobal: false,
+        globalIncludedElsewhere: false,
+      };
+      map.set(key, pkg);
     }
+    pkg.items.push({ item: product, qty });
+    if (r.usesGlobal) pkg.usesGlobal = true;
+    else pkg.cost += r.cost;
   }
 
   const packages = [...map.values()];
+  let globalCharged = false;
+  for (const pkg of packages) {
+    if (!pkg.usesGlobal) continue;
+    if (globalCharged) {
+      pkg.globalIncludedElsewhere = true;
+    } else {
+      pkg.cost += fallback.fee;
+      globalCharged = true;
+    }
+  }
+
   const shippingTotal = packages.reduce((s, p) => s + p.cost, 0);
   return { packages, shippingTotal };
 }
