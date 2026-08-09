@@ -553,7 +553,17 @@ export function ProductForm({
       is_new: isNew,
       is_featured: isFeatured,
       is_active: isActive,
+      shipping_type: freeShipping ? "gratuit" : shippingType,
+      shipping_cost: shippingType === "fixe" && !freeShipping ? Number(f.get("shipping_cost") || 0) : null,
+      weight: f.get("weight") ? Number(f.get("weight")) : null,
+      delivery_zones: String(f.get("delivery_zones") || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      estimated_delivery_time: String(f.get("estimated_delivery_time") || "").trim() || null,
+      free_shipping: freeShipping,
       variants,
+
     };
     onSubmit(values);
   }
