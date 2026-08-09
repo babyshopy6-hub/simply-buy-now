@@ -9,6 +9,7 @@ import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, type Lead } from "@/lib/lead";
+import { buildPackages } from "@/lib/shipping";
 import { Truck, Package } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -29,7 +30,8 @@ function CheckoutPage() {
   const [mode, setMode] = useState<Mode>("livraison");
   const submit = useServerFn(createOrder);
   const shippingFee = mode === "livraison" ? SHOP.shippingFee : EXPEDITION_FEE;
-  const total = subtotal + (count > 0 ? shippingFee : 0);
+  const { packages, shippingTotal } = buildPackages(detailed, { fee: shippingFee });
+  const total = subtotal + (count > 0 ? shippingTotal : 0);
   const user = session?.user;
   const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
   const [lead, setLead] = useState<Lead | null>(null);
@@ -292,9 +294,33 @@ function CheckoutPage() {
                 </div>
               ))}
               <div className="border-t border-border pt-2 flex justify-between"><span>Sous-total</span><span>{formatFCFA(subtotal)}</span></div>
-              <div className="flex justify-between">
-                <span>{mode === "livraison" ? "Livraison" : "Expédition"}</span>
-                <span>{formatFCFA(shippingFee)}</span>
+
+              <div className="space-y-3 border-t border-border pt-3">
+                {packages.map((pkg, i) => (
+                  <div key={pkg.key} className="rounded-xl border border-accent/30 bg-secondary/40 p-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                        {packages.length > 1 ? `Colis ${i + 1}` : mode === "livraison" ? "Livraison" : "Expédition"}
+                      </p>
+                      <span className="text-sm font-semibold text-primary">
+                        {pkg.cost === 0
+                          ? pkg.globalIncludedElsewhere ? "Inclus" : "Gratuite"
+                          : formatFCFA(pkg.cost)}
+                      </span>
+                    </div>
+                    <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {pkg.items.map(({ item, qty }) => (
+                        <li key={item.slug} className="truncate">• {item.name} × {qty}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-xs text-muted-foreground">Zone : {pkg.zones.join(", ")}</p>
+                    <p className="text-xs text-muted-foreground">Délai : {pkg.eta}</p>
+                  </div>
+                ))}
+                <div className="flex justify-between">
+                  <span>Total livraison</span>
+                  <span>{formatFCFA(shippingTotal)}</span>
+                </div>
               </div>
               <div className="mt-2 flex justify-between border-t border-border pt-2 text-base font-bold">
                 <span>Total à payer</span><span className="text-primary">{formatFCFA(total)}</span>
