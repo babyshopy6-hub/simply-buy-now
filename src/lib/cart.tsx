@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { resolveShipping, type Product, type ShippingType } from "./products";
+import type { Product, ShippingType } from "./products";
 import { trackCart } from "./tracking";
 import { getLead, saveLead, type Lead } from "./lead";
 import { LeadCaptureDialog } from "@/components/LeadCaptureDialog";
