@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Product } from "./products";
+import type { Product, ShippingType } from "./products";
 import { trackCart } from "./tracking";
 import { getLead, saveLead, type Lead } from "./lead";
 import { LeadCaptureDialog } from "@/components/LeadCaptureDialog";
@@ -12,7 +12,27 @@ export type CartItem = {
   price: number;
   image: string;
   qty: number;
+  shippingType?: ShippingType;
+  shippingCost?: number | null;
+  freeShipping?: boolean;
+  deliveryZones?: string[];
+  estimatedDeliveryTime?: string | null;
 };
+
+function toCartItem(product: Product, qty: number): CartItem {
+  return {
+    slug: product.slug,
+    name: product.name,
+    price: product.price,
+    image: product.image,
+    qty,
+    shippingType: product.shippingType ?? "calcule",
+    shippingCost: product.shippingCost ?? null,
+    freeShipping: product.freeShipping ?? false,
+    deliveryZones: product.deliveryZones ?? [],
+    estimatedDeliveryTime: product.estimatedDeliveryTime ?? null,
+  };
+}
 
 type CartCtx = {
   items: CartItem[];
@@ -67,10 +87,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => {
       const found = prev.find((i) => i.slug === product.slug);
       if (found) return prev.map((i) => (i.slug === product.slug ? { ...i, qty: i.qty + qty } : i));
-      return [
-        ...prev,
-        { slug: product.slug, name: product.name, price: product.price, image: product.image, qty },
-      ];
+      return [...prev, toCartItem(product, qty)];
     });
   };
 
@@ -107,12 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             add(p.product, p.qty);
             const next = [
               ...items.filter((i) => i.slug !== p.product.slug),
-              {
-                slug: p.product.slug,
-                name: p.product.name,
-                price: p.product.price,
-                qty: (items.find((i) => i.slug === p.product.slug)?.qty ?? 0) + p.qty,
-              },
+              toCartItem(p.product, (items.find((i) => i.slug === p.product.slug)?.qty ?? 0) + p.qty),
             ];
             void trackCart(
               next.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),

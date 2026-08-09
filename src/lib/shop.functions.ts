@@ -38,8 +38,15 @@ function toProduct(r: Row): Product {
     highlights: r.highlights ?? [],
     isNew: r.is_new ?? false,
     isFeatured: r.is_featured ?? false,
+    shippingType: (r.shipping_type as Product["shippingType"]) ?? "calcule",
+    shippingCost: r.shipping_cost ?? null,
+    weight: r.weight ?? null,
+    deliveryZones: Array.isArray(r.delivery_zones) ? (r.delivery_zones as string[]) : [],
+    estimatedDeliveryTime: r.estimated_delivery_time ?? null,
+    freeShipping: r.free_shipping ?? false,
   };
 }
+
 
 export const listProducts = createServerFn({ method: "GET" }).handler(async () => {
   const sb = serverClient();

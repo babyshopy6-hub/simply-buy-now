@@ -1,5 +1,7 @@
 // Types and helpers only. Products are loaded from Supabase; see shop.functions.ts.
 
+export type ShippingType = "gratuit" | "fixe" | "calcule";
+
 export type Product = {
   id: string;
   slug: string;
@@ -15,11 +17,53 @@ export type Product = {
   highlights: string[];
   isNew: boolean;
   isFeatured: boolean;
+  shippingType: ShippingType;
+  shippingCost: number | null;
+  weight: number | null;
+  deliveryZones: string[];
+  estimatedDeliveryTime: string | null;
+  freeShipping: boolean;
 };
 
 export function formatFCFA(n: number): string {
   return new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
 }
+
+/** Livraison résolue pour un produit (avec repli sur les réglages globaux du site). */
+export type ResolvedShipping = {
+  free: boolean;
+  /** Coût pour ce produit (0 si gratuit). */
+  cost: number;
+  /** true si le coût vient des réglages globaux (mutualisé sur la commande). */
+  usesGlobal: boolean;
+  zones: string[];
+  eta: string;
+};
+
+export function resolveShipping(
+  p: {
+    shippingType?: ShippingType | string | null;
+    shippingCost?: number | null;
+    freeShipping?: boolean | null;
+    deliveryZones?: string[] | null;
+    estimatedDeliveryTime?: string | null;
+  },
+  fallback: { fee: number; zones?: string[]; eta?: string } = { fee: SHOP.shippingFee },
+): ResolvedShipping {
+  const zones = p.deliveryZones && p.deliveryZones.length > 0 ? p.deliveryZones : fallback.zones ?? DEFAULT_ZONES;
+  const eta = p.estimatedDeliveryTime || fallback.eta || DEFAULT_ETA;
+  if (p.freeShipping || p.shippingType === "gratuit") {
+    return { free: true, cost: 0, usesGlobal: false, zones, eta };
+  }
+  if (p.shippingType === "fixe") {
+    return { free: false, cost: Math.max(0, p.shippingCost ?? 0), usesGlobal: false, zones, eta };
+  }
+  return { free: false, cost: fallback.fee, usesGlobal: true, zones, eta };
+}
+
+export const DEFAULT_ZONES = ["Abidjan"];
+export const DEFAULT_ETA = "24-48h à Abidjan, 3-5 jours à l'intérieur du pays";
+
 
 // Static fallback used while settings load (and by the header/footer at SSR).
 export const SHOP = {

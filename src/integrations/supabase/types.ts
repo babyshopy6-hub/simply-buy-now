@@ -386,9 +386,12 @@ export type Database = {
           category: string
           category_id: string | null
           created_at: string
+          delivery_zones: Json
           description: string
           documents: Json
           enabled_attributes: Json
+          estimated_delivery_time: string | null
+          free_shipping: boolean
           highlights: string[]
           id: string
           image_url: string | null
@@ -399,21 +402,27 @@ export type Database = {
           name: string
           old_price: number | null
           price: number
+          shipping_cost: number | null
+          shipping_type: string
           slug: string
           stock: number
           updated_at: string
           video_generation_id: string | null
           video_status: string | null
           video_url: string | null
+          weight: number | null
         }
         Insert: {
           badge?: string | null
           category: string
           category_id?: string | null
           created_at?: string
+          delivery_zones?: Json
           description?: string
           documents?: Json
           enabled_attributes?: Json
+          estimated_delivery_time?: string | null
+          free_shipping?: boolean
           highlights?: string[]
           id?: string
           image_url?: string | null
@@ -424,21 +433,27 @@ export type Database = {
           name: string
           old_price?: number | null
           price: number
+          shipping_cost?: number | null
+          shipping_type?: string
           slug: string
           stock?: number
           updated_at?: string
           video_generation_id?: string | null
           video_status?: string | null
           video_url?: string | null
+          weight?: number | null
         }
         Update: {
           badge?: string | null
           category?: string
           category_id?: string | null
           created_at?: string
+          delivery_zones?: Json
           description?: string
           documents?: Json
           enabled_attributes?: Json
+          estimated_delivery_time?: string | null
+          free_shipping?: boolean
           highlights?: string[]
           id?: string
           image_url?: string | null
@@ -449,12 +464,15 @@ export type Database = {
           name?: string
           old_price?: number | null
           price?: number
+          shipping_cost?: number | null
+          shipping_type?: string
           slug?: string
           stock?: number
           updated_at?: string
           video_generation_id?: string | null
           video_status?: string | null
           video_url?: string | null
+          weight?: number | null
         }
         Relationships: [
           {

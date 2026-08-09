@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE } from "@/lib/products";
+import { buildPackages } from "@/lib/shipping";
 import { Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/cart")({
@@ -11,7 +12,8 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { detailed, subtotal, setQty, remove, count } = useCart();
-  const total = subtotal + (count > 0 ? SHOP.shippingFee : 0);
+  const { packages, shippingTotal } = buildPackages(detailed, { fee: SHOP.shippingFee });
+  const total = subtotal + (count > 0 ? shippingTotal : 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -57,7 +59,20 @@ function CartPage() {
               <h2 className="text-lg font-semibold">Récapitulatif</h2>
               <div className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between"><span>Sous-total</span><span>{formatFCFA(subtotal)}</span></div>
-                <div className="flex justify-between"><span>Livraison</span><span>{formatFCFA(SHOP.shippingFee)}</span></div>
+                {packages.map((pkg, i) => (
+                  <div key={pkg.key} className="rounded-lg border border-accent/30 bg-secondary/40 p-2">
+                    <div className="flex justify-between">
+                      <span className="text-xs font-semibold uppercase text-primary">
+                        {packages.length > 1 ? `Colis ${i + 1}` : "Livraison"}
+                      </span>
+                      <span className="font-medium">
+                        {pkg.cost === 0 ? (pkg.globalIncludedElsewhere ? "Inclus" : "Gratuite") : formatFCFA(pkg.cost)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{pkg.zones.join(", ")} — {pkg.eta}</p>
+                  </div>
+                ))}
+                <div className="flex justify-between"><span>Total livraison</span><span>{formatFCFA(shippingTotal)}</span></div>
                 <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-bold">
                   <span>Total</span><span className="text-primary">{formatFCFA(total)}</span>
                 </div>
