@@ -54,7 +54,14 @@ const productInput = z.object({
   is_new: z.boolean().default(false),
   is_featured: z.boolean().default(false),
   is_active: z.boolean().default(true),
+  shipping_type: z.enum(["gratuit", "fixe", "calcule"]).default("calcule"),
+  shipping_cost: z.number().int().nonnegative().nullable().optional(),
+  weight: z.number().nonnegative().nullable().optional(),
+  delivery_zones: z.array(z.string().min(1)).default([]),
+  estimated_delivery_time: z.string().nullable().optional(),
+  free_shipping: z.boolean().default(false),
 });
+
 
 
 export const adminListProducts = createServerFn({ method: "GET" })
