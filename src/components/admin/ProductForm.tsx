@@ -168,6 +168,11 @@ export function ProductForm({
   const [showHtml, setShowHtml] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [descUploading, setDescUploading] = useState(false);
+  const [shippingType, setShippingType] = useState<ProductFormValues["shipping_type"]>(
+    (initial?.shipping_type as ProductFormValues["shipping_type"]) ?? "calcule",
+  );
+  const [freeShipping, setFreeShipping] = useState<boolean>(initial?.free_shipping ?? false);
+
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
   const imgInput = useRef<HTMLInputElement>(null);
