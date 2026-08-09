@@ -53,8 +53,15 @@ export type ProductFormValues = {
   is_new: boolean;
   is_featured: boolean;
   is_active: boolean;
+  shipping_type: "gratuit" | "fixe" | "calcule";
+  shipping_cost: number | null;
+  weight: number | null;
+  delivery_zones: string[];
+  estimated_delivery_time: string | null;
+  free_shipping: boolean;
   variants: ProductVariantInput[];
 };
+
 
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"];
