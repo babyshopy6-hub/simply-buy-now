@@ -90,13 +90,13 @@ function Home() {
         >
           <ShieldCheck className="h-3.5 w-3.5" /> {heroBadge}
         </span>
-        <h1 className="mt-3 text-xl font-bold leading-tight text-primary-foreground sm:text-3xl lg:text-4xl">
+        <h1 className="mt-3 line-clamp-3 text-lg font-bold leading-snug text-primary-foreground sm:text-3xl sm:leading-tight lg:text-4xl">
           {heroTitle1} <span style={{ color: accent }}>{heroTitleHl}</span>
         </h1>
-        <p className="mt-2 line-clamp-2 max-w-xl text-xs text-primary-foreground/85 sm:text-sm">
+        <p className="mt-2 hidden max-w-xl text-xs text-primary-foreground/85 sm:line-clamp-2 sm:block sm:text-sm">
           {heroDesc}
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
+        <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:flex-row sm:flex-wrap sm:gap-3">
           <a
             href={heroPrimaryLink}
             className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide shadow-lg transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm"
