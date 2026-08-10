@@ -38,7 +38,7 @@ export function HeroCarousel({
 
   return (
     <section className="relative isolate mt-5 w-full overflow-hidden md:mt-6">
-      <div className="relative h-[220px] overflow-hidden sm:h-[300px] lg:h-[360px]">
+      <div className="relative h-[300px] overflow-hidden sm:h-[320px] lg:h-[360px]">
         {slides.map((src, i) => (
           <div
             key={`${src}-${i}`}
