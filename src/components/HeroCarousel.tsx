@@ -70,7 +70,7 @@ export function HeroCarousel({
           }}
         />
 
-        <div className="relative mx-auto flex h-full max-w-6xl items-center px-4 sm:px-6">
+        <div className="relative mx-auto flex h-full max-w-6xl items-center px-4 py-6 sm:px-6">
           <div className="max-w-2xl">{children}</div>
         </div>
 
