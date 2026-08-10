@@ -37,8 +37,8 @@ export function HeroCarousel({
   };
 
   return (
-    <section className="relative mt-5 w-full overflow-hidden md:mt-6">
-      <div className="relative h-[220px] sm:h-[300px] lg:h-[360px]">
+    <section className="relative isolate mt-5 w-full overflow-hidden md:mt-6">
+      <div className="relative h-[220px] overflow-hidden sm:h-[300px] lg:h-[360px]">
         {slides.map((src, i) => (
           <div
             key={`${src}-${i}`}
@@ -80,7 +80,7 @@ export function HeroCarousel({
               type="button"
               onClick={() => go(index - 1)}
               aria-label="Image précédente"
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:left-4"
+              className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:left-4"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -88,11 +88,11 @@ export function HeroCarousel({
               type="button"
               onClick={() => go(index + 1)}
               aria-label="Image suivante"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:right-4"
+              className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:right-4"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
+            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
               {slides.map((_, i) => (
                 <button
                   key={i}
