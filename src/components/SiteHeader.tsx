@@ -21,7 +21,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="w-full bg-background">
+      <header className="w-full border-b border-border bg-background">
         <div className="mx-auto w-full max-w-6xl">
           {/* Brand row */}
           <div className="flex items-center justify-between px-4 pt-3 pb-2 md:pt-5">
