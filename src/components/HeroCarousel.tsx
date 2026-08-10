@@ -80,7 +80,7 @@ export function HeroCarousel({
               type="button"
               onClick={() => go(index - 1)}
               aria-label="Image précédente"
-              className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:left-4"
+              className="absolute left-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:left-4 sm:block"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -88,7 +88,7 @@ export function HeroCarousel({
               type="button"
               onClick={() => go(index + 1)}
               aria-label="Image suivante"
-              className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:right-4"
+              className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/35 p-2 text-primary-foreground backdrop-blur transition hover:bg-black/60 sm:right-4 sm:block"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
