@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
@@ -6,6 +6,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, resolveShipping, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
+import { InlineOrderForm } from "@/components/InlineOrderForm";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
@@ -58,11 +59,11 @@ function ProductPage() {
     queryFn: () => getFn({ data: { slug } }),
     initialData: initial,
   });
-  const { add, addWithLead } = useCart();
+  const { add } = useCart();
   const settings = useSiteSettings();
   const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
-  const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+  const [showOrderForm, setShowOrderForm] = useState(false);
 
 
   useEffect(() => {
@@ -78,15 +79,22 @@ function ProductPage() {
 
   if (!product) return null;
 
+  const revealOrderForm = () => {
+    setShowOrderForm(true);
+    setTimeout(() => {
+      document.getElementById("commander")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  };
+
   const handleBuyNow = () => {
-    add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    navigate({ to: "/checkout" });
+    revealOrderForm();
   };
 
   const handleAddToCart = () => {
-    addWithLead(product, qty);
+    add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+    revealOrderForm();
   };
 
   return (
@@ -221,6 +229,10 @@ function ProductPage() {
                 Paiement à la livraison. Vous ne payez qu'à la réception.
               </p>
             </div>
+
+            {showOrderForm && (
+              <InlineOrderForm product={product} qty={qty} shippingFee={shippingFee} />
+            )}
 
             <a
               href={`tel:${SHOP.phoneRaw}`}
