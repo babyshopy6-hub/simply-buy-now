@@ -58,11 +58,11 @@ function ProductPage() {
     queryFn: () => getFn({ data: { slug } }),
     initialData: initial,
   });
-  const { add, addWithLead } = useCart();
+  const { add } = useCart();
   const settings = useSiteSettings();
   const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
-  const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+  const [showOrderForm, setShowOrderForm] = useState(false);
 
 
   useEffect(() => {
