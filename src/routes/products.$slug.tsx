@@ -230,6 +230,10 @@ function ProductPage() {
               </p>
             </div>
 
+            {showOrderForm && (
+              <InlineOrderForm product={product} qty={qty} shippingFee={shippingFee} />
+            )}
+
             <a
               href={`tel:${SHOP.phoneRaw}`}
               className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent"
