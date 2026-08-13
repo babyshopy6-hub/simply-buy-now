@@ -78,15 +78,22 @@ function ProductPage() {
 
   if (!product) return null;
 
+  const revealOrderForm = () => {
+    setShowOrderForm(true);
+    setTimeout(() => {
+      document.getElementById("commander")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  };
+
   const handleBuyNow = () => {
-    add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    navigate({ to: "/checkout" });
+    revealOrderForm();
   };
 
   const handleAddToCart = () => {
-    addWithLead(product, qty);
+    add(product, qty);
     metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
+    revealOrderForm();
   };
 
   return (
