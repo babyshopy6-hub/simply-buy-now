@@ -194,9 +194,6 @@ function CheckoutPage() {
               {mode === "livraison" ? (
                 <div className="rounded-2xl border border-border bg-card p-5">
                   <h2 className="font-semibold">Vos informations</h2>
-                  {user && (
-                    <p className="mt-1 text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
-                  )}
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field key={`name-${prefillKey}`} name="name" label="Nom complet" required defaultValue={defaultName} />
                     <Field key={`phone-${prefillKey}`} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
