@@ -6,6 +6,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, resolveShipping, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
+import { InlineOrderForm } from "@/components/InlineOrderForm";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
