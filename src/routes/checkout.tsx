@@ -4,7 +4,7 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
-import { supabase } from "@/integrations/supabase/client";
+
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
