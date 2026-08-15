@@ -3,16 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
-import { useCart } from "@/lib/cart";
-import { InlineOrderForm } from "@/components/InlineOrderForm";
 import { ProductOrderBlock } from "@/components/ProductOrderBlock";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
-import { useEffect, useState } from "react";
-import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
+import { useEffect } from "react";
+import { Check, Phone } from "lucide-react";
+
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -60,12 +59,8 @@ function ProductPage() {
     queryFn: () => getFn({ data: { slug } }),
     initialData: initial,
   });
-  const { add } = useCart();
   const settings = useSiteSettings();
   const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
-  const [qty, setQty] = useState(1);
-  const [showOrderForm, setShowOrderForm] = useState(false);
-
 
   useEffect(() => {
     if (product) {
@@ -80,23 +75,6 @@ function ProductPage() {
 
   if (!product) return null;
 
-  const revealOrderForm = () => {
-    setShowOrderForm(true);
-    setTimeout(() => {
-      document.getElementById("commander")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 60);
-  };
-
-  const handleBuyNow = () => {
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    revealOrderForm();
-  };
-
-  const handleAddToCart = () => {
-    add(product, qty);
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    revealOrderForm();
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,22 +85,8 @@ function ProductPage() {
         <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
           <div className="lg:sticky lg:top-6 self-start">
             <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button
-                onClick={handleAddToCart}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-primary bg-background px-3 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 sm:text-base"
-              >
-                <ShoppingCart className="h-5 w-5" /> Ajouter au panier
-              </button>
-              <button
-                onClick={handleBuyNow}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:text-base"
-              >
-                <Zap className="h-5 w-5" /> Acheter maintenant
-              </button>
-            </div>
           </div>
+
 
 
 
@@ -164,39 +128,12 @@ function ProductPage() {
               </ul>
             )}
 
-            <div className="mt-8 rounded-2xl border border-border bg-card p-5">
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-medium">Quantité</span>
-                <div className="flex items-center rounded-lg border border-border">
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3 py-2 text-lg">−</button>
-                  <span className="w-10 text-center font-semibold">{qty}</span>
-                  <button onClick={() => setQty((q) => q + 1)} className="px-3 py-2 text-lg">+</button>
-                </div>
-              </div>
+            <p className="mt-6 text-xs text-muted-foreground">
+              Paiement à la livraison. Vous ne payez qu'à la réception.
+            </p>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <button
-                  onClick={handleAddToCart}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-accent bg-background px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-accent/10 sm:text-base"
-                >
-                  <ShoppingCart className="h-5 w-5" /> Ajouter au panier
-                </button>
-                <button
-                  onClick={handleBuyNow}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground transition hover:opacity-90 sm:text-base"
-                >
-                  <Zap className="h-5 w-5" /> Acheter maintenant
-                </button>
-              </div>
 
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                Paiement à la livraison. Vous ne payez qu'à la réception.
-              </p>
-            </div>
 
-            {showOrderForm && (
-              <InlineOrderForm product={product} qty={qty} shippingFee={shippingFee} />
-            )}
 
             <a
               href={`tel:${SHOP.phoneRaw}`}
