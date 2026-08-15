@@ -7,6 +7,7 @@ import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, resolveShipping, type Product } fr
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { InlineOrderForm } from "@/components/InlineOrderForm";
+import { ProductOrderBlock } from "@/components/ProductOrderBlock";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
