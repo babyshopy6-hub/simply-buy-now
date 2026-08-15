@@ -3,16 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
-import { useCart } from "@/lib/cart";
-import { InlineOrderForm } from "@/components/InlineOrderForm";
 import { ProductOrderBlock } from "@/components/ProductOrderBlock";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
-import { useEffect, useState } from "react";
-import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
+import { useEffect } from "react";
+import { Check, Phone } from "lucide-react";
+
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -60,12 +59,8 @@ function ProductPage() {
     queryFn: () => getFn({ data: { slug } }),
     initialData: initial,
   });
-  const { add } = useCart();
   const settings = useSiteSettings();
   const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
-  const [qty, setQty] = useState(1);
-  const [showOrderForm, setShowOrderForm] = useState(false);
-
 
   useEffect(() => {
     if (product) {
@@ -80,23 +75,6 @@ function ProductPage() {
 
   if (!product) return null;
 
-  const revealOrderForm = () => {
-    setShowOrderForm(true);
-    setTimeout(() => {
-      document.getElementById("commander")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 60);
-  };
-
-  const handleBuyNow = () => {
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    revealOrderForm();
-  };
-
-  const handleAddToCart = () => {
-    add(product, qty);
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty });
-    revealOrderForm();
-  };
 
   return (
     <div className="min-h-screen bg-background">
