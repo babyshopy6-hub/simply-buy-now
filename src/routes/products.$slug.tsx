@@ -142,44 +142,7 @@ function ProductPage() {
                 <span className="text-lg text-muted-foreground line-through">{formatFCFA(product.oldPrice)}</span>
               )}
             </div>
-            {(() => {
-              const ship = resolveShipping(product, {
-                fee: shippingFee,
-                zones: undefined,
-                eta: undefined,
-              });
-              return (
-                <>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {ship.free
-                      ? "Livraison gratuite — paiement à la livraison"
-                      : `+ ${formatFCFA(ship.cost)} de livraison — paiement à la livraison`}
-                  </p>
-
-                  <div className="mt-4 rounded-2xl border border-accent/30 bg-secondary/40 p-4">
-                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-primary">
-                      <Truck className="h-4 w-4 text-accent" /> Informations de livraison
-                    </h2>
-                    <dl className="mt-3 space-y-2 text-sm">
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">Frais de livraison</dt>
-                        <dd className="font-semibold text-primary">
-                          {ship.free ? "Gratuite" : formatFCFA(ship.cost)}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">Délai estimé</dt>
-                        <dd className="text-right font-medium">{ship.eta}</dd>
-                      </div>
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">Zones couvertes</dt>
-                        <dd className="text-right font-medium">{ship.zones.join(", ")}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                </>
-              );
-            })()}
+            <ProductOrderBlock product={product} shippingFee={shippingFee} />
 
 
 
