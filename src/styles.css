@@ -25,6 +25,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -51,6 +53,8 @@
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
+  --warning: oklch(0.78 0.13 78);            /* doré/orange doux */
+  --warning-foreground: oklch(0.42 0.09 62);
   --border: oklch(0.905 0 0);                /* #E5E5E5 */
   --input: oklch(0.905 0 0);
   --ring: oklch(0.638 0.108 75);
