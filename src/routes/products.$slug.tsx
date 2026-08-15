@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, resolveShipping, type Product } from "@/lib/products";
+import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { useCart } from "@/lib/cart";
 import { InlineOrderForm } from "@/components/InlineOrderForm";
@@ -12,7 +12,7 @@ import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect, useState } from "react";
-import { Check, Phone, ShoppingCart, Truck, Zap } from "lucide-react";
+import { Check, Phone, ShoppingCart, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
