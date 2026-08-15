@@ -128,20 +128,10 @@ function ProductPage() {
               </ul>
             )}
 
-            <div className="mt-8 rounded-2xl border border-border bg-card p-5">
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-medium">Quantité</span>
-                <div className="flex items-center rounded-lg border border-border">
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3 py-2 text-lg">−</button>
-                  <span className="w-10 text-center font-semibold">{qty}</span>
-                  <button onClick={() => setQty((q) => q + 1)} className="px-3 py-2 text-lg">+</button>
-                </div>
-              </div>
+            <p className="mt-6 text-xs text-muted-foreground">
+              Paiement à la livraison. Vous ne payez qu'à la réception.
+            </p>
 
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                Paiement à la livraison. Vous ne payez qu'à la réception.
-              </p>
-            </div>
 
 
 
