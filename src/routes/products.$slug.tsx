@@ -107,22 +107,8 @@ function ProductPage() {
         <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
           <div className="lg:sticky lg:top-6 self-start">
             <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button
-                onClick={handleAddToCart}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-primary bg-background px-3 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 sm:text-base"
-              >
-                <ShoppingCart className="h-5 w-5" /> Ajouter au panier
-              </button>
-              <button
-                onClick={handleBuyNow}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:text-base"
-              >
-                <Zap className="h-5 w-5" /> Acheter maintenant
-              </button>
-            </div>
           </div>
+
 
 
 
@@ -174,29 +160,12 @@ function ProductPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <button
-                  onClick={handleAddToCart}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-accent bg-background px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-accent/10 sm:text-base"
-                >
-                  <ShoppingCart className="h-5 w-5" /> Ajouter au panier
-                </button>
-                <button
-                  onClick={handleBuyNow}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground transition hover:opacity-90 sm:text-base"
-                >
-                  <Zap className="h-5 w-5" /> Acheter maintenant
-                </button>
-              </div>
-
               <p className="mt-3 text-center text-xs text-muted-foreground">
                 Paiement à la livraison. Vous ne payez qu'à la réception.
               </p>
             </div>
 
-            {showOrderForm && (
-              <InlineOrderForm product={product} qty={qty} shippingFee={shippingFee} />
-            )}
+
 
             <a
               href={`tel:${SHOP.phoneRaw}`}
