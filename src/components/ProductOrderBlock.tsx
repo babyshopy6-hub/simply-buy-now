@@ -44,11 +44,20 @@ export function ProductOrderBlock({
 
 
   const ship = resolveShipping(product, { fee: shippingFee, zones: undefined, eta: undefined });
+  const INTERIOR_FEE = 3000;
+  const OPTIONS = [
+    { id: "abidjan" as const, label: "Livraison à Abidjan", eta: "24-48h", cost: ship.free ? 0 : ship.cost, zones: "Abidjan" },
+    { id: "interieur" as const, label: "Livraison à l'intérieur du pays", eta: "3-5 jours", cost: ship.free ? 0 : INTERIOR_FEE, zones: "Intérieur du pays" },
+  ];
+  const [delivery, setDelivery] = useState<"abidjan" | "interieur">("abidjan");
+  const selected = OPTIONS.find((o) => o.id === delivery)!;
+  const shipCost = selected.cost;
   const ref = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : null;
   const discount = ref ? Math.round(((ref - product.price) / ref) * 100) : 0;
   const subtotal = product.price * qty;
-  const total = subtotal + ship.cost;
+  const total = subtotal + shipCost;
   const image = product.image || PLACEHOLDER_IMAGE;
+
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -74,11 +83,12 @@ export function ProductOrderBlock({
           customer_name,
           customer_phone,
           customer_address,
-          customer_notes: `Commande directe depuis la fiche produit | Pack: ${qty} unité(s) | Mode: Livraison à domicile`,
+          customer_notes: `Commande directe depuis la fiche produit | Pack: ${qty} unité(s) | Mode: ${selected.label} (${selected.eta})`,
           items: [
             { slug: product.slug, name: product.name, price: product.price, qty, image: product.image },
           ],
-          shipping_fee: ship.free ? 0 : ship.cost,
+          shipping_fee: shipCost,
+
           hp: get("website"),
         },
       });
