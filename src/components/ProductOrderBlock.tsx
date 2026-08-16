@@ -32,7 +32,16 @@ export function ProductOrderBlock({
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [addToCartSent, setAddToCartSent] = useState(false);
   const lead = typeof window !== "undefined" ? getLead() : null;
+
+  // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
+  const trackAddToCart = (nextQty: number) => {
+    if (addToCartSent) return;
+    setAddToCartSent(true);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty: nextQty });
+  };
+
 
   const ship = resolveShipping(product, { fee: shippingFee, zones: undefined, eta: undefined });
   const ref = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : null;
