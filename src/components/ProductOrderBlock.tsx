@@ -60,7 +60,10 @@ export function ProductOrderBlock({
     const customer_phone = get("phone");
     const customer_address = get("city");
     try {
+      trackAddToCart(qty);
+      metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total);
       saveLead({ name: customer_name, phone: customer_phone, email: null });
+
       void trackCart(
         [{ slug: product.slug, name: product.name, qty, price: product.price }],
         subtotal,
@@ -136,7 +139,11 @@ export function ProductOrderBlock({
             <button
               key={p.qty}
               type="button"
-              onClick={() => setQty(p.qty)}
+              onClick={() => {
+                setQty(p.qty);
+                trackAddToCart(p.qty);
+              }}
+
               className={`flex w-full items-center gap-3 rounded-xl border-2 bg-card p-2.5 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
