@@ -190,18 +190,42 @@ export function ProductOrderBlock({
         })}
       </div>
 
-      {/* c) Option livraison */}
-      <div className="mt-4 flex items-center justify-between rounded-xl border-2 border-accent bg-card p-3">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <span className="h-4 w-4 rounded-full border-2 border-accent bg-accent" />
-          {ship.free ? "Livraison gratuite" : "Livraison à domicile"}
-          <span className="text-xs text-muted-foreground">({ship.eta})</span>
-        </span>
-        <span className="text-sm font-bold text-primary">
-          {ship.free ? "Gratuit" : formatFCFA(ship.cost)}
-        </span>
+      {/* c) Options de livraison */}
+      <div className="mt-4 space-y-2">
+        {OPTIONS.map((o) => {
+          const active = delivery === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setDelivery(o.id)}
+              className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 bg-secondary/60 p-3 text-left transition ${
+                active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <span
+                  className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${
+                    active ? "border-accent bg-accent" : "border-muted-foreground/40"
+                  }`}
+                />
+                <span>
+                  {o.label}
+                  <span className="ml-1 text-xs text-muted-foreground">({o.eta})</span>
+                </span>
+              </span>
+              <span className="text-sm font-bold text-primary">
+                {o.cost === 0 ? "Gratuit" : formatFCFA(o.cost)}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Zones couvertes : {ship.zones.join(", ")}</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Zone choisie : {selected.zones} — délai estimé {selected.eta}
+      </p>
+
 
       {/* d) Avertissement */}
       <div className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3">
