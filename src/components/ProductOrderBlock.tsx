@@ -32,7 +32,16 @@ export function ProductOrderBlock({
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [addToCartSent, setAddToCartSent] = useState(false);
   const lead = typeof window !== "undefined" ? getLead() : null;
+
+  // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
+  const trackAddToCart = (nextQty: number) => {
+    if (addToCartSent) return;
+    setAddToCartSent(true);
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty: nextQty });
+  };
+
 
   const ship = resolveShipping(product, { fee: shippingFee, zones: undefined, eta: undefined });
   const ref = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : null;
@@ -51,7 +60,10 @@ export function ProductOrderBlock({
     const customer_phone = get("phone");
     const customer_address = get("city");
     try {
+      trackAddToCart(qty);
+      metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total);
       saveLead({ name: customer_name, phone: customer_phone, email: null });
+
       void trackCart(
         [{ slug: product.slug, name: product.name, qty, price: product.price }],
         subtotal,
@@ -127,7 +139,11 @@ export function ProductOrderBlock({
             <button
               key={p.qty}
               type="button"
-              onClick={() => setQty(p.qty)}
+              onClick={() => {
+                setQty(p.qty);
+                trackAddToCart(p.qty);
+              }}
+
               className={`flex w-full items-center gap-3 rounded-xl border-2 bg-card p-2.5 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
