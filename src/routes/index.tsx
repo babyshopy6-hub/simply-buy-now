@@ -37,12 +37,20 @@ function Home() {
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
   const catFn = useServerFn(listCategoriesTree);
-  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
-  const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ["shop", "products"],
+    queryFn: () => listFn(),
+    staleTime: 60_000,
+  });
+  const { data: hero } = useQuery<HeroSettings | null>({
+    queryKey: ["hero", "settings"],
+    queryFn: () => heroFn(),
+    staleTime: 5 * 60_000,
+  });
   const { data: dbCategories } = useQuery<CategoryDTO[]>({
     queryKey: ["shop", "categories"],
     queryFn: () => catFn(),
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
   const categories = dbCategories ?? [];
 
@@ -155,7 +163,7 @@ function Home() {
                         className="flex items-start gap-3 p-3 hover:bg-secondary"
                       >
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-secondary">
-                          <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                          <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={56} height={56} className="h-full w-full object-cover" />
                           {off > 0 && (
                             <span className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 text-center text-[10px] font-bold text-primary-foreground">
                               -{off}%
@@ -332,6 +340,27 @@ function Home() {
 }
 
 export const Route = createFileRoute("/")({
+  // Précharge les données côté serveur : le contenu est rendu directement
+  // (plus de page vide + cascade de requêtes au chargement).
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.prefetchQuery({
+        queryKey: ["shop", "products"],
+        queryFn: () => listProducts(),
+        staleTime: 60_000,
+      }),
+      context.queryClient.prefetchQuery({
+        queryKey: ["hero", "settings"],
+        queryFn: () => getHeroSettings(),
+        staleTime: 5 * 60_000,
+      }),
+      context.queryClient.prefetchQuery({
+        queryKey: ["shop", "categories"],
+        queryFn: () => listCategoriesTree(),
+        staleTime: 5 * 60_000,
+      }),
+    ]);
+  },
   component: Home,
   head: () => ({
     meta: [

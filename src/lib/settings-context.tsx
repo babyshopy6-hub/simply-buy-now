@@ -115,7 +115,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--card", settings.color_card);
     root.style.setProperty("--card-foreground", settings.color_foreground);
 
-    if (settings.shop_name) document.title = settings.shop_name;
+    // Ne pas écraser le <title> défini par chaque page (SEO / partages sociaux).
 
     if (settings.shop_favicon) {
       let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
