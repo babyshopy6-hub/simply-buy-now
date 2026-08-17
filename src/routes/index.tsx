@@ -163,7 +163,7 @@ function Home() {
                         className="flex items-start gap-3 p-3 hover:bg-secondary"
                       >
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-secondary">
-                          <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                          <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={56} height={56} className="h-full w-full object-cover" />
                           {off > 0 && (
                             <span className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 text-center text-[10px] font-bold text-primary-foreground">
                               -{off}%
