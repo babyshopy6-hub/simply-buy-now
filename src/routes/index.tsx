@@ -37,12 +37,20 @@ function Home() {
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
   const catFn = useServerFn(listCategoriesTree);
-  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["shop", "products"], queryFn: () => listFn() });
-  const { data: hero } = useQuery<HeroSettings | null>({ queryKey: ["hero", "settings"], queryFn: () => heroFn() });
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ["shop", "products"],
+    queryFn: () => listFn(),
+    staleTime: 60_000,
+  });
+  const { data: hero } = useQuery<HeroSettings | null>({
+    queryKey: ["hero", "settings"],
+    queryFn: () => heroFn(),
+    staleTime: 5 * 60_000,
+  });
   const { data: dbCategories } = useQuery<CategoryDTO[]>({
     queryKey: ["shop", "categories"],
     queryFn: () => catFn(),
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
   const categories = dbCategories ?? [];
 
