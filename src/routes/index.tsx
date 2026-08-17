@@ -340,6 +340,27 @@ function Home() {
 }
 
 export const Route = createFileRoute("/")({
+  // Précharge les données côté serveur : le contenu est rendu directement
+  // (plus de page vide + cascade de requêtes au chargement).
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.prefetchQuery({
+        queryKey: ["shop", "products"],
+        queryFn: () => listProducts(),
+        staleTime: 60_000,
+      }),
+      context.queryClient.prefetchQuery({
+        queryKey: ["hero", "settings"],
+        queryFn: () => getHeroSettings(),
+        staleTime: 5 * 60_000,
+      }),
+      context.queryClient.prefetchQuery({
+        queryKey: ["shop", "categories"],
+        queryFn: () => listCategoriesTree(),
+        staleTime: 5 * 60_000,
+      }),
+    ]);
+  },
   component: Home,
   head: () => ({
     meta: [
