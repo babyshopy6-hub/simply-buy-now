@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { AlertTriangle, MapPin, Phone, ShoppingCart, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
-import { metaPixel } from "@/lib/meta-pixel";
+import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
+import { trackMetaEvent } from "@/lib/capi.functions";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, saveLead } from "@/lib/lead";
 
@@ -28,6 +29,7 @@ export function ProductOrderBlock({
   shippingFee: number;
 }) {
   const submit = useServerFn(createOrder);
+  const capi = useServerFn(trackMetaEvent);
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -39,7 +41,18 @@ export function ProductOrderBlock({
   const trackAddToCart = (nextQty: number) => {
     if (addToCartSent) return;
     setAddToCartSent(true);
-    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty: nextQty });
+    const eventId = newEventId();
+    metaPixel.addToCart({ slug: product.slug, name: product.name, price: product.price, qty: nextQty, eventId });
+    void capi({
+      data: {
+        event_name: "AddToCart",
+        event_id: eventId,
+        event_source_url: typeof window !== "undefined" ? window.location.href : undefined,
+        value: product.price * nextQty,
+        contents: [{ id: product.slug, quantity: nextQty, item_price: product.price }],
+        ...getFbCookies(),
+      },
+    }).catch(() => {});
   };
 
 
@@ -70,7 +83,19 @@ export function ProductOrderBlock({
     const customer_address = get("city");
     try {
       trackAddToCart(qty);
-      metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total);
+      const checkoutId = newEventId();
+      metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total, checkoutId);
+      void capi({
+        data: {
+          event_name: "InitiateCheckout",
+          event_id: checkoutId,
+          event_source_url: typeof window !== "undefined" ? window.location.href : undefined,
+          value: total,
+          contents: [{ id: product.slug, quantity: qty, item_price: product.price }],
+          user: { phone: customer_phone, name: customer_name },
+          ...getFbCookies(),
+        },
+      }).catch(() => {});
       saveLead({ name: customer_name, phone: customer_phone, email: null });
 
       void trackCart(
@@ -107,11 +132,25 @@ export function ProductOrderBlock({
         );
       } catch {}
       void markCartOrdered(result.orderNumber);
+      const purchaseId = `order-${result.orderNumber}`;
       metaPixel.purchase({
         orderNumber: result.orderNumber,
         total: result.total,
         items: [{ slug: product.slug, name: product.name, price: product.price, qty }],
+        eventId: purchaseId,
       });
+      void capi({
+        data: {
+          event_name: "Purchase",
+          event_id: purchaseId,
+          event_source_url: typeof window !== "undefined" ? window.location.href : undefined,
+          value: Number(result.total) || total,
+          contents: [{ id: product.slug, quantity: qty, item_price: product.price }],
+          order_id: String(result.orderNumber),
+          user: { phone: customer_phone, name: customer_name },
+          ...getFbCookies(),
+        },
+      }).catch(() => {});
       navigate({ to: "/order-confirmation", search: { n: result.orderNumber } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur lors de la commande");
