@@ -93,9 +93,9 @@ async function uploadBrandingFile(file: File): Promise<string> {
     upsert: false,
   });
   if (error) throw new Error(error.message);
-  // Bannières publiques : URL stable sans jeton de signature.
-  const { data } = supabase.storage.from("branding").getPublicUrl(finalPath);
-  return data.publicUrl;
+  // Chemin seul : le lien signé est produit à la demande par /api/public/asset.
+  return `/api/public/asset?path=${encodeURIComponent(finalPath)}`;
+
 
 }
 

@@ -111,10 +111,10 @@ async function uploadBrandingFile(file: File): Promise<string> {
   const path = `${Date.now()}-${crypto.randomUUID().slice(0, 6)}-${safe}`;
   const { error } = await supabase.storage.from("branding").upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error(error.message);
-  // Les visuels de marque sont publics : URL stable sans jeton de signature
-  // (le jeton se retrouvait exposé dans la table de réglages lisible par tous).
-  const { data } = supabase.storage.from("branding").getPublicUrl(path);
-  return data.publicUrl;
+  // On ne stocke qu'un chemin : le lien signé est généré à la demande par
+  // /api/public/asset, pour ne pas exposer de jeton dans les réglages publics.
+  return `/api/public/asset?path=${encodeURIComponent(path)}`;
+
 
 }
 
