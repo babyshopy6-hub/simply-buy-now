@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -23,6 +24,10 @@ export const getRouter = () => {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 30_000,
   });
+
+  // Transmet au navigateur les données déjà chargées côté serveur :
+  // la page s'affiche remplie du premier coup, sans re-rendu ni re-requête.
+  setupRouterSsrQueryIntegration({ router, queryClient });
 
   return router;
 };
