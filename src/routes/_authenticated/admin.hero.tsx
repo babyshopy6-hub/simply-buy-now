@@ -93,9 +93,10 @@ async function uploadBrandingFile(file: File): Promise<string> {
     upsert: false,
   });
   if (error) throw new Error(error.message);
-  const { data, error: sErr } = await supabase.storage.from("branding").createSignedUrl(finalPath, SIGNED_URL_TTL);
-  if (sErr) throw new Error(sErr.message);
-  return data.signedUrl;
+  // Bannières publiques : URL stable sans jeton de signature.
+  const { data } = supabase.storage.from("branding").getPublicUrl(finalPath);
+  return data.publicUrl;
+
 }
 
 function HeroAdmin() {
