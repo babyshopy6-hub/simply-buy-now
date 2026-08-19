@@ -292,7 +292,7 @@ export function ProductOrderBlock({
       </div>
 
       {/* e) Formulaire */}
-      <form onSubmit={onSubmit} className="mt-4 space-y-3">
+      <form key={lead?.phone ?? "guest"} onSubmit={onSubmit} className="mt-4 space-y-3">
         <div
           aria-hidden="true"
           style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}
@@ -354,11 +354,11 @@ export function ProductOrderBlock({
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !ready}
           className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-accent disabled:opacity-60 sm:text-base"
         >
           <ShoppingCart className="h-5 w-5" />
-          {submitting ? "Envoi..." : "Commandez & payer à la livraison"}
+          {!ready ? "Préparation du formulaire..." : submitting ? "Envoi..." : "Commandez & payer à la livraison"}
         </button>
         <p className="text-center text-xs text-muted-foreground">
           Vous ne payez qu'à la réception de votre colis.
