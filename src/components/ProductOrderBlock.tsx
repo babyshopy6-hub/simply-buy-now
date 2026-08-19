@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, MapPin, Phone, ShoppingCart, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
@@ -35,7 +35,14 @@ export function ProductOrderBlock({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addToCartSent, setAddToCartSent] = useState(false);
-  const lead = typeof window !== "undefined" ? getLead() : null;
+  // Tant que le JavaScript n'est pas prêt, un clic sur « Commandez » rechargeait
+  // la page et la commande était perdue : on bloque le bouton jusque-là.
+  const [ready, setReady] = useState(false);
+  const [lead, setLead] = useState<{ name?: string | null; phone?: string | null } | null>(null);
+  useEffect(() => {
+    setReady(true);
+    setLead(getLead());
+  }, []);
 
   // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
   const trackAddToCart = (nextQty: number) => {
