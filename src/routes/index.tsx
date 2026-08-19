@@ -42,10 +42,14 @@ function Home() {
     queryFn: () => listFn(),
     staleTime: 60_000,
   });
+  // Les données du hero viennent du loader (SSR) : le rendu serveur et le
+  // rendu client partent de la même image, sinon React relance toute la page.
+  const { hero: heroInitial } = Route.useLoaderData();
   const { data: hero } = useQuery<HeroSettings | null>({
     queryKey: ["hero", "settings"],
     queryFn: () => heroFn(),
     staleTime: 5 * 60_000,
+    initialData: heroInitial,
   });
   const { data: dbCategories } = useQuery<CategoryDTO[]>({
     queryKey: ["shop", "categories"],
