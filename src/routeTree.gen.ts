@@ -24,6 +24,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
 import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
 import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
 import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
@@ -108,6 +109,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const ApiPublicAssetRoute = ApiPublicAssetRouteImport.update({
+  id: '/api/public/asset',
+  path: '/api/public/asset',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminVisiteursRoute =
   AuthenticatedAdminVisiteursRouteImport.update({
     id: '/visiteurs',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
+  '/api/public/asset': typeof ApiPublicAssetRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
+  '/api/public/asset': typeof ApiPublicAssetRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/_authenticated/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/_authenticated/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
+  '/api/public/asset': typeof ApiPublicAssetRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/_authenticated/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/admin/parametres'
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
+    | '/api/public/asset'
     | '/admin/'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin/parametres'
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
+    | '/api/public/asset'
     | '/admin'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/parametres'
     | '/_authenticated/admin/utilisateurs'
     | '/_authenticated/admin/visiteurs'
+    | '/api/public/asset'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/produits/$id'
     | '/_authenticated/admin/produits/nouveau'
@@ -330,6 +342,7 @@ export interface RootRouteChildren {
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  ApiPublicAssetRoute: typeof ApiPublicAssetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/asset': {
+      id: '/api/public/asset'
+      path: '/api/public/asset'
+      fullPath: '/api/public/asset'
+      preLoaderRoute: typeof ApiPublicAssetRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/visiteurs': {
       id: '/_authenticated/admin/visiteurs'
@@ -560,6 +580,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderConfirmationRoute: OrderConfirmationRoute,
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  ApiPublicAssetRoute: ApiPublicAssetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
