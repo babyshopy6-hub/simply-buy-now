@@ -65,6 +65,77 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_cities: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+          zone_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+          zone_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          zone_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_cities_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_zones: {
+        Row: {
+          carrier_name: string
+          created_at: string
+          eta: string
+          fee: number
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          carrier_name?: string
+          created_at?: string
+          eta?: string
+          fee?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          carrier_name?: string
+          created_at?: string
+          eta?: string
+          fee?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hero_settings: {
         Row: {
           background_image_url: string
@@ -127,6 +198,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
+          options: Json
           order_id: string
           product_id: string | null
           product_name: string
@@ -138,6 +210,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          options?: Json
           order_id: string
           product_id?: string | null
           product_name: string
@@ -149,6 +222,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          options?: Json
           order_id?: string
           product_id?: string | null
           product_name?: string
@@ -182,6 +256,8 @@ export type Database = {
           customer_name: string
           customer_notes: string | null
           customer_phone: string
+          delivery_carrier: string | null
+          delivery_zone: string | null
           id: string
           order_number: string
           shipping_fee: number
@@ -199,6 +275,8 @@ export type Database = {
           customer_name: string
           customer_notes?: string | null
           customer_phone: string
+          delivery_carrier?: string | null
+          delivery_zone?: string | null
           id?: string
           order_number?: string
           shipping_fee?: number
@@ -216,6 +294,8 @@ export type Database = {
           customer_name?: string
           customer_notes?: string | null
           customer_phone?: string
+          delivery_carrier?: string | null
+          delivery_zone?: string | null
           id?: string
           order_number?: string
           shipping_fee?: number
@@ -566,22 +646,40 @@ export type Database = {
         Args: { p_order_number: string; p_session_key: string }
         Returns: undefined
       }
-      place_order: {
-        Args: {
-          p_client_ip?: string
-          p_customer_address: string
-          p_customer_name: string
-          p_customer_notes: string
-          p_customer_phone: string
-          p_honeypot?: string
-          p_items: Json
-          p_shipping_fee: number
-        }
-        Returns: {
-          order_number: string
-          total: number
-        }[]
-      }
+      place_order:
+        | {
+            Args: {
+              p_client_ip?: string
+              p_customer_address: string
+              p_customer_name: string
+              p_customer_notes: string
+              p_customer_phone: string
+              p_honeypot?: string
+              p_items: Json
+              p_shipping_fee: number
+            }
+            Returns: {
+              order_number: string
+              total: number
+            }[]
+          }
+        | {
+            Args: {
+              p_client_ip?: string
+              p_customer_address: string
+              p_customer_name: string
+              p_customer_notes: string
+              p_customer_phone: string
+              p_honeypot?: string
+              p_items: Json
+              p_shipping_fee: number
+              p_zone_slug?: string
+            }
+            Returns: {
+              order_number: string
+              total: number
+            }[]
+          }
       track_cart: {
         Args: {
           p_email?: string
