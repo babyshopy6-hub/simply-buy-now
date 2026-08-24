@@ -28,6 +28,7 @@ import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
 import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
 import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
 import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
+import { Route as AuthenticatedAdminLivraisonRouteImport } from './routes/_authenticated/admin.livraison'
 import { Route as AuthenticatedAdminHeroRouteImport } from './routes/_authenticated/admin.hero'
 import { Route as AuthenticatedAdminCommandesRouteImport } from './routes/_authenticated/admin.commandes'
 import { Route as AuthenticatedAdminAttributsRouteImport } from './routes/_authenticated/admin.attributs'
@@ -132,6 +133,12 @@ const AuthenticatedAdminParametresRoute =
     path: '/parametres',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminLivraisonRoute =
+  AuthenticatedAdminLivraisonRouteImport.update({
+    id: '/livraison',
+    path: '/livraison',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminHeroRoute = AuthenticatedAdminHeroRouteImport.update({
   id: '/hero',
   path: '/hero',
@@ -185,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/admin/attributs': typeof AuthenticatedAdminAttributsRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
   '/admin/hero': typeof AuthenticatedAdminHeroRoute
+  '/admin/livraison': typeof AuthenticatedAdminLivraisonRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
@@ -210,6 +218,7 @@ export interface FileRoutesByTo {
   '/admin/attributs': typeof AuthenticatedAdminAttributsRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesRoute
   '/admin/hero': typeof AuthenticatedAdminHeroRoute
+  '/admin/livraison': typeof AuthenticatedAdminLivraisonRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
@@ -238,6 +247,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/attributs': typeof AuthenticatedAdminAttributsRoute
   '/_authenticated/admin/commandes': typeof AuthenticatedAdminCommandesRoute
   '/_authenticated/admin/hero': typeof AuthenticatedAdminHeroRoute
+  '/_authenticated/admin/livraison': typeof AuthenticatedAdminLivraisonRoute
   '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/_authenticated/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/_authenticated/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/admin/attributs'
     | '/admin/commandes'
     | '/admin/hero'
+    | '/admin/livraison'
     | '/admin/parametres'
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/admin/attributs'
     | '/admin/commandes'
     | '/admin/hero'
+    | '/admin/livraison'
     | '/admin/parametres'
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
@@ -318,6 +330,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/attributs'
     | '/_authenticated/admin/commandes'
     | '/_authenticated/admin/hero'
+    | '/_authenticated/admin/livraison'
     | '/_authenticated/admin/parametres'
     | '/_authenticated/admin/utilisateurs'
     | '/_authenticated/admin/visiteurs'
@@ -480,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/livraison': {
+      id: '/_authenticated/admin/livraison'
+      path: '/livraison'
+      fullPath: '/admin/livraison'
+      preLoaderRoute: typeof AuthenticatedAdminLivraisonRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/hero': {
       id: '/_authenticated/admin/hero'
       path: '/hero'
@@ -529,6 +549,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAttributsRoute: typeof AuthenticatedAdminAttributsRoute
   AuthenticatedAdminCommandesRoute: typeof AuthenticatedAdminCommandesRoute
   AuthenticatedAdminHeroRoute: typeof AuthenticatedAdminHeroRoute
+  AuthenticatedAdminLivraisonRoute: typeof AuthenticatedAdminLivraisonRoute
   AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
   AuthenticatedAdminUtilisateursRoute: typeof AuthenticatedAdminUtilisateursRoute
   AuthenticatedAdminVisiteursRoute: typeof AuthenticatedAdminVisiteursRoute
@@ -542,6 +563,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAttributsRoute: AuthenticatedAdminAttributsRoute,
   AuthenticatedAdminCommandesRoute: AuthenticatedAdminCommandesRoute,
   AuthenticatedAdminHeroRoute: AuthenticatedAdminHeroRoute,
+  AuthenticatedAdminLivraisonRoute: AuthenticatedAdminLivraisonRoute,
   AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
   AuthenticatedAdminUtilisateursRoute: AuthenticatedAdminUtilisateursRoute,
   AuthenticatedAdminVisiteursRoute: AuthenticatedAdminVisiteursRoute,
