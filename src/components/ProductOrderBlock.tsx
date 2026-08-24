@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Phone, ShoppingCart, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, Phone, ShoppingCart, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
@@ -452,6 +452,25 @@ export function ProductOrderBlock({
             ))}
           </select>
         </div>
+
+        {showCarrierField && (
+          <div>
+            <label className="text-sm font-medium">
+              Compagnie de transport préférée <span className="text-destructive">*</span>
+            </label>
+            <div className="relative mt-1">
+              <Bus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+              <input
+                name="preferred_carrier"
+                required
+                maxLength={80}
+                placeholder="Ex : UTB, Sonef, MTV..."
+                className={fieldClass}
+              />
+            </div>
+          </div>
+        )}
+
 
         <div className="rounded-xl border border-accent/30 bg-card p-3 text-sm">
           <div className="flex items-center justify-between">
