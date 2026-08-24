@@ -197,9 +197,50 @@ function CheckoutPage() {
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field key={`name-${prefillKey}`} name="name" label="Nom complet" required defaultValue={defaultName} />
                     <Field key={`phone-${prefillKey}`} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
-                    <Field name="city" label="Ville" required defaultValue="Abidjan" />
+                    <div className="sm:col-span-2">
+                      <label className="text-sm font-medium">Zone de livraison <span className="text-destructive">*</span></label>
+                      <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {zoneList.map((z) => {
+                          const active = zone?.slug === z.slug;
+                          return (
+                            <button
+                              key={z.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setZoneSlug(z.slug)}
+                              className={`rounded-xl border-2 bg-secondary/50 p-3 text-left transition ${active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"}`}
+                            >
+                              <span className="block text-sm font-semibold">{z.name}</span>
+                              <span className="block text-xs text-muted-foreground">{z.eta}</span>
+                              <span className="mt-1 block text-sm font-bold text-primary">{formatFCFA(z.fee)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {zone?.carrier_name ? (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Truck className="h-3.5 w-3.5 text-accent" /> Transporteur : <strong>{zone.carrier_name}</strong>
+                        </p>
+                      ) : null}
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Ville <span className="text-destructive">*</span></label>
+                      <select
+                        name="city"
+                        required
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+                      >
+                        <option value="">{zone ? `Choisir une ville (${zone.name})` : "Chargement..."}</option>
+                        {(zone?.cities ?? []).map((c) => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
+
 
                   <div className="mt-4">
                     <label className="text-sm font-medium">Instructions pour le livreur (optionnel)</label>
