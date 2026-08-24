@@ -261,6 +261,23 @@ function CheckoutPage() {
                         ))}
                       </select>
                     </div>
+                    {showCarrierField && (
+                      <div>
+                        <label className="text-sm font-medium">
+                          Compagnie de transport préférée <span className="text-destructive">*</span>
+                        </label>
+                        <div className="relative mt-1">
+                          <Bus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+                          <input
+                            name="preferred_carrier"
+                            required
+                            maxLength={80}
+                            placeholder="Ex : UTB, Sonef, MTV..."
+                            className="w-full rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+                          />
+                        </div>
+                      </div>
+                    )}
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
 
