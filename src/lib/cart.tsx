@@ -6,12 +6,16 @@ import { LeadCaptureDialog } from "@/components/LeadCaptureDialog";
 
 
 
+export type SelectedOptions = Record<string, string>;
+
 export type CartItem = {
   slug: string;
   name: string;
   price: number;
   image: string;
   qty: number;
+  /** Options choisies par le client (ex. { taille: "M", couleur: "Noir" }). */
+  options?: SelectedOptions;
   shippingType?: ShippingType;
   shippingCost?: number | null;
   freeShipping?: boolean;
@@ -19,13 +23,31 @@ export type CartItem = {
   estimatedDeliveryTime?: string | null;
 };
 
-function toCartItem(product: Product, qty: number): CartItem {
+/** Clé de ligne : un même produit avec des options différentes = 2 lignes. */
+export function lineKey(item: { slug: string; options?: SelectedOptions }) {
+  const opts = item.options ?? {};
+  const parts = Object.keys(opts)
+    .sort()
+    .map((k) => `${k}=${opts[k]}`)
+    .join(",");
+  return parts ? `${item.slug}::${parts}` : item.slug;
+}
+
+export function formatOptions(options?: SelectedOptions) {
+  if (!options) return "";
+  return Object.entries(options)
+    .map(([, v]) => v)
+    .join(" · ");
+}
+
+function toCartItem(product: Product, qty: number, options?: SelectedOptions): CartItem {
   return {
     slug: product.slug,
     name: product.name,
     price: product.price,
     image: product.image,
     qty,
+    options: options && Object.keys(options).length > 0 ? options : undefined,
     shippingType: product.shippingType ?? "calcule",
     shippingCost: product.shippingCost ?? null,
     freeShipping: product.freeShipping ?? false,
@@ -36,16 +58,17 @@ function toCartItem(product: Product, qty: number): CartItem {
 
 type CartCtx = {
   items: CartItem[];
-  add: (product: Product, qty?: number) => void;
+  add: (product: Product, qty?: number, options?: SelectedOptions) => void;
   /** Ajout au panier avec collecte préalable des coordonnées (popup si inconnues). */
-  addWithLead: (product: Product, qty?: number) => void;
-  setQty: (slug: string, qty: number) => void;
-  remove: (slug: string) => void;
+  addWithLead: (product: Product, qty?: number, options?: SelectedOptions) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   count: number;
   subtotal: number;
-  detailed: { product: CartItem; qty: number; lineTotal: number }[];
+  detailed: { key: string; product: CartItem; qty: number; lineTotal: number }[];
 };
+
 
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "babishop_cart_v2";
