@@ -22,6 +22,7 @@ export const Route = createFileRoute("/checkout")({
 
 type Mode = "livraison" | "expedition";
 const EXPEDITION_FEE = 3500;
+const OTHER_CITY = "__other__";
 
 function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
