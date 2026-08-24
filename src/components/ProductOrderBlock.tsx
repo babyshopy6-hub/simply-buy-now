@@ -153,8 +153,9 @@ export function ProductOrderBlock({
     const get = (k: string) => String(form.get(k) ?? "").trim();
     const customer_name = get("name");
     const customer_phone = get("phone");
-    const customer_address = get("city") || zone?.name || "";
+    let customer_address = zone?.name || "";
     try {
+      customer_address = (await resolveCity()) || customer_address;
       trackAddToCart(qty);
       const checkoutId = newEventId();
       metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total, checkoutId);
