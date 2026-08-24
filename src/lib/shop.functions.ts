@@ -171,7 +171,9 @@ export const createOrder = createServerFn({ method: "POST" })
       p_items: data.items as unknown as never,
       p_honeypot: data.hp ?? null,
       p_client_ip: clientIp,
+      p_zone_slug: data.zone_slug ?? null,
     } as never);
+
     if (error) throw new Error(error.message);
     const row = Array.isArray(rows) ? rows[0] : rows;
     if (!row) throw new Error("Order creation failed");
