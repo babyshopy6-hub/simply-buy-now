@@ -12,7 +12,7 @@ import { metaPixel } from "@/lib/meta-pixel";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, type Lead } from "@/lib/lead";
 import { buildPackages } from "@/lib/shipping";
-import { Truck, Package } from "lucide-react";
+import { Truck, Package, Bus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
@@ -49,6 +49,9 @@ function CheckoutPage() {
   useEffect(() => {
     setCity("");
   }, [zone?.id]);
+  // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
+  const showCarrierField = mode === "livraison" && !!zone && zone.slug !== "abidjan";
+
 
   const shippingFee = mode === "livraison" ? zone?.fee ?? SHOP.shippingFee : EXPEDITION_FEE;
   const { packages, shippingTotal } = buildPackages(detailed, { fee: shippingFee });
