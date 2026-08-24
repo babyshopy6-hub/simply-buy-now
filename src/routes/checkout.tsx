@@ -29,7 +29,26 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("livraison");
   const submit = useServerFn(createOrder);
-  const shippingFee = mode === "livraison" ? SHOP.shippingFee : EXPEDITION_FEE;
+  const fetchZones = useServerFn(listDeliveryZones);
+
+  // Zones de livraison gérées depuis l'admin (transporteur, frais, villes)
+  const { data: zones } = useQuery({
+    queryKey: ["delivery-zones"],
+    queryFn: () => fetchZones(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const zoneList = zones ?? [];
+  const [zoneSlug, setZoneSlug] = useState<string>("");
+  const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
+  const [city, setCity] = useState("");
+  useEffect(() => {
+    if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
+  }, [zoneList, zoneSlug]);
+  useEffect(() => {
+    setCity("");
+  }, [zone?.id]);
+
+  const shippingFee = mode === "livraison" ? zone?.fee ?? SHOP.shippingFee : EXPEDITION_FEE;
   const { packages, shippingTotal } = buildPackages(detailed, { fee: shippingFee });
   const total = subtotal + (count > 0 ? shippingTotal : 0);
   const user = session?.user;
