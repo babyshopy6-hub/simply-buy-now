@@ -1,10 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, Phone, ShoppingCart, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, MapPin, Phone, ShoppingCart, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
-import { listDeliveryZones } from "@/lib/delivery.functions";
+import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
 import { trackMetaEvent } from "@/lib/capi.functions";
