@@ -680,6 +680,14 @@ export type Database = {
               total: number
             }[]
           }
+      suggest_delivery_city: {
+        Args: { p_name: string; p_zone_slug: string }
+        Returns: {
+          created: boolean
+          id: string
+          name: string
+        }[]
+      }
       track_cart: {
         Args: {
           p_email?: string
