@@ -160,6 +160,9 @@ export function ProductOrderBlock({
         `Pack: ${qty} unité(s)`,
         optionsLabel ? `Options: ${optionsLabel}` : null,
         zone ? `Livraison: ${zone.name} — ${zone.carrier_name} (${zone.eta})` : null,
+        showCarrierField && get("preferred_carrier")
+          ? `Compagnie de transport préférée: ${get("preferred_carrier")}`
+          : null,
       ]
         .filter(Boolean)
         .join(" | ");
