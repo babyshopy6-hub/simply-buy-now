@@ -46,6 +46,7 @@ function AdminLayout() {
     { to: "/admin/utilisateurs" as const, label: "Utilisateurs", icon: Users },
     { to: "/admin/visiteurs" as const, label: "Visiteurs & relances", icon: UserPlus, badge: leadsBadge },
     { to: "/admin/hero" as const, label: "Hero Banner", icon: ImageIcon },
+    { to: "/admin/livraison" as const, label: "Livraison & zones", icon: Truck },
 
     { to: "/admin/parametres" as const, label: "Paramètres", icon: Settings },
   ];
