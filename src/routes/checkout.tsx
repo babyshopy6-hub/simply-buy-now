@@ -106,6 +106,9 @@ function CheckoutPage() {
         customer_phone = get("phone");
         customer_address = `${get("city")} — ${get("address")}`;
         notesParts.push("Mode: Livraison à domicile");
+        if (zone) notesParts.push(`Zone: ${zone.name}`);
+        if (showCarrierField && get("preferred_carrier"))
+          notesParts.push(`Compagnie de transport préférée: ${get("preferred_carrier")}`);
         if (get("notes")) notesParts.push(`Instructions: ${get("notes")}`);
       } else {
         customer_name = get("exp_name");
