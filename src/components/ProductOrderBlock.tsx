@@ -75,6 +75,9 @@ export function ProductOrderBlock({
   useEffect(() => {
     setCity("");
   }, [zone?.id]);
+  // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
+  const showCarrierField = !!zone && zone.slug !== "abidjan";
+
 
   // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
   const trackAddToCart = (nextQty: number) => {
