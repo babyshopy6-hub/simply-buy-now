@@ -259,9 +259,16 @@ function CheckoutPage() {
           <aside className="h-fit rounded-2xl border border-border bg-card p-5">
             <h2 className="font-semibold">Votre commande</h2>
             <div className="mt-4 space-y-2 text-sm">
-              {detailed.map(({ product, qty, lineTotal }) => (
-                <div key={product.slug} className="flex justify-between gap-2">
-                  <span className="truncate">{product.name} × {qty}</span>
+              {detailed.map(({ key, product, qty, lineTotal }) => (
+                <div key={key} className="flex justify-between gap-2">
+                  <span className="truncate">
+                    {product.name} × {qty}
+                    {product.options && Object.keys(product.options).length > 0 ? (
+                      <span className="block text-xs text-accent">
+                        {Object.entries(product.options).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="font-medium">{formatFCFA(lineTotal)}</span>
                 </div>
               ))}
