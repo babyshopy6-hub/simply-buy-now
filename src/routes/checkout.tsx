@@ -176,7 +176,7 @@ function CheckoutPage() {
                   icon={<Truck className="h-6 w-6" />}
                   title="Livraison à domicile"
                   desc="Livré chez vous à Abidjan"
-                  fee={SHOP.shippingFee}
+                  fee={zone?.fee ?? SHOP.shippingFee}
                 />
                 <ModeCard
                   active={mode === "expedition"}
