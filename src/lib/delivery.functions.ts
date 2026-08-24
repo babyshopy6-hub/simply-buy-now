@@ -61,6 +61,58 @@ export const listDeliveryZones = createServerFn({ method: "GET" }).handler(async
   })) as DeliveryZone[];
 });
 
+/**
+ * Le client peut saisir une ville absente de la liste : elle est ajoutée
+ * automatiquement à la zone choisie (dédoublonnée, insensible à la casse).
+ */
+export const suggestDeliveryCity = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        zone_slug: z.string().min(1).max(60),
+        name: z
+          .string()
+          .trim()
+          .min(2, "Ville trop courte")
+          .max(60, "Ville trop longue")
+          .regex(/^[\p{L}\p{M}0-9 '’\-.]+$/u, "Caractères non autorisés"),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: zone, error: ze } = await supabaseAdmin
+      .from("delivery_zones")
+      .select("id")
+      .eq("slug", data.zone_slug)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (ze) throw new Error(ze.message);
+    if (!zone) throw new Error("Zone de livraison inconnue");
+
+    const name = data.name.replace(/\s+/g, " ").trim();
+    const { data: existing } = await supabaseAdmin
+      .from("delivery_cities")
+      .select("id, name")
+      .eq("zone_id", zone.id)
+      .ilike("name", name)
+      .maybeSingle();
+    if (existing) return { id: existing.id, name: existing.name, created: false };
+
+    const { count } = await supabaseAdmin
+      .from("delivery_cities")
+      .select("id", { count: "exact", head: true })
+      .eq("zone_id", zone.id);
+
+    const { data: row, error } = await supabaseAdmin
+      .from("delivery_cities")
+      .insert({ zone_id: zone.id, name, sort_order: (count ?? 0) + 100 })
+      .select("id, name")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id, name: row.name, created: true };
+  });
+
 /** Admin : toutes les zones, actives ou non. */
 export const adminListDeliveryZones = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
