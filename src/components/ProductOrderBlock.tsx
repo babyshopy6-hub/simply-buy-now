@@ -90,8 +90,9 @@ export function ProductOrderBlock({
       try {
         await addCity({ data: { zone_slug: zone.slug, name } });
         void qc.invalidateQueries({ queryKey: ["delivery-zones"] });
-      } catch {
-        /* la commande continue même si l'enregistrement de la ville échoue */
+      } catch (e: any) {
+        // la commande continue même si l'enregistrement de la ville échoue
+        console.warn("[delivery] ville non enregistrée:", e?.message);
       }
     }
     return name;
