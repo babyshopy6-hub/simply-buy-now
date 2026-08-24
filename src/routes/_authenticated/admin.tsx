@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { amIAdmin } from "@/lib/admin.functions";
 import { adminListLeads } from "@/lib/tracking.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — BabiShop" }, { name: "robots", content: "noindex" }] }),
