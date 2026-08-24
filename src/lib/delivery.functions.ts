@@ -80,37 +80,16 @@ export const suggestDeliveryCity = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: zone, error: ze } = await supabaseAdmin
-      .from("delivery_zones")
-      .select("id")
-      .eq("slug", data.zone_slug)
-      .eq("is_active", true)
-      .maybeSingle();
-    if (ze) throw new Error(ze.message);
-    if (!zone) throw new Error("Zone de livraison inconnue");
-
+    const sb = publicClient();
     const name = data.name.replace(/\s+/g, " ").trim();
-    const { data: existing } = await supabaseAdmin
-      .from("delivery_cities")
-      .select("id, name")
-      .eq("zone_id", zone.id)
-      .ilike("name", name)
-      .maybeSingle();
-    if (existing) return { id: existing.id, name: existing.name, created: false };
-
-    const { count } = await supabaseAdmin
-      .from("delivery_cities")
-      .select("id", { count: "exact", head: true })
-      .eq("zone_id", zone.id);
-
-    const { data: row, error } = await supabaseAdmin
-      .from("delivery_cities")
-      .insert({ zone_id: zone.id, name, sort_order: (count ?? 0) + 100 })
-      .select("id, name")
-      .single();
+    const { data: rows, error } = await sb.rpc("suggest_delivery_city" as any, {
+      p_zone_slug: data.zone_slug,
+      p_name: name,
+    });
     if (error) throw new Error(error.message);
-    return { id: row.id, name: row.name, created: true };
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row) throw new Error("Ville non enregistrée");
+    return { id: row.id as string, name: row.name as string, created: !!row.created };
   });
 
 /** Admin : toutes les zones, actives ou non. */
