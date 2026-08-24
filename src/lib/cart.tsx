@@ -146,10 +146,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const p = pending;
           setPending(null);
           if (p) {
-            add(p.product, p.qty);
+            add(p.product, p.qty, p.options);
+            const k = lineKey({ slug: p.product.slug, options: p.options });
             const next = [
-              ...items.filter((i) => i.slug !== p.product.slug),
-              toCartItem(p.product, (items.find((i) => i.slug === p.product.slug)?.qty ?? 0) + p.qty),
+              ...items.filter((i) => lineKey(i) !== k),
+              toCartItem(p.product, (items.find((i) => lineKey(i) === k)?.qty ?? 0) + p.qty, p.options),
             ];
             void trackCart(
               next.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),
