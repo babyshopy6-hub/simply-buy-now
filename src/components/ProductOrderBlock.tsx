@@ -1,10 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, Phone, ShoppingCart, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, MapPin, Phone, ShoppingCart, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
-import { listDeliveryZones } from "@/lib/delivery.functions";
+import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
 import { trackMetaEvent } from "@/lib/capi.functions";
@@ -14,6 +14,8 @@ import { useCart } from "@/lib/cart";
 import { toast } from "sonner";
 
 type Pack = { qty: number; label: string };
+
+const OTHER_CITY = "__other__";
 
 const PACKS: Pack[] = [
   { qty: 1, label: "1 unité" },
@@ -69,12 +71,31 @@ export function ProductOrderBlock({
   const [zoneSlug, setZoneSlug] = useState<string>("");
   const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
   const [city, setCity] = useState("");
+  const [customCity, setCustomCity] = useState("");
+  const qc = useQueryClient();
+  const addCity = useServerFn(suggestDeliveryCity);
   useEffect(() => {
     if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
   }, [zoneList, zoneSlug]);
   useEffect(() => {
     setCity("");
+    setCustomCity("");
   }, [zone?.id]);
+  /** Ville retenue : liste ou saisie libre (enregistrée dans la zone). */
+  const resolveCity = async () => {
+    if (city !== OTHER_CITY) return city;
+    const name = customCity.replace(/\s+/g, " ").trim();
+    if (name.length < 2) throw new Error("Veuillez saisir votre ville");
+    if (zone) {
+      try {
+        await addCity({ data: { zone_slug: zone.slug, name } });
+        void qc.invalidateQueries({ queryKey: ["delivery-zones"] });
+      } catch {
+        /* la commande continue même si l'enregistrement de la ville échoue */
+      }
+    }
+    return name;
+  };
   // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
   const showCarrierField = !!zone && zone.slug !== "abidjan";
 
@@ -132,8 +153,9 @@ export function ProductOrderBlock({
     const get = (k: string) => String(form.get(k) ?? "").trim();
     const customer_name = get("name");
     const customer_phone = get("phone");
-    const customer_address = get("city") || zone?.name || "";
+    let customer_address = zone?.name || "";
     try {
+      customer_address = (await resolveCity()) || customer_address;
       trackAddToCart(qty);
       const checkoutId = newEventId();
       metaPixel.initiateCheckout([{ slug: product.slug, qty, price: product.price }], total, checkoutId);
@@ -442,7 +464,6 @@ export function ProductOrderBlock({
             Ville ou Commune <span className="text-destructive">*</span>
           </label>
           <select
-            name="city"
             required
             value={city}
             onChange={(e) => setCity(e.target.value)}
@@ -456,7 +477,22 @@ export function ProductOrderBlock({
                 {c.name}
               </option>
             ))}
+            <option value={OTHER_CITY}>Autre ville (saisir)</option>
           </select>
+          {city === OTHER_CITY && (
+            <div className="relative mt-2">
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+              <input
+                value={customCity}
+                onChange={(e) => setCustomCity(e.target.value)}
+                required
+                minLength={2}
+                maxLength={60}
+                placeholder="Saisissez votre ville..."
+                className={fieldClass}
+              />
+            </div>
+          )}
         </div>
 
         {showCarrierField && (

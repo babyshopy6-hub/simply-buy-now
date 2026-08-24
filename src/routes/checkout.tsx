@@ -4,8 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
-import { listDeliveryZones } from "@/lib/delivery.functions";
-import { useQuery } from "@tanstack/react-query";
+import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/checkout")({
 
 type Mode = "livraison" | "expedition";
 const EXPEDITION_FEE = 3500;
+const OTHER_CITY = "__other__";
 
 function CheckoutPage() {
   const { detailed, subtotal, count, clear } = useCart();
@@ -43,12 +44,31 @@ function CheckoutPage() {
   const [zoneSlug, setZoneSlug] = useState<string>("");
   const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
   const [city, setCity] = useState("");
+  const [customCity, setCustomCity] = useState("");
+  const qc = useQueryClient();
+  const addCity = useServerFn(suggestDeliveryCity);
   useEffect(() => {
     if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
   }, [zoneList, zoneSlug]);
   useEffect(() => {
     setCity("");
+    setCustomCity("");
   }, [zone?.id]);
+  /** Ville retenue : liste ou saisie libre (ajoutée automatiquement à la zone). */
+  const resolveCity = async () => {
+    if (city !== OTHER_CITY) return city;
+    const name = customCity.replace(/\s+/g, " ").trim();
+    if (name.length < 2) throw new Error("Veuillez saisir votre ville");
+    if (zone) {
+      try {
+        await addCity({ data: { zone_slug: zone.slug, name } });
+        void qc.invalidateQueries({ queryKey: ["delivery-zones"] });
+      } catch {
+        /* la commande continue même si l'enregistrement échoue */
+      }
+    }
+    return name;
+  };
   // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
   const showCarrierField = mode === "livraison" && !!zone && zone.slug !== "abidjan";
 
@@ -104,7 +124,7 @@ function CheckoutPage() {
       if (mode === "livraison") {
         customer_name = get("name");
         customer_phone = get("phone");
-        customer_address = `${get("city")} — ${get("address")}`;
+        customer_address = `${await resolveCity()} — ${get("address")}`;
         notesParts.push("Mode: Livraison à domicile");
         if (zone) notesParts.push(`Zone: ${zone.name}`);
         if (showCarrierField && get("preferred_carrier"))
@@ -255,7 +275,6 @@ function CheckoutPage() {
                     <div>
                       <label className="text-sm font-medium">Ville <span className="text-destructive">*</span></label>
                       <select
-                        name="city"
                         required
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
@@ -265,7 +284,19 @@ function CheckoutPage() {
                         {(zone?.cities ?? []).map((c) => (
                           <option key={c.id} value={c.name}>{c.name}</option>
                         ))}
+                        <option value={OTHER_CITY}>Autre ville (saisir)</option>
                       </select>
+                      {city === OTHER_CITY && (
+                        <input
+                          value={customCity}
+                          onChange={(e) => setCustomCity(e.target.value)}
+                          required
+                          minLength={2}
+                          maxLength={60}
+                          placeholder="Saisissez votre ville..."
+                          className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+                        />
+                      )}
                     </div>
                     {showCarrierField && (
                       <div>
