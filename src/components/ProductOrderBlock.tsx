@@ -15,6 +15,8 @@ import { toast } from "sonner";
 
 type Pack = { qty: number; label: string };
 
+const OTHER_CITY = "__other__";
+
 const PACKS: Pack[] = [
   { qty: 1, label: "1 unité" },
   { qty: 2, label: "2 Unités" },
