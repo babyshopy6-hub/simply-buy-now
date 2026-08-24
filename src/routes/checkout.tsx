@@ -12,7 +12,7 @@ import { metaPixel } from "@/lib/meta-pixel";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, type Lead } from "@/lib/lead";
 import { buildPackages } from "@/lib/shipping";
-import { Truck, Package } from "lucide-react";
+import { Truck, Package, Bus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/checkout")({
@@ -49,6 +49,9 @@ function CheckoutPage() {
   useEffect(() => {
     setCity("");
   }, [zone?.id]);
+  // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
+  const showCarrierField = mode === "livraison" && !!zone && zone.slug !== "abidjan";
+
 
   const shippingFee = mode === "livraison" ? zone?.fee ?? SHOP.shippingFee : EXPEDITION_FEE;
   const { packages, shippingTotal } = buildPackages(detailed, { fee: shippingFee });
@@ -103,6 +106,9 @@ function CheckoutPage() {
         customer_phone = get("phone");
         customer_address = `${get("city")} — ${get("address")}`;
         notesParts.push("Mode: Livraison à domicile");
+        if (zone) notesParts.push(`Zone: ${zone.name}`);
+        if (showCarrierField && get("preferred_carrier"))
+          notesParts.push(`Compagnie de transport préférée: ${get("preferred_carrier")}`);
         if (get("notes")) notesParts.push(`Instructions: ${get("notes")}`);
       } else {
         customer_name = get("exp_name");
@@ -261,6 +267,23 @@ function CheckoutPage() {
                         ))}
                       </select>
                     </div>
+                    {showCarrierField && (
+                      <div>
+                        <label className="text-sm font-medium">
+                          Compagnie de transport préférée <span className="text-destructive">*</span>
+                        </label>
+                        <div className="relative mt-1">
+                          <Bus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+                          <input
+                            name="preferred_carrier"
+                            required
+                            maxLength={80}
+                            placeholder="Ex : UTB, Sonef, MTV..."
+                            className="w-full rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+                          />
+                        </div>
+                      </div>
+                    )}
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
 
