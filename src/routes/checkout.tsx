@@ -115,8 +115,10 @@ function CheckoutPage() {
             price: d.product.price,
             qty: d.qty,
             image: d.product.image,
+            options: d.product.options,
           })),
           shipping_fee: shippingFee,
+          zone_slug: mode === "livraison" ? zone?.slug : undefined,
           hp: get("website"),
         },
       });
