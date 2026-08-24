@@ -4,6 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
+import { listDeliveryZones } from "@/lib/delivery.functions";
+import { useQuery } from "@tanstack/react-query";
 
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
