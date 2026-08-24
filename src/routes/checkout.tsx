@@ -124,7 +124,7 @@ function CheckoutPage() {
       if (mode === "livraison") {
         customer_name = get("name");
         customer_phone = get("phone");
-        customer_address = `${get("city")} — ${get("address")}`;
+        customer_address = `${await resolveCity()} — ${get("address")}`;
         notesParts.push("Mode: Livraison à domicile");
         if (zone) notesParts.push(`Zone: ${zone.name}`);
         if (showCarrierField && get("preferred_carrier"))
