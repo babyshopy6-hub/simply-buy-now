@@ -76,7 +76,7 @@ const KEY = "babishop_cart_v2";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [lead, setLead] = useState<Lead | null>(null);
-  const [pending, setPending] = useState<{ product: Product; qty: number } | null>(null);
+  const [pending, setPending] = useState<{ product: Product; qty: number; options?: SelectedOptions } | null>(null);
   const hydrated = useRef(false);
 
   useEffect(() => {
