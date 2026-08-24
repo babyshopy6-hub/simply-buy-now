@@ -6,12 +6,16 @@ import { LeadCaptureDialog } from "@/components/LeadCaptureDialog";
 
 
 
+export type SelectedOptions = Record<string, string>;
+
 export type CartItem = {
   slug: string;
   name: string;
   price: number;
   image: string;
   qty: number;
+  /** Options choisies par le client (ex. { taille: "M", couleur: "Noir" }). */
+  options?: SelectedOptions;
   shippingType?: ShippingType;
   shippingCost?: number | null;
   freeShipping?: boolean;
@@ -19,13 +23,31 @@ export type CartItem = {
   estimatedDeliveryTime?: string | null;
 };
 
-function toCartItem(product: Product, qty: number): CartItem {
+/** Clé de ligne : un même produit avec des options différentes = 2 lignes. */
+export function lineKey(item: { slug: string; options?: SelectedOptions }) {
+  const opts = item.options ?? {};
+  const parts = Object.keys(opts)
+    .sort()
+    .map((k) => `${k}=${opts[k]}`)
+    .join(",");
+  return parts ? `${item.slug}::${parts}` : item.slug;
+}
+
+export function formatOptions(options?: SelectedOptions) {
+  if (!options) return "";
+  return Object.entries(options)
+    .map(([, v]) => v)
+    .join(" · ");
+}
+
+function toCartItem(product: Product, qty: number, options?: SelectedOptions): CartItem {
   return {
     slug: product.slug,
     name: product.name,
     price: product.price,
     image: product.image,
     qty,
+    options: options && Object.keys(options).length > 0 ? options : undefined,
     shippingType: product.shippingType ?? "calcule",
     shippingCost: product.shippingCost ?? null,
     freeShipping: product.freeShipping ?? false,
@@ -36,16 +58,17 @@ function toCartItem(product: Product, qty: number): CartItem {
 
 type CartCtx = {
   items: CartItem[];
-  add: (product: Product, qty?: number) => void;
+  add: (product: Product, qty?: number, options?: SelectedOptions) => void;
   /** Ajout au panier avec collecte préalable des coordonnées (popup si inconnues). */
-  addWithLead: (product: Product, qty?: number) => void;
-  setQty: (slug: string, qty: number) => void;
-  remove: (slug: string) => void;
+  addWithLead: (product: Product, qty?: number, options?: SelectedOptions) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   count: number;
   subtotal: number;
-  detailed: { product: CartItem; qty: number; lineTotal: number }[];
+  detailed: { key: string; product: CartItem; qty: number; lineTotal: number }[];
 };
+
 
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "babishop_cart_v2";
@@ -53,7 +76,7 @@ const KEY = "babishop_cart_v2";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [lead, setLead] = useState<Lead | null>(null);
-  const [pending, setPending] = useState<{ product: Product; qty: number } | null>(null);
+  const [pending, setPending] = useState<{ product: Product; qty: number; options?: SelectedOptions } | null>(null);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -83,29 +106,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, lead]);
 
 
-  const add: CartCtx["add"] = (product, qty = 1) => {
+  const add: CartCtx["add"] = (product, qty = 1, options) => {
+    const key = lineKey({ slug: product.slug, options });
     setItems((prev) => {
-      const found = prev.find((i) => i.slug === product.slug);
-      if (found) return prev.map((i) => (i.slug === product.slug ? { ...i, qty: i.qty + qty } : i));
-      return [...prev, toCartItem(product, qty)];
+      const found = prev.find((i) => lineKey(i) === key);
+      if (found) return prev.map((i) => (lineKey(i) === key ? { ...i, qty: i.qty + qty } : i));
+      return [...prev, toCartItem(product, qty, options)];
     });
   };
 
-  const addWithLead: CartCtx["addWithLead"] = (product, qty = 1) => {
+  const addWithLead: CartCtx["addWithLead"] = (product, qty = 1, options) => {
     const existing = getLead();
     if (existing) {
-      add(product, qty);
+      add(product, qty, options);
       return;
     }
-    setPending({ product, qty });
+    setPending({ product, qty, options });
   };
 
-  const setQty = (slug: string, qty: number) =>
-    setItems((prev) => prev.map((i) => (i.slug === slug ? { ...i, qty: Math.max(1, qty) } : i)));
-  const remove = (slug: string) => setItems((prev) => prev.filter((i) => i.slug !== slug));
+  const setQty = (key: string, qty: number) =>
+    setItems((prev) => prev.map((i) => (lineKey(i) === key ? { ...i, qty: Math.max(1, qty) } : i)));
+  const remove = (key: string) => setItems((prev) => prev.filter((i) => lineKey(i) !== key));
   const clear = () => setItems([]);
 
-  const detailed = items.map((i) => ({ product: i, qty: i.qty, lineTotal: i.price * i.qty }));
+  const detailed = items.map((i) => ({ key: lineKey(i), product: i, qty: i.qty, lineTotal: i.price * i.qty }));
+
   const count = items.reduce((s, i) => s + i.qty, 0);
   const subtotal = detailed.reduce((s, l) => s + l.lineTotal, 0);
 
@@ -121,10 +146,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const p = pending;
           setPending(null);
           if (p) {
-            add(p.product, p.qty);
+            add(p.product, p.qty, p.options);
+            const k = lineKey({ slug: p.product.slug, options: p.options });
             const next = [
-              ...items.filter((i) => i.slug !== p.product.slug),
-              toCartItem(p.product, (items.find((i) => i.slug === p.product.slug)?.qty ?? 0) + p.qty),
+              ...items.filter((i) => lineKey(i) !== k),
+              toCartItem(p.product, (items.find((i) => lineKey(i) === k)?.qty ?? 0) + p.qty, p.options),
             ];
             void trackCart(
               next.map((i) => ({ slug: i.slug, name: i.name, qty: i.qty, price: i.price })),

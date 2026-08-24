@@ -4,6 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { formatFCFA, SHOP } from "@/lib/products";
 import { createOrder } from "@/lib/shop.functions";
+import { listDeliveryZones } from "@/lib/delivery.functions";
+import { useQuery } from "@tanstack/react-query";
 
 import { useSession } from "@/lib/auth";
 import { metaPixel } from "@/lib/meta-pixel";
@@ -29,7 +31,26 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("livraison");
   const submit = useServerFn(createOrder);
-  const shippingFee = mode === "livraison" ? SHOP.shippingFee : EXPEDITION_FEE;
+  const fetchZones = useServerFn(listDeliveryZones);
+
+  // Zones de livraison gérées depuis l'admin (transporteur, frais, villes)
+  const { data: zones } = useQuery({
+    queryKey: ["delivery-zones"],
+    queryFn: () => fetchZones(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const zoneList = zones ?? [];
+  const [zoneSlug, setZoneSlug] = useState<string>("");
+  const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
+  const [city, setCity] = useState("");
+  useEffect(() => {
+    if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
+  }, [zoneList, zoneSlug]);
+  useEffect(() => {
+    setCity("");
+  }, [zone?.id]);
+
+  const shippingFee = mode === "livraison" ? zone?.fee ?? SHOP.shippingFee : EXPEDITION_FEE;
   const { packages, shippingTotal } = buildPackages(detailed, { fee: shippingFee });
   const total = subtotal + (count > 0 ? shippingTotal : 0);
   const user = session?.user;
@@ -115,8 +136,10 @@ function CheckoutPage() {
             price: d.product.price,
             qty: d.qty,
             image: d.product.image,
+            options: d.product.options,
           })),
           shipping_fee: shippingFee,
+          zone_slug: mode === "livraison" ? zone?.slug : undefined,
           hp: get("website"),
         },
       });
@@ -176,7 +199,7 @@ function CheckoutPage() {
                   icon={<Truck className="h-6 w-6" />}
                   title="Livraison à domicile"
                   desc="Livré chez vous à Abidjan"
-                  fee={SHOP.shippingFee}
+                  fee={zone?.fee ?? SHOP.shippingFee}
                 />
                 <ModeCard
                   active={mode === "expedition"}
@@ -197,9 +220,50 @@ function CheckoutPage() {
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field key={`name-${prefillKey}`} name="name" label="Nom complet" required defaultValue={defaultName} />
                     <Field key={`phone-${prefillKey}`} name="phone" label="Téléphone" type="tel" required placeholder="+225 ..." defaultValue={defaultPhone} />
-                    <Field name="city" label="Ville" required defaultValue="Abidjan" />
+                    <div className="sm:col-span-2">
+                      <label className="text-sm font-medium">Zone de livraison <span className="text-destructive">*</span></label>
+                      <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {zoneList.map((z) => {
+                          const active = zone?.slug === z.slug;
+                          return (
+                            <button
+                              key={z.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setZoneSlug(z.slug)}
+                              className={`rounded-xl border-2 bg-secondary/50 p-3 text-left transition ${active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"}`}
+                            >
+                              <span className="block text-sm font-semibold">{z.name}</span>
+                              <span className="block text-xs text-muted-foreground">{z.eta}</span>
+                              <span className="mt-1 block text-sm font-bold text-primary">{formatFCFA(z.fee)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {zone?.carrier_name ? (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Truck className="h-3.5 w-3.5 text-accent" /> Transporteur : <strong>{zone.carrier_name}</strong>
+                        </p>
+                      ) : null}
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Ville <span className="text-destructive">*</span></label>
+                      <select
+                        name="city"
+                        required
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+                      >
+                        <option value="">{zone ? `Choisir une ville (${zone.name})` : "Chargement..."}</option>
+                        {(zone?.cities ?? []).map((c) => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
                     <Field name="address" label="Quartier / Adresse" required placeholder="Cocody, Riviera 3..." />
                   </div>
+
 
                   <div className="mt-4">
                     <label className="text-sm font-medium">Instructions pour le livreur (optionnel)</label>
@@ -259,9 +323,16 @@ function CheckoutPage() {
           <aside className="h-fit rounded-2xl border border-border bg-card p-5">
             <h2 className="font-semibold">Votre commande</h2>
             <div className="mt-4 space-y-2 text-sm">
-              {detailed.map(({ product, qty, lineTotal }) => (
-                <div key={product.slug} className="flex justify-between gap-2">
-                  <span className="truncate">{product.name} × {qty}</span>
+              {detailed.map(({ key, product, qty, lineTotal }) => (
+                <div key={key} className="flex justify-between gap-2">
+                  <span className="truncate">
+                    {product.name} × {qty}
+                    {product.options && Object.keys(product.options).length > 0 ? (
+                      <span className="block text-xs text-accent">
+                        {Object.entries(product.options).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="font-medium">{formatFCFA(lineTotal)}</span>
                 </div>
               ))}

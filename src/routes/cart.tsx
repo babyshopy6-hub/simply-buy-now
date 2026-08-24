@@ -31,21 +31,26 @@ function CartPage() {
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-3">
             <div className="space-y-3 lg:col-span-2">
-              {detailed.map(({ product, qty, lineTotal }) => (
-                <div key={product.slug} className="flex items-center gap-4 rounded-xl border border-border bg-card p-3">
+              {detailed.map(({ key, product, qty, lineTotal }) => (
+                <div key={key} className="flex items-center gap-4 rounded-xl border border-border bg-card p-3">
                   <img src={product.image || PLACEHOLDER_IMAGE} alt={product.name} className="h-20 w-20 rounded-lg object-cover" />
                   <div className="flex-1">
                     <Link to="/products/$slug" params={{ slug: product.slug }} className="font-semibold hover:text-accent">
                       {product.name}
                     </Link>
+                    {product.options && Object.keys(product.options).length > 0 ? (
+                      <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-accent">
+                        {Object.entries(product.options).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                      </p>
+                    ) : null}
                     <p className="text-sm text-muted-foreground">{formatFCFA(product.price)} l'unité</p>
                     <div className="mt-2 flex items-center gap-3">
                       <div className="flex items-center rounded-md border border-border">
-                        <button onClick={() => setQty(product.slug, qty - 1)} className="px-2 py-1">−</button>
+                        <button onClick={() => setQty(key, qty - 1)} className="px-2 py-1">−</button>
                         <span className="w-8 text-center text-sm font-semibold">{qty}</span>
-                        <button onClick={() => setQty(product.slug, qty + 1)} className="px-2 py-1">+</button>
+                        <button onClick={() => setQty(key, qty + 1)} className="px-2 py-1">+</button>
                       </div>
-                      <button onClick={() => remove(product.slug)} className="text-muted-foreground hover:text-destructive">
+                      <button onClick={() => remove(key)} className="text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>

@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { amIAdmin } from "@/lib/admin.functions";
 import { adminListLeads } from "@/lib/tracking.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — BabiShop" }, { name: "robots", content: "noindex" }] }),
@@ -46,6 +46,7 @@ function AdminLayout() {
     { to: "/admin/utilisateurs" as const, label: "Utilisateurs", icon: Users },
     { to: "/admin/visiteurs" as const, label: "Visiteurs & relances", icon: UserPlus, badge: leadsBadge },
     { to: "/admin/hero" as const, label: "Hero Banner", icon: ImageIcon },
+    { to: "/admin/livraison" as const, label: "Livraison & zones", icon: Truck },
 
     { to: "/admin/parametres" as const, label: "Paramètres", icon: Settings },
   ];

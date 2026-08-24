@@ -70,8 +70,49 @@ export const getProductBySlug = createServerFn({ method: "GET" })
       .eq("is_active", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return row ? toProduct(row) : null;
+    if (!row) return null;
+
+    const product = toProduct(row);
+    product.options = await loadProductOptions(sb, row as any);
+    return product;
   });
+
+/**
+ * Construit les options client (Taille, Couleur…) : attributs de la catégorie
+ * du produit, restreints aux valeurs cochées par l'admin sur ce produit.
+ */
+async function loadProductOptions(sb: ReturnType<typeof serverClient>, row: any) {
+  const enabled = Array.isArray(row.enabled_attributes) ? (row.enabled_attributes as any[]) : [];
+  if (!row.category_id || enabled.length === 0) return [];
+
+  const { data: attrs } = await sb
+    .from("product_attributes")
+    .select("id, name, slug, input_type, sort_order")
+    .eq("category_id", row.category_id)
+    .order("sort_order", { ascending: true });
+  if (!attrs || attrs.length === 0) return [];
+
+  const { data: vals } = await sb
+    .from("product_attribute_values")
+    .select("attribute_id, value, meta, sort_order")
+    .in("attribute_id", attrs.map((a: any) => a.id))
+    .order("sort_order", { ascending: true });
+
+  const options = [] as NonNullable<Product["options"]>;
+  for (const attr of attrs as any[]) {
+    const picked = enabled.find((e: any) => e?.attribute_slug === attr.slug);
+    const selected: string[] = Array.isArray(picked?.values) ? picked.values : [];
+    if (selected.length === 0) continue;
+    const known = (vals ?? []).filter((v: any) => v.attribute_id === attr.id);
+    const values = selected.map((value) => {
+      const meta = (known.find((v: any) => v.value === value)?.meta ?? {}) as Record<string, any>;
+      return { value, hex: (meta.hex as string | undefined) ?? null };
+    });
+    options.push({ slug: attr.slug, name: attr.name, inputType: attr.input_type, values });
+  }
+  return options;
+}
+
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
   const sb = serverClient();
@@ -96,10 +137,13 @@ const orderInput = z.object({
     price: z.number().int().nonnegative(),
     qty: z.number().int().positive(),
     image: z.string().optional(),
+    options: z.record(z.string(), z.string()).optional(),
   })).min(1),
   shipping_fee: z.number().int().nonnegative(),
+  zone_slug: z.string().optional(),
   hp: z.string().optional(),
 });
+
 
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
@@ -127,7 +171,9 @@ export const createOrder = createServerFn({ method: "POST" })
       p_items: data.items as unknown as never,
       p_honeypot: data.hp ?? null,
       p_client_ip: clientIp,
+      p_zone_slug: data.zone_slug ?? null,
     } as never);
+
     if (error) throw new Error(error.message);
     const row = Array.isArray(rows) ? rows[0] : rows;
     if (!row) throw new Error("Order creation failed");

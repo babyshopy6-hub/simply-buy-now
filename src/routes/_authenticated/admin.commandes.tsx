@@ -96,7 +96,14 @@ function OrdersAdmin() {
                           <ul className="text-sm">
                             {o.order_items?.map((it: any) => (
                               <li key={it.id} className="flex justify-between">
-                                <span>{it.product_name} × {it.quantity}</span>
+                                <span>
+                                  {it.product_name} × {it.quantity}
+                                  {it.options && Object.keys(it.options).length > 0 ? (
+                                    <span className="block text-xs text-accent">
+                                      {Object.entries(it.options).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                                    </span>
+                                  ) : null}
+                                </span>
                                 <span>{formatFCFA(it.unit_price * it.quantity)}</span>
                               </li>
                             ))}

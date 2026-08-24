@@ -2,6 +2,14 @@
 
 export type ShippingType = "gratuit" | "fixe" | "calcule";
 
+/** Attribut de catégorie proposé au client sur la fiche produit (Taille, Couleur…). */
+export type ProductOption = {
+  slug: string;
+  name: string;
+  inputType: "select" | "color" | "text";
+  values: { value: string; hex?: string | null }[];
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -23,7 +31,10 @@ export type Product = {
   deliveryZones: string[];
   estimatedDeliveryTime: string | null;
   freeShipping: boolean;
+  /** Options sélectionnables par le client (vide si la catégorie n'en a pas). */
+  options?: ProductOption[];
 };
+
 
 export function formatFCFA(n: number): string {
   return new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
