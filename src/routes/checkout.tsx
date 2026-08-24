@@ -255,7 +255,6 @@ function CheckoutPage() {
                     <div>
                       <label className="text-sm font-medium">Ville <span className="text-destructive">*</span></label>
                       <select
-                        name="city"
                         required
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
@@ -265,7 +264,19 @@ function CheckoutPage() {
                         {(zone?.cities ?? []).map((c) => (
                           <option key={c.id} value={c.name}>{c.name}</option>
                         ))}
+                        <option value={OTHER_CITY}>Autre ville (saisir)</option>
                       </select>
+                      {city === OTHER_CITY && (
+                        <input
+                          value={customCity}
+                          onChange={(e) => setCustomCity(e.target.value)}
+                          required
+                          minLength={2}
+                          maxLength={60}
+                          placeholder="Saisissez votre ville..."
+                          className="mt-2 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+                        />
+                      )}
                     </div>
                     {showCarrierField && (
                       <div>
