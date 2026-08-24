@@ -106,29 +106,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, lead]);
 
 
-  const add: CartCtx["add"] = (product, qty = 1) => {
+  const add: CartCtx["add"] = (product, qty = 1, options) => {
+    const key = lineKey({ slug: product.slug, options });
     setItems((prev) => {
-      const found = prev.find((i) => i.slug === product.slug);
-      if (found) return prev.map((i) => (i.slug === product.slug ? { ...i, qty: i.qty + qty } : i));
-      return [...prev, toCartItem(product, qty)];
+      const found = prev.find((i) => lineKey(i) === key);
+      if (found) return prev.map((i) => (lineKey(i) === key ? { ...i, qty: i.qty + qty } : i));
+      return [...prev, toCartItem(product, qty, options)];
     });
   };
 
-  const addWithLead: CartCtx["addWithLead"] = (product, qty = 1) => {
+  const addWithLead: CartCtx["addWithLead"] = (product, qty = 1, options) => {
     const existing = getLead();
     if (existing) {
-      add(product, qty);
+      add(product, qty, options);
       return;
     }
-    setPending({ product, qty });
+    setPending({ product, qty, options });
   };
 
-  const setQty = (slug: string, qty: number) =>
-    setItems((prev) => prev.map((i) => (i.slug === slug ? { ...i, qty: Math.max(1, qty) } : i)));
-  const remove = (slug: string) => setItems((prev) => prev.filter((i) => i.slug !== slug));
+  const setQty = (key: string, qty: number) =>
+    setItems((prev) => prev.map((i) => (lineKey(i) === key ? { ...i, qty: Math.max(1, qty) } : i)));
+  const remove = (key: string) => setItems((prev) => prev.filter((i) => lineKey(i) !== key));
   const clear = () => setItems([]);
 
-  const detailed = items.map((i) => ({ product: i, qty: i.qty, lineTotal: i.price * i.qty }));
+  const detailed = items.map((i) => ({ key: lineKey(i), product: i, qty: i.qty, lineTotal: i.price * i.qty }));
+
   const count = items.reduce((s, i) => s + i.qty, 0);
   const subtotal = detailed.reduce((s, l) => s + l.lineTotal, 0);
 
