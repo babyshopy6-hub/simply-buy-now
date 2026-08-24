@@ -137,10 +137,13 @@ const orderInput = z.object({
     price: z.number().int().nonnegative(),
     qty: z.number().int().positive(),
     image: z.string().optional(),
+    options: z.record(z.string(), z.string()).optional(),
   })).min(1),
   shipping_fee: z.number().int().nonnegative(),
+  zone_slug: z.string().optional(),
   hp: z.string().optional(),
 });
+
 
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => orderInput.parse(d))
