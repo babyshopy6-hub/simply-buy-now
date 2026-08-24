@@ -1,13 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState, type FormEvent } from "react";
-import { AlertTriangle, MapPin, Phone, ShoppingCart, User } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { AlertTriangle, Phone, ShoppingCart, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
+import { listDeliveryZones } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
 import { trackMetaEvent } from "@/lib/capi.functions";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, saveLead } from "@/lib/lead";
+import { useCart } from "@/lib/cart";
+import { toast } from "sonner";
 
 type Pack = { qty: number; label: string };
 
@@ -19,7 +23,8 @@ const PACKS: Pack[] = [
 
 /**
  * Bloc de commande complet affiché sur la fiche produit :
- * prix/promo, sélecteur de pack, option de livraison, avertissement et formulaire.
+ * prix/promo, options du produit, pack, zone de livraison (transporteur + ville),
+ * avertissement et formulaire de commande.
  */
 export function ProductOrderBlock({
   product,
@@ -30,7 +35,9 @@ export function ProductOrderBlock({
 }) {
   const submit = useServerFn(createOrder);
   const capi = useServerFn(trackMetaEvent);
+  const fetchZones = useServerFn(listDeliveryZones);
   const navigate = useNavigate();
+  const { addWithLead } = useCart();
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +50,31 @@ export function ProductOrderBlock({
     setReady(true);
     setLead(getLead());
   }, []);
+
+  // ---- Options du produit (Taille, Couleur…) ----
+  const options = product.options ?? [];
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const missingOption = options.find((o) => !selectedOptions[o.slug]);
+  const optionsLabel = options
+    .map((o) => `${o.name}: ${selectedOptions[o.slug] ?? "—"}`)
+    .join(" | ");
+
+  // ---- Zones de livraison (gérées depuis l'admin) ----
+  const { data: zones } = useQuery({
+    queryKey: ["delivery-zones"],
+    queryFn: () => fetchZones(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const zoneList = zones ?? [];
+  const [zoneSlug, setZoneSlug] = useState<string>("");
+  const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
+  const [city, setCity] = useState("");
+  useEffect(() => {
+    if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
+  }, [zoneList, zoneSlug]);
+  useEffect(() => {
+    setCity("");
+  }, [zone?.id]);
 
   // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
   const trackAddToCart = (nextQty: number) => {
@@ -62,32 +94,42 @@ export function ProductOrderBlock({
     }).catch(() => {});
   };
 
-
   const ship = resolveShipping(product, { fee: shippingFee, zones: undefined, eta: undefined });
-  const INTERIOR_FEE = 3000;
-  const OPTIONS = [
-    { id: "abidjan" as const, label: "Livraison à Abidjan", eta: "24-48h", cost: ship.free ? 0 : ship.cost, zones: "Abidjan" },
-    { id: "interieur" as const, label: "Livraison à l'intérieur du pays", eta: "3-5 jours", cost: ship.free ? 0 : INTERIOR_FEE, zones: "Intérieur du pays" },
-  ];
-  const [delivery, setDelivery] = useState<"abidjan" | "interieur">("abidjan");
-  const selected = OPTIONS.find((o) => o.id === delivery)!;
-  const shipCost = selected.cost;
+  const shipCost = useMemo(() => {
+    if (ship.free) return 0;
+    if (ship.usesGlobal) return zone?.fee ?? shippingFee;
+    return ship.cost;
+  }, [ship.free, ship.usesGlobal, ship.cost, zone?.fee, shippingFee]);
+
   const ref = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : null;
   const discount = ref ? Math.round(((ref - product.price) / ref) * 100) : 0;
   const subtotal = product.price * qty;
   const total = subtotal + shipCost;
   const image = product.image || PLACEHOLDER_IMAGE;
 
+  const onAddToCart = () => {
+    if (missingOption) {
+      toast.error(`Veuillez choisir : ${missingOption.name}`);
+      return;
+    }
+    trackAddToCart(qty);
+    addWithLead(product, qty, selectedOptions);
+    toast.success("Produit ajouté au panier");
+  };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (missingOption) {
+      setError(`Veuillez choisir : ${missingOption.name}`);
+      return;
+    }
     setSubmitting(true);
     setError(null);
     const form = new FormData(e.currentTarget);
     const get = (k: string) => String(form.get(k) ?? "").trim();
     const customer_name = get("name");
     const customer_phone = get("phone");
-    const customer_address = get("city");
+    const customer_address = get("city") || zone?.name || "";
     try {
       trackAddToCart(qty);
       const checkoutId = newEventId();
@@ -110,17 +152,32 @@ export function ProductOrderBlock({
         subtotal,
         { name: customer_name, phone: customer_phone, email: null },
       );
+      const notes = [
+        "Commande directe depuis la fiche produit",
+        `Pack: ${qty} unité(s)`,
+        optionsLabel ? `Options: ${optionsLabel}` : null,
+        zone ? `Livraison: ${zone.name} — ${zone.carrier_name} (${zone.eta})` : null,
+      ]
+        .filter(Boolean)
+        .join(" | ");
       const result = await submit({
         data: {
           customer_name,
           customer_phone,
           customer_address,
-          customer_notes: `Commande directe depuis la fiche produit | Pack: ${qty} unité(s) | Mode: ${selected.label} (${selected.eta})`,
+          customer_notes: notes,
           items: [
-            { slug: product.slug, name: product.name, price: product.price, qty, image: product.image },
+            {
+              slug: product.slug,
+              name: product.name,
+              price: product.price,
+              qty,
+              image: product.image,
+              options: Object.keys(selectedOptions).length > 0 ? selectedOptions : undefined,
+            },
           ],
           shipping_fee: shipCost,
-
+          zone_slug: zone?.slug,
           hp: get("website"),
         },
       });
@@ -182,8 +239,48 @@ export function ProductOrderBlock({
         )}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Frais d'expédition calculés à l'étape de paiement
+        Frais de livraison ajoutés selon la zone choisie ci-dessous
       </p>
+
+      {/* a-bis) Options du produit */}
+      {options.length > 0 && (
+        <div className="mt-4 space-y-3">
+          {options.map((opt) => (
+            <div key={opt.slug}>
+              <p className="text-sm font-semibold">
+                {opt.name} <span className="text-destructive">*</span>
+                {selectedOptions[opt.slug] ? (
+                  <span className="ml-1 font-normal text-muted-foreground">— {selectedOptions[opt.slug]}</span>
+                ) : null}
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {opt.values.map((v) => {
+                  const active = selectedOptions[opt.slug] === v.value;
+                  return (
+                    <button
+                      key={v.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedOptions((s) => ({ ...s, [opt.slug]: v.value }))}
+                      className={`flex items-center gap-2 rounded-lg border-2 bg-card px-3 py-1.5 text-sm transition ${
+                        active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
+                      }`}
+                    >
+                      {v.hex ? (
+                        <span
+                          className="h-4 w-4 rounded-full border border-border"
+                          style={{ backgroundColor: v.hex }}
+                        />
+                      ) : null}
+                      {v.value}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* b) Sélecteur de pack */}
       <div className="mt-4 space-y-2">
@@ -199,7 +296,6 @@ export function ProductOrderBlock({
                 setQty(p.qty);
                 trackAddToCart(p.qty);
               }}
-
               className={`flex w-full items-center gap-3 rounded-xl border-2 bg-card p-2.5 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
@@ -236,16 +332,17 @@ export function ProductOrderBlock({
         })}
       </div>
 
-      {/* c) Options de livraison */}
+      {/* c) Zones de livraison */}
       <div className="mt-4 space-y-2">
-        {OPTIONS.map((o) => {
-          const active = delivery === o.id;
+        {zoneList.map((z) => {
+          const active = zone?.slug === z.slug;
+          const cost = ship.free ? 0 : ship.usesGlobal ? z.fee : ship.cost;
           return (
             <button
-              key={o.id}
+              key={z.id}
               type="button"
               aria-pressed={active}
-              onClick={() => setDelivery(o.id)}
+              onClick={() => setZoneSlug(z.slug)}
               className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 bg-secondary/60 p-3 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
@@ -257,21 +354,20 @@ export function ProductOrderBlock({
                   }`}
                 />
                 <span>
-                  {o.label}
-                  <span className="ml-1 text-xs text-muted-foreground">({o.eta})</span>
+                  Livraison — {z.name}
+                  {z.eta ? <span className="ml-1 text-xs text-muted-foreground">({z.eta})</span> : null}
                 </span>
               </span>
-              <span className="text-sm font-bold text-primary">
-                {o.cost === 0 ? "Gratuit" : formatFCFA(o.cost)}
-              </span>
+              <span className="text-sm font-bold text-primary">{cost === 0 ? "Gratuit" : formatFCFA(cost)}</span>
             </button>
           );
         })}
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Zone choisie : {selected.zones} — délai estimé {selected.eta}
-      </p>
-
+      {zone?.carrier_name ? (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Truck className="h-3.5 w-3.5 text-accent" /> Transporteur : <strong>{zone.carrier_name}</strong>
+        </p>
+      ) : null}
 
       {/* d) Avertissement */}
       <div className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3">
@@ -339,15 +435,37 @@ export function ProductOrderBlock({
           <label className="text-sm font-medium">
             Ville ou Commune <span className="text-destructive">*</span>
           </label>
-          <div className="relative mt-1">
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
-            <input name="city" required placeholder="Abidjan, Cocody..." className={fieldClass} />
-          </div>
+          <select
+            name="city"
+            required
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+          >
+            <option value="">
+              {zone ? `Choisir une ville (${zone.name})` : "Chargement des villes..."}
+            </option>
+            {(zone?.cities ?? []).map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-accent/30 bg-card p-3 text-base font-bold">
-          <span>Total à payer</span>
-          <span className="text-primary">{formatFCFA(total)}</span>
+        <div className="rounded-xl border border-accent/30 bg-card p-3 text-sm">
+          <div className="flex items-center justify-between">
+            <span>Sous-total</span>
+            <span className="font-semibold">{formatFCFA(subtotal)}</span>
+          </div>
+          <div className="mt-1 flex items-center justify-between">
+            <span>Livraison {zone ? `(${zone.name})` : ""}</span>
+            <span className="font-semibold">{shipCost === 0 ? "Gratuit" : formatFCFA(shipCost)}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base font-bold">
+            <span>Total à payer</span>
+            <span className="text-primary">{formatFCFA(total)}</span>
+          </div>
         </div>
 
         {error && <p className="text-sm text-destructive">{error}</p>}
@@ -359,6 +477,14 @@ export function ProductOrderBlock({
         >
           <ShoppingCart className="h-5 w-5" />
           {!ready ? "Préparation du formulaire..." : submitting ? "Envoi..." : "Commandez & payer à la livraison"}
+        </button>
+        <button
+          type="button"
+          onClick={onAddToCart}
+          disabled={!ready}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+        >
+          Ajouter au panier
         </button>
         <p className="text-center text-xs text-muted-foreground">
           Vous ne payez qu'à la réception de votre colis.
