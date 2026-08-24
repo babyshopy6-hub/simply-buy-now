@@ -44,12 +44,31 @@ function CheckoutPage() {
   const [zoneSlug, setZoneSlug] = useState<string>("");
   const zone = zoneList.find((z) => z.slug === zoneSlug) ?? zoneList[0];
   const [city, setCity] = useState("");
+  const [customCity, setCustomCity] = useState("");
+  const qc = useQueryClient();
+  const addCity = useServerFn(suggestDeliveryCity);
   useEffect(() => {
     if (!zoneSlug && zoneList.length > 0) setZoneSlug(zoneList[0]!.slug);
   }, [zoneList, zoneSlug]);
   useEffect(() => {
     setCity("");
+    setCustomCity("");
   }, [zone?.id]);
+  /** Ville retenue : liste ou saisie libre (ajoutée automatiquement à la zone). */
+  const resolveCity = async () => {
+    if (city !== OTHER_CITY) return city;
+    const name = customCity.replace(/\s+/g, " ").trim();
+    if (name.length < 2) throw new Error("Veuillez saisir votre ville");
+    if (zone) {
+      try {
+        await addCity({ data: { zone_slug: zone.slug, name } });
+        void qc.invalidateQueries({ queryKey: ["delivery-zones"] });
+      } catch {
+        /* la commande continue même si l'enregistrement échoue */
+      }
+    }
+    return name;
+  };
   // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
   const showCarrierField = mode === "livraison" && !!zone && zone.slug !== "abidjan";
 
