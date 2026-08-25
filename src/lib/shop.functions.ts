@@ -48,15 +48,21 @@ function toProduct(r: Row): Product {
 }
 
 
+// Colonnes strictement nécessaires aux listes (on évite la description HTML,
+// souvent très lourde : la réponse réseau est bien plus légère sur mobile).
+const LIST_COLUMNS =
+  "id, slug, name, category, price, old_price, image_url, stock, badge, is_new, is_featured, " +
+  "shipping_type, shipping_cost, weight, delivery_zones, estimated_delivery_time, free_shipping, created_at";
+
 export const listProducts = createServerFn({ method: "GET" }).handler(async () => {
   const sb = serverClient();
   const { data, error } = await sb
     .from("products")
-    .select("*")
+    .select(LIST_COLUMNS)
     .eq("is_active", true)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []).map(toProduct);
+  return ((data ?? []) as unknown as Row[]).map((r) => toProduct({ ...r, description: "", images: [], highlights: [] }));
 });
 
 export const getProductBySlug = createServerFn({ method: "GET" })

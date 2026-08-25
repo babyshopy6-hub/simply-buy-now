@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
-import { formatFCFA, SHOP, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
@@ -12,6 +12,7 @@ import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
 
 
 function Stars({ n = 5 }: { n?: number }) {
@@ -27,7 +28,7 @@ function Stars({ n = 5 }: { n?: number }) {
 
 const TABS = ["Tous les produits", "En vedette", "Nouveautés"] as const;
 
-const PER_PAGE = 8;
+const PER_PAGE = 12;
 
 function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Tous les produits");
@@ -37,7 +38,7 @@ function Home() {
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
   const catFn = useServerFn(listCategoriesTree);
-  const { data: products = [] } = useQuery<Product[]>({
+  const { data: products = [], isPending: productsLoading } = useQuery<Product[]>({
     queryKey: ["shop", "products"],
     queryFn: () => listFn(),
     staleTime: 60_000,
@@ -167,7 +168,7 @@ function Home() {
                         className="flex items-start gap-3 p-3 hover:bg-secondary"
                       >
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-secondary">
-                          <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={56} height={56} className="h-full w-full object-cover" />
+                          <SmartImage src={p.image} alt={p.name} width={56} height={56} className="h-full w-full object-cover" />
                           {off > 0 && (
                             <span className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 text-center text-[10px] font-bold text-primary-foreground">
                               -{off}%
@@ -229,7 +230,7 @@ function Home() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {pageItems.map((p) => {
+              {pageItems.map((p, i) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
@@ -241,11 +242,14 @@ function Home() {
                       params={{ slug: p.slug }}
                       className="relative block aspect-square overflow-hidden bg-secondary"
                     >
-                      <img
-                        src={p.image || PLACEHOLDER_IMAGE}
+                      <SmartImage
+                        src={p.image}
                         alt={p.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition group-hover:scale-105"
+                        width={400}
+                        height={400}
+                        priority={i < 2}
+                        sizes="(max-width: 640px) 50vw, 25vw"
+                        className="h-full w-full object-cover md:transition-transform md:duration-200 md:group-hover:scale-105"
                       />
                       {p.badge && (
                         <span className="absolute left-2 top-2 rounded bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-accent-foreground">
@@ -295,7 +299,15 @@ function Home() {
               })}
             </div>
 
-            {filtered.length === 0 && (
+            {productsLoading && products.length === 0 && (
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <ProductCardSkeleton key={i} />
+                ))}
+              </div>
+            )}
+
+            {!productsLoading && filtered.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">Aucun produit dans cette sélection.</p>
             )}
 
@@ -367,6 +379,22 @@ export const Route = createFileRoute("/")({
     return { hero: (hero ?? null) as HeroSettings | null };
   },
   component: Home,
+  pendingMs: 200,
+  pendingComponent: () => (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="h-[280px] w-full animate-pulse rounded-lg bg-secondary" />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <ProductCardSkeleton key={i} />
+        ))}
+      </div>
+    </div>
+  ),
+  errorComponent: () => (
+    <div className="p-10 text-center text-sm text-muted-foreground">
+      Impossible de charger la boutique. Rechargez la page.
+    </div>
+  ),
   head: () => ({
     meta: [
       { title: "BabiShop — Caméras, sonnettes et serrures connectées à Abidjan" },
