@@ -23,13 +23,13 @@ export function ProductGallery({ images, alt }: Props) {
     setIndex(0);
   }, [list]);
 
-  // Préchargement des images pour un changement instantané.
+  // Précharge uniquement l'image suivante (économise la data sur mobile).
   useEffect(() => {
-    list.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-  }, [list]);
+    const next = list[(index + 1) % list.length];
+    if (!next) return;
+    const img = new Image();
+    img.src = next;
+  }, [list, index]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -69,6 +69,10 @@ export function ProductGallery({ images, alt }: Props) {
               alt={alt}
               width={800}
               height={800}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={i === 0 ? "high" : "low"}
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="absolute inset-0 h-full w-full object-contain transition-[opacity,transform] duration-300 ease-out"
               style={{
                 opacity: i === index ? 1 : 0,

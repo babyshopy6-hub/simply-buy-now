@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { compressToWebp } from "@/lib/image";
 import { supabase } from "@/integrations/supabase/client";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
 
@@ -101,7 +102,9 @@ function normalizeUrl(value: string) {
   return `https://${trimmed}`;
 }
 
-async function uploadOne(file: File, folder: "images" | "documents") {
+async function uploadOne(input: File, folder: "images" | "documents") {
+  // Les visuels produits sont compressés et convertis en WebP côté navigateur.
+  const file = folder === "images" ? await compressToWebp(input) : input;
   const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${sanitizeName(file.name)}`;
   const { error: upErr } = await supabase.storage
     .from("products")
