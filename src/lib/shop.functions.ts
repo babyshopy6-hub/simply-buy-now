@@ -62,7 +62,7 @@ export const listProducts = createServerFn({ method: "GET" }).handler(async () =
     .eq("is_active", true)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => toProduct({ ...(r as Row), description: "", images: [], highlights: [] }));
+  return ((data ?? []) as unknown as Row[]).map((r) => toProduct({ ...r, description: "", images: [], highlights: [] }));
 });
 
 export const getProductBySlug = createServerFn({ method: "GET" })
