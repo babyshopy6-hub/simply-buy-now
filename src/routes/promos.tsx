@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/PageShell";
 import { formatFCFA, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
+import { SmartImage } from "@/components/SmartImage";
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart";
 
@@ -40,7 +41,7 @@ function PromosPage() {
             return (
               <div key={p.slug} className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card">
                 <Link to="/products/$slug" params={{ slug: p.slug }} className="relative block aspect-square overflow-hidden bg-secondary">
-                  <img src={p.image || PLACEHOLDER_IMAGE} alt={p.name} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
+                  <SmartImage src={p.image} alt={p.name} width={400} height={400} sizes="(max-width: 640px) 50vw, 25vw" className="h-full w-full object-cover md:transition-transform md:duration-200 md:group-hover:scale-105" />
                   <span className="absolute left-2 top-2 rounded bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-accent-foreground">-{off}%</span>
                 </Link>
                 <div className="flex flex-1 flex-col p-3">
