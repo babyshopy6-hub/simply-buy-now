@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/PageShell";
-import { formatFCFA, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { formatFCFA, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { SmartImage } from "@/components/SmartImage";
 import { ShoppingCart } from "lucide-react";

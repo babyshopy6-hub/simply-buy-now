@@ -379,6 +379,22 @@ export const Route = createFileRoute("/")({
     return { hero: (hero ?? null) as HeroSettings | null };
   },
   component: Home,
+  pendingMs: 200,
+  pendingComponent: () => (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="h-[280px] w-full animate-pulse rounded-lg bg-secondary" />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <ProductCardSkeleton key={i} />
+        ))}
+      </div>
+    </div>
+  ),
+  errorComponent: () => (
+    <div className="p-10 text-center text-sm text-muted-foreground">
+      Impossible de charger la boutique. Rechargez la page.
+    </div>
+  ),
   head: () => ({
     meta: [
       { title: "BabiShop — Caméras, sonnettes et serrures connectées à Abidjan" },
