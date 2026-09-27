@@ -53,14 +53,14 @@ export function ProductGallery({ images, alt }: Props) {
 
   return (
     <div className="self-start">
-      <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+      <div className="overflow-hidden rounded-lg border border-border bg-panel">
         <div
           ref={frameRef}
           onMouseEnter={() => setZoom(true)}
           onMouseLeave={() => setZoom(false)}
           onMouseMove={handleMove}
           onClick={() => setLightbox(true)}
-          className="group relative aspect-square w-full cursor-zoom-in overflow-hidden"
+           className="group relative aspect-square w-full cursor-zoom-in overflow-hidden bg-panel-strong"
         >
           {list.map((src, i) => (
             <img
@@ -98,7 +98,7 @@ export function ProductGallery({ images, alt }: Props) {
                 onMouseEnter={() => setIndex(i)}
                 aria-label={`${alt} — image ${i + 1}`}
                 aria-current={i === index}
-                className={`aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-background transition sm:h-auto sm:w-auto ${
+                 className={`aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-md bg-background transition sm:h-auto sm:w-auto ${
                   i === index
                     ? "ring-2 ring-accent ring-offset-1 ring-offset-secondary"
                     : "opacity-70 hover:opacity-100"
