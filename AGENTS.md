@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Public BabiShop pages use the DevSecGroup-inspired dark app-shell visual system with semantic tokens; this keeps all storefront pages visually consistent.

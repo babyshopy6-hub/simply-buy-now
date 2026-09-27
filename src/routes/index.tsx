@@ -129,21 +129,21 @@ function Home() {
 
       {/* Main: sidebar + grid */}
 
-      <section id="produits" className="mx-auto max-w-6xl px-4 pb-12">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
+      <section id="produits" className="mx-auto max-w-7xl px-4 py-6 md:px-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-[240px_1fr]">
           {/* Sidebar */}
           <aside className="hidden space-y-6 md:block">
-            <div className="overflow-hidden rounded-lg border border-border">
-              <h3 className="bg-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-foreground">
+            <div className="overflow-hidden rounded-lg border border-border bg-panel">
+              <h3 className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 Catégories
               </h3>
-              <ul className="divide-y divide-border bg-card">
+              <ul className="p-2">
                 {catNames.map((c) => (
                   <li key={c}>
                     <button
                       type="button"
                       onClick={() => selectCat(c)}
-                      className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-secondary ${cat === c ? "bg-secondary font-semibold text-primary" : ""}`}
+                       className={`flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm hover:bg-secondary ${cat === c ? "bg-primary/15 font-semibold text-primary" : "text-muted-foreground"}`}
                     >
                       <span>{c}</span>
                       <span className="text-muted-foreground">›</span>
@@ -153,11 +153,11 @@ function Home() {
               </ul>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-border">
-              <h3 className="bg-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-foreground">
+            <div className="overflow-hidden rounded-lg border border-border bg-panel">
+              <h3 className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 Promos
               </h3>
-              <ul className="divide-y divide-border bg-card">
+              <ul className="divide-y divide-border">
                 {saleItems.map((p) => {
                   const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                   return (
@@ -165,7 +165,7 @@ function Home() {
                       <Link
                         to="/products/$slug"
                         params={{ slug: p.slug }}
-                        className="flex items-start gap-3 p-3 hover:bg-secondary"
+                         className="flex items-start gap-3 p-3 hover:bg-secondary"
                       >
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-secondary">
                           <SmartImage src={p.image} alt={p.name} width={56} height={56} className="h-full w-full object-cover" />
@@ -189,9 +189,9 @@ function Home() {
 
           {/* Products area */}
           <div>
-            <h2 className="mb-3 text-xl font-bold text-primary sm:text-2xl">Produits</h2>
+            <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Catalogue</p><h2 className="text-xl font-bold sm:text-2xl">Nos produits</h2></div><span className="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold text-primary">{filtered.length} article{filtered.length > 1 ? "s" : ""}</span></div>
             {/* Tabs */}
-            <div className="mb-3 flex flex-wrap items-center gap-0 border-b border-border bg-secondary">
+             <div className="mb-3 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-panel p-1">
               {TABS.map((t) => (
                 <button
                   key={t}
@@ -199,7 +199,7 @@ function Home() {
                   onClick={() => selectTab(t)}
                   className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition sm:text-sm ${
                     tab === t
-                      ? "border-b-2 border-accent bg-card text-primary"
+                       ? "rounded-md bg-primary/15 text-primary"
                       : "text-muted-foreground hover:text-primary"
                   }`}
                 >
@@ -229,18 +229,18 @@ function Home() {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+             <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
               {pageItems.map((p, i) => {
                 const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
                 return (
                   <div
                     key={p.slug}
-                    className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition hover:shadow-md"
+                     className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition hover:border-primary/60 hover:shadow-[0_12px_30px_color-mix(in_oklab,var(--background)_65%,transparent)]"
                   >
                     <Link
                       to="/products/$slug"
                       params={{ slug: p.slug }}
-                      className="relative block aspect-square overflow-hidden bg-secondary"
+                       className="relative block aspect-square overflow-hidden bg-panel-strong"
                     >
                       <SmartImage
                         src={p.image}

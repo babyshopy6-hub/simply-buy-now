@@ -26,11 +26,12 @@ export const Route = createFileRoute("/products/$slug")({
           { name: "description", content: loaderData.product.description },
           { property: "og:title", content: `${loaderData.product.name} — BabiShop` },
           { property: "og:description", content: loaderData.product.description },
-          ...(loaderData.product.image
+           { property: "og:type", content: "product" },
+           { name: "twitter:card", content: "summary_large_image" },
+           ...(loaderData.product.image?.startsWith("https://")
             ? [
                 { property: "og:image", content: loaderData.product.image },
                 { name: "twitter:image", content: loaderData.product.image },
-                { name: "twitter:card", content: "summary_large_image" },
               ]
             : []),
         ]
@@ -92,10 +93,10 @@ function ProductPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-6xl px-4 py-8">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Retour aux produits</Link>
+       <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
+         <Link to="/" className="inline-flex items-center rounded-md border border-border bg-panel px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary">← Retour au catalogue</Link>
 
-        <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
+         <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)]">
           <div className="lg:sticky lg:top-6 self-start">
             <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
           </div>
@@ -105,21 +106,15 @@ function ProductPage() {
 
 
 
-          <div>
+           <div className="rounded-lg border border-border bg-panel p-4 sm:p-5">
             {product.badge && (
               <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
                 {product.badge}
               </span>
             )}
-            <p className="mt-3 text-xs uppercase tracking-wide text-muted-foreground">{product.category}</p>
-            <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{product.name}</h1>
+             <p className="mt-3 text-xs font-bold uppercase tracking-widest text-primary">{product.category}</p>
+             <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{product.name}</h1>
 
-            <div className="mt-4 flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-primary">{formatFCFA(product.price)}</span>
-              {product.oldPrice && (
-                <span className="text-lg text-muted-foreground line-through">{formatFCFA(product.oldPrice)}</span>
-              )}
-            </div>
             <ProductOrderBlock product={product} shippingFee={shippingFee} />
 
 

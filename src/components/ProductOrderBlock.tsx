@@ -253,10 +253,10 @@ export function ProductOrderBlock({
   };
 
   const fieldClass =
-    "w-full rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-accent";
+    "w-full rounded-md border border-input bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15";
 
   return (
-    <div id="commander" className="mt-4 rounded-2xl border border-accent/50 bg-secondary/50 p-4 sm:p-5">
+    <div id="commander" className="mt-4 rounded-lg border border-border bg-background p-4 sm:p-5">
       {/* a) Prix et promotion */}
       <div className="flex flex-wrap items-baseline gap-2">
         {ref && <span className="text-lg text-muted-foreground line-through">{formatFCFA(ref)}</span>}
@@ -325,7 +325,7 @@ export function ProductOrderBlock({
                 setQty(p.qty);
                 trackAddToCart(p.qty);
               }}
-              className={`flex w-full items-center gap-3 rounded-xl border-2 bg-card p-2.5 text-left transition ${
+             className={`flex w-full items-center gap-3 rounded-lg border bg-card p-2.5 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
             >
@@ -372,7 +372,7 @@ export function ProductOrderBlock({
               type="button"
               aria-pressed={active}
               onClick={() => setZoneSlug(z.slug)}
-              className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 bg-secondary/60 p-3 text-left transition ${
+               className={`flex w-full items-center justify-between gap-3 rounded-lg border bg-secondary/60 p-3 text-left transition ${
                 active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
               }`}
             >
@@ -399,7 +399,7 @@ export function ProductOrderBlock({
       ) : null}
 
       {/* d) Avertissement */}
-      <div className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3">
+       <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3">
         <p className="flex items-center gap-2 text-sm font-bold text-warning-foreground">
           <AlertTriangle className="h-4 w-4" /> IMPORTANT AVANT DE COMMANDER
         </p>
@@ -515,7 +515,7 @@ export function ProductOrderBlock({
         )}
 
 
-        <div className="rounded-xl border border-accent/30 bg-card p-3 text-sm">
+         <div className="rounded-lg border border-accent/30 bg-card p-3 text-sm">
           <div className="flex items-center justify-between">
             <span>Sous-total</span>
             <span className="font-semibold">{formatFCFA(subtotal)}</span>
@@ -535,7 +535,7 @@ export function ProductOrderBlock({
         <button
           type="submit"
           disabled={submitting || !ready}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-accent disabled:opacity-60 sm:text-base"
+           className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:brightness-110 disabled:opacity-60 sm:text-base"
         >
           <ShoppingCart className="h-5 w-5" />
           {!ready ? "Préparation du formulaire..." : submitting ? "Envoi..." : "Commandez & payer à la livraison"}
@@ -544,7 +544,7 @@ export function ProductOrderBlock({
           type="button"
           onClick={onAddToCart}
           disabled={!ready}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+           className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
         >
           Ajouter au panier
         </button>
