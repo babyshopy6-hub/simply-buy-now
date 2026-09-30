@@ -13,7 +13,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useSiteSettings } from "@/lib/settings-context";
-import { SHOP } from "@/lib/products";
+import { SHOP, formatFCFA, type Product } from "@/lib/products";
+import { listProducts } from "@/lib/shop.functions";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
+import { SmartImage } from "@/components/SmartImage";
+import { Heart } from "lucide-react";
 
 /* ─────────────────────────── Reveal (fade-up au scroll) ─────────────────────────── */
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -216,5 +222,90 @@ export function WhatsAppFloat() {
     >
       <MessageCircle className="h-6 w-6" fill="currentColor" />
     </a>
+  );
+}
+
+/* ─────────────────────────── Bandeau réassurance fiche produit ─────────────────────────── */
+const REASSURANCE_PDP = [
+  { icon: BadgeCheck, title: "Produit authentique", sub: "Vérifié avant expédition" },
+  { icon: Handshake, title: "Testé devant vous", sub: "Le livreur attend votre validation" },
+  { icon: MessageCircle, title: "SAV 7j/7", sub: "WhatsApp · 8h30-19h" },
+  { icon: ShieldCheck, title: "Emballage sécurisé", sub: "Coffret & colis assuré" },
+];
+
+export function ReassuranceStrip() {
+  return (
+    <section className="mt-10 border-y border-border bg-card">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:px-6 md:grid-cols-4">
+        {REASSURANCE_PDP.map((r) => (
+          <div key={r.title} className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <r.icon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-bold">{r.title}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{r.sub}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────── Vous aimerez aussi ─────────────────────────── */
+export function RelatedProducts({ current }: { current: Product }) {
+  const listFn = useServerFn(listProducts);
+  const { data: all = [] } = useQuery<Product[]>({
+    queryKey: ["shop", "products"],
+    queryFn: () => listFn(),
+    staleTime: 60_000,
+    initialData: [],
+  });
+  const related = all.filter((p) => p.slug !== current.slug);
+  const items = [...related.filter((p) => p.category === current.category), ...related].slice(0, 4);
+  if (items.length === 0) return null;
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <Reveal className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold sm:text-2xl">Vous aimerez aussi</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Complétez votre univers</p>
+        </div>
+        <a href="/#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
+      </Reveal>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {items.map((p, i) => {
+          const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
+          return (
+            <Reveal key={p.slug} delay={i * 70}>
+              <Link
+                to="/products/$slug"
+                params={{ slug: p.slug }}
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                <div className="relative aspect-square overflow-hidden bg-secondary">
+                  <SmartImage src={p.image} alt={p.name} width={400} height={400} sizes="(max-width:640px) 50vw, 25vw" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                  {off > 0 && <span className="absolute left-2 top-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
+                  <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow">
+                    <Heart className="h-4 w-4 text-gray-400" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-3.5">
+                  <p className="line-clamp-2 text-[13px] font-bold leading-snug transition group-hover:text-primary">{p.name}</p>
+                  <div className="mt-auto pt-2 flex flex-wrap items-baseline gap-x-2">
+                    <span className="whitespace-nowrap text-[16px] font-extrabold text-primary">{formatFCFA(p.price)}</span>
+                    {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>}
+                  </div>
+                  <span className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg bg-[#1E3A34] px-3 py-2 text-[11px] font-bold uppercase text-white transition group-hover:brightness-125">
+                    Voir le produit
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
   );
 }

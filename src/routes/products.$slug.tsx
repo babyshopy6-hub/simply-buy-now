@@ -10,7 +10,8 @@ import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect } from "react";
-import { Check, Phone } from "lucide-react";
+import { Check } from "lucide-react";
+import { ReassuranceStrip, RelatedProducts } from "@/components/MarketingSections";
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -90,68 +91,89 @@ function ProductPage() {
   if (!product) return null;
 
 
+  const ref = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : null;
+  const save = ref ? ref - product.price : 0;
+  const out = product.stock <= 0;
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-       <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-         <Link to="/" className="inline-flex items-center rounded-md border border-border bg-panel px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary">← Retour au catalogue</Link>
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+        {/* Fil d'Ariane */}
+        <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1.5 text-[12px] text-muted-foreground">
+          <Link to="/" className="hover:text-primary">Accueil</Link>
+          <span>/</span>
+          <Link to="/" className="hover:text-primary">Boutique</Link>
+          <span>/</span>
+          <a href="/#produits" className="hover:text-primary">{product.category}</a>
+          <span>/</span>
+          <span className="line-clamp-1 font-semibold text-foreground">{product.name}</span>
+        </nav>
 
-         <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)]">
-          <div className="lg:sticky lg:top-6 self-start">
+        <div className="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)]">
+          {/* Galerie */}
+          <div className="lg:sticky lg:top-24 self-start">
             <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
           </div>
 
+          {/* Colonne achat */}
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-accent">{product.category}</p>
+            <h1 className="mt-1.5 text-[22px] font-extrabold leading-tight sm:text-[26px]">{product.name}</h1>
 
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="text-[11px] font-bold text-muted-foreground">Paiement à la livraison</span>
+              <span className="text-muted-foreground/50">·</span>
+              <span className="text-[11px] font-bold text-muted-foreground">Essayez devant le livreur</span>
+              <span className="text-muted-foreground/50">·</span>
+              <span className="text-[11px] font-bold text-muted-foreground">Retour 7 jours</span>
+            </div>
 
-
-
-
-           <div className="rounded-lg border border-border bg-panel p-4 sm:p-5">
-            {product.badge && (
-              <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
-                {product.badge}
-              </span>
-            )}
-             <p className="mt-3 text-xs font-bold uppercase tracking-widest text-primary">{product.category}</p>
-             <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{product.name}</h1>
-
-            <ProductOrderBlock product={product} shippingFee={shippingFee} />
-
-
-
-
-            <div
-              className="product-description mt-5 text-base text-foreground/80"
-              dangerouslySetInnerHTML={{ __html: product.description || "" }}
-            />
-
-            {product.highlights.length > 0 && (
-              <ul className="mt-5 space-y-2">
-                {product.highlights.map((h: string) => (
-                  <li key={h} className="flex items-start gap-2 text-sm">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <p className="mt-6 text-xs text-muted-foreground">
-              Paiement à la livraison. Vous ne payez qu'à la réception.
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="whitespace-nowrap text-[30px] font-extrabold leading-none text-[#1E3A34]">{formatFCFA(product.price)}</span>
+              {ref && <span className="whitespace-nowrap text-[15px] text-muted-foreground line-through">{formatFCFA(ref)}</span>}
+              {save > 0 && (
+                <span className="rounded-md bg-destructive/10 px-2 py-1 text-[12px] font-extrabold text-destructive">−{formatFCFA(save)}</span>
+              )}
+            </div>
+            <p className="mt-2 text-[13px] font-bold">
+              {out ? (
+                <span className="text-muted-foreground">✕ Rupture de stock — recontactez-nous pour la réassort</span>
+              ) : product.stock < 10 ? (
+                <span className="text-[#16A34A]">● En stock — il reste {product.stock} pièces · expédié aujourd'hui</span>
+              ) : (
+                <span className="text-[#16A34A]">● En stock · expédié aujourd'hui</span>
+              )}
             </p>
 
-
-
-
-            <a
-              href={`tel:${SHOP.phoneRaw}`}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent"
-            >
-              <Phone className="h-4 w-4" /> Une question ? Appelez {SHOP.phone}
-            </a>
+            <ProductOrderBlock product={product} shippingFee={shippingFee} />
           </div>
         </div>
+
+        {/* Description & points forts */}
+        <div className="mx-auto mt-12 max-w-3xl">
+          <h2 className="text-lg font-extrabold sm:text-xl">Description</h2>
+          <div
+            className="product-description mt-3 text-base text-foreground/80"
+            dangerouslySetInnerHTML={{ __html: product.description || "" }}
+          />
+          {product.highlights.length > 0 && (
+            <ul className="mt-5 space-y-2">
+              {product.highlights.map((hs: string) => (
+                <li key={hs} className="flex items-start gap-2 text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <span>{hs}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
+
+      <ReassuranceStrip />
+
+      <RelatedProducts current={product} />
+
       <SiteFooter />
     </div>
   );

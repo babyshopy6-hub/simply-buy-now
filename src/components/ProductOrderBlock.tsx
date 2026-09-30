@@ -2,31 +2,48 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, MapPin, Phone, ShoppingCart, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { SHOP } from "@/lib/products";
 import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
 import { trackMetaEvent } from "@/lib/capi.functions";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, saveLead } from "@/lib/lead";
 import { useCart } from "@/lib/cart";
+import { useSiteSettings } from "@/lib/settings-context";
 import { toast } from "sonner";
-
-type Pack = { qty: number; label: string };
 
 const OTHER_CITY = "__other__";
 
-const PACKS: Pack[] = [
-  { qty: 1, label: "1 unité" },
-  { qty: 2, label: "2 Unités" },
-  { qty: 3, label: "3 Unités" },
-];
+/** Date estimée de livraison selon la zone + cutoff 15h. */
+function etaInfo(etaText: string | null | undefined) {
+  const now = new Date();
+  const after15 = now.getHours() >= 15;
+  const nums = (etaText || "").match(/\d+/g)?.map(Number) ?? [];
+  let days = nums.length ? Math.max(...nums) : 2;
+  days = Math.min(days, 7);
+  if (after15) days += 1;
+  const d = new Date(now);
+  d.setDate(d.getDate() + days);
+  return {
+    label: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+    after15,
+  };
+}
+
+function zoneIcon(slug: string) {
+  const s = (slug || "").toLowerCase();
+  if (s.includes("retrait") || s.includes("boutique")) return Store;
+  if (s.includes("abidjan")) return MapPin;
+  return Truck;
+}
 
 /**
  * Bloc de commande complet affiché sur la fiche produit :
- * prix/promo, options du produit, pack, zone de livraison (transporteur + ville),
- * avertissement et formulaire de commande.
+ * prix/promo, options du produit, quantité, zone de livraison (transporteur + ville),
+ * récapitulatif, CTA et formulaire de commande.
  */
 export function ProductOrderBlock({
   product,
@@ -40,6 +57,7 @@ export function ProductOrderBlock({
   const fetchZones = useServerFn(listDeliveryZones);
   const navigate = useNavigate();
   const { addWithLead } = useCart();
+  const settings = useSiteSettings();
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +118,6 @@ export function ProductOrderBlock({
   // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
   const showCarrierField = !!zone && zone.slug !== "abidjan";
 
-
   // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
   const trackAddToCart = (nextQty: number) => {
     if (addToCartSent) return;
@@ -130,7 +147,20 @@ export function ProductOrderBlock({
   const discount = ref ? Math.round(((ref - product.price) / ref) * 100) : 0;
   const subtotal = product.price * qty;
   const total = subtotal + shipCost;
-  const image = product.image || PLACEHOLDER_IMAGE;
+  const out = product.stock <= 0;
+  const maxQty = Math.max(1, product.stock);
+  const eta = etaInfo(zone?.eta);
+  const wa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");
+
+  const waMessage = [
+    `Bonjour BabiShop, je souhaite commander :`,
+    `• ${product.name}${optionsLabel && !options.every((o) => !selectedOptions[o.slug]) ? ` (${optionsLabel})` : ""}`,
+    `• Quantité : ${qty}`,
+    zone ? `• Zone : ${zone.name}` : null,
+    `• Total à la réception : ${formatFCFA(total)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const onAddToCart = () => {
     if (missingOption) {
@@ -253,36 +283,22 @@ export function ProductOrderBlock({
   };
 
   const fieldClass =
-    "w-full rounded-md border border-input bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15";
+    "w-full rounded-lg border border-input bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
 
   return (
-    <div id="commander" className="mt-4 rounded-lg border border-border bg-background p-4 sm:p-5">
-      {/* a) Prix et promotion */}
-      <div className="flex flex-wrap items-baseline gap-2">
-        {ref && <span className="text-lg text-muted-foreground line-through">{formatFCFA(ref)}</span>}
-        <span className="text-3xl font-bold text-primary">{formatFCFA(product.price)}</span>
-        {discount > 0 && (
-          <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground">
-            Promotion −{discount}%
-          </span>
-        )}
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Frais de livraison ajoutés selon la zone choisie ci-dessous
-      </p>
-
-      {/* a-bis) Options du produit */}
+    <div id="commander" className="mt-5 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
+      {/* 1) Options du produit */}
       {options.length > 0 && (
-        <div className="mt-4 space-y-3">
+        <div className="space-y-4">
           {options.map((opt) => (
             <div key={opt.slug}>
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-bold">
                 {opt.name} <span className="text-destructive">*</span>
                 {selectedOptions[opt.slug] ? (
                   <span className="ml-1 font-normal text-muted-foreground">— {selectedOptions[opt.slug]}</span>
                 ) : null}
               </p>
-              <div className="mt-1.5 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {opt.values.map((v) => {
                   const active = selectedOptions[opt.slug] === v.value;
                   return (
@@ -291,8 +307,8 @@ export function ProductOrderBlock({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSelectedOptions((s) => ({ ...s, [opt.slug]: v.value }))}
-                      className={`flex items-center gap-2 rounded-lg border-2 bg-card px-3 py-1.5 text-sm transition ${
-                        active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
+                      className={`flex items-center gap-2 rounded-lg border-2 bg-card px-3.5 py-2 text-sm font-semibold transition ${
+                        active ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border hover:border-primary/50"
                       }`}
                     >
                       {v.hex ? (
@@ -311,113 +327,160 @@ export function ProductOrderBlock({
         </div>
       )}
 
-      {/* b) Sélecteur de pack */}
-      <div className="mt-4 space-y-2">
-        {PACKS.map((p) => {
-          const active = qty === p.qty;
-          const packPrice = product.price * p.qty;
-          const packRef = (ref ?? product.price) * p.qty;
-          return (
-            <button
-              key={p.qty}
-              type="button"
-              onClick={() => {
-                setQty(p.qty);
-                trackAddToCart(p.qty);
-              }}
-             className={`flex w-full items-center gap-3 rounded-lg border bg-card p-2.5 text-left transition ${
-                active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
-              }`}
-            >
-              <img
-                src={image}
-                alt={product.name}
-                loading="lazy"
-                className="h-12 w-12 flex-shrink-0 rounded-lg object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">{p.label}</span>
-                  {discount > 0 && (
-                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">
-                      −{discount}%
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 flex items-baseline gap-2">
-                  {packRef > packPrice && (
-                    <span className="text-xs text-muted-foreground line-through">{formatFCFA(packRef)}</span>
-                  )}
-                  <span className="text-sm font-bold text-primary">{formatFCFA(packPrice)}</span>
-                </div>
-              </div>
-              <span
-                className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${
-                  active ? "border-accent bg-accent" : "border-muted-foreground/40"
-                }`}
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      {/* c) Zones de livraison */}
-      <div className="mt-4 space-y-2">
-        {zoneList.map((z) => {
-          const active = zone?.slug === z.slug;
-          const cost = ship.free ? 0 : ship.usesGlobal ? z.fee : ship.cost;
-          return (
-            <button
-              key={z.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setZoneSlug(z.slug)}
-               className={`flex w-full items-center justify-between gap-3 rounded-lg border bg-secondary/60 p-3 text-left transition ${
-                active ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-accent/50"
-              }`}
-            >
-              <span className="flex items-center gap-2 text-sm font-medium">
-                <span
-                  className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${
-                    active ? "border-accent bg-accent" : "border-muted-foreground/40"
+      {/* 2) Zone de livraison — cartes */}
+      {zoneList.length > 0 && (
+        <div className="mt-5">
+          <p className="text-sm font-bold">
+            Zone de livraison <span className="text-destructive">*</span>
+          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {zoneList.map((z) => {
+              const active = zone?.slug === z.slug;
+              const cost = ship.free ? 0 : ship.usesGlobal ? z.fee : ship.cost;
+              const Icon = zoneIcon(z.slug);
+              return (
+                <button
+                  key={z.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setZoneSlug(z.slug)}
+                  className={`rounded-lg border-2 p-3 text-left transition ${
+                    active ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border bg-card hover:border-primary/50"
                   }`}
-                />
-                <span>
-                  Livraison — {z.name}
-                  {z.eta ? <span className="ml-1 text-xs text-muted-foreground">({z.eta})</span> : null}
-                </span>
-              </span>
-              <span className="text-sm font-bold text-primary">{cost === 0 ? "Gratuit" : formatFCFA(cost)}</span>
-            </button>
-          );
-        })}
-      </div>
-      {zone?.carrier_name ? (
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Truck className="h-3.5 w-3.5 text-accent" /> Transporteur : <strong>{zone.carrier_name}</strong>
-        </p>
-      ) : null}
+                >
+                  <span className="flex items-center gap-1.5 text-[13px] font-bold">
+                    <Icon className={`h-4 w-4 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                    <span className="line-clamp-1">{z.name}</span>
+                  </span>
+                  <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">
+                    {z.eta ? `${z.eta} · ` : ""}
+                    {cost === 0 ? "Gratuit" : formatFCFA(cost)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {zone?.carrier_name ? (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Truck className="h-3.5 w-3.5 text-primary" /> Transporteur : <strong>{zone.carrier_name}</strong>
+            </p>
+          ) : null}
+          {/* Date estimée */}
+          {!out && zone && (
+            <div
+              className={`mt-3 rounded-lg border px-3 py-2.5 text-[12px] font-semibold ${
+                eta.after15
+                  ? "border-warning/40 bg-warning/10 text-warning-foreground"
+                  : "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A]"
+              }`}
+            >
+              🚚 Livraison estimée <span className="capitalize">{eta.label}</span>
+              {eta.after15 ? " — commandé après 15h, départ demain matin" : " — commandé avant 15h, départ aujourd'hui"}
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* d) Avertissement */}
-       <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3">
-        <p className="flex items-center gap-2 text-sm font-bold text-warning-foreground">
-          <AlertTriangle className="h-4 w-4" /> IMPORTANT AVANT DE COMMANDER
+      {/* 3) Quantité */}
+      <div className="mt-5 flex items-center justify-between">
+        <p className="text-sm font-bold">Quantité</p>
+        <div className="flex items-center gap-1 rounded-lg border border-border bg-background p-1">
+          <button
+            type="button"
+            aria-label="Diminuer"
+            disabled={qty <= 1}
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-secondary disabled:opacity-40"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <span className="w-10 text-center text-sm font-extrabold">{qty}</span>
+          <button
+            type="button"
+            aria-label="Augmenter"
+            disabled={qty >= maxQty}
+            onClick={() => {
+              const n = Math.min(maxQty, qty + 1);
+              setQty(n);
+              trackAddToCart(n);
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-secondary disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* 4) Récapitulatif */}
+      <div className="mt-4 rounded-lg bg-secondary/70 p-3.5 text-sm">
+        <div className="flex items-center justify-between text-muted-foreground">
+          <span>
+            Sous-total ({qty} × {formatFCFA(product.price)})
+          </span>
+          <span className="font-semibold text-foreground">{formatFCFA(subtotal)}</span>
+        </div>
+        <div className="mt-1.5 flex items-center justify-between text-muted-foreground">
+          <span>Livraison {zone ? `— ${zone.name}` : ""}</span>
+          <span className="font-semibold text-foreground">{shipCost === 0 ? "Gratuit" : formatFCFA(shipCost)}</span>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2.5 text-base font-extrabold">
+          <span>Total à la réception</span>
+          <span className="whitespace-nowrap text-[17px] text-[#16A34A]">{formatFCFA(total)}</span>
+        </div>
+      </div>
+      {discount > 0 && (
+        <p className="mt-2 text-center text-[12px] font-bold text-[#16A34A]">
+          Vous économisez {formatFCFA((ref! - product.price) * qty)}
         </p>
-        <p className="mt-2 text-sm text-foreground/80">
-          Commandez uniquement si vous êtes prêt(e) à recevoir votre colis dès que le livreur vous contacte.
-        </p>
-        <ul className="mt-2 space-y-1 text-sm text-foreground/80">
-          <li>📞 Numéro de téléphone joignable</li>
-          <li>📍 Adresse de livraison correcte</li>
-          <li>📦 Disponibilité pour recevoir le colis</li>
-        </ul>
-        <p className="mt-2 text-sm font-semibold text-warning-foreground">
-          Si vous n'êtes pas prêt(e) à recevoir votre colis, merci de ne pas passer commande.
+      )}
+
+      {/* 5) CTA */}
+      <div className="mt-4 space-y-2.5">
+        <button
+          type="submit"
+          form="cod-form"
+          disabled={submitting || !ready || out}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-[13px] font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-sm"
+        >
+          <ShoppingCart className="h-4 w-4" />
+          {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
+        </button>
+        <a
+          href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+        >
+          <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp (réponse en 10 min)
+        </a>
+        <button
+          type="button"
+          onClick={onAddToCart}
+          disabled={!ready || out}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50 sm:text-sm"
+        >
+          Ajouter au panier
+        </button>
+        <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+          ✅ Vous ne payez qu'à la réception du colis · Retour gratuit 7 jours
+          <br />
+          <a href={`tel:${settings.shop_phone_raw || SHOP.phoneRaw}`} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
+            <Phone className="h-3 w-3" /> Une question ? Appelez le {settings.shop_phone || SHOP.phone}
+          </a>
         </p>
       </div>
 
-      {/* e) Formulaire */}
-      <form key={lead?.phone ?? "guest"} onSubmit={onSubmit} className="mt-4 space-y-3">
+      {/* 6) Mini réassurance */}
+      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] font-semibold text-muted-foreground">
+        <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-primary" /> Livraison 24h à Abidjan</span>
+        <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Produit authentique</span>
+        <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary" /> Retrait possible en boutique</span>
+        <span className="flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-primary" /> SAV WhatsApp 7j/7</span>
+      </div>
+
+      {/* 7) Formulaire de commande */}
+      <form key={lead?.phone ?? "guest"} id="cod-form" onSubmit={onSubmit} className="mt-5 space-y-3 border-t border-border pt-5">
+        <p className="text-sm font-extrabold">Vos coordonnées <span className="font-normal text-muted-foreground">— paiement à la réception</span></p>
         <div
           aria-hidden="true"
           style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}
@@ -433,7 +496,7 @@ export function ProductOrderBlock({
             Nom et Prénoms <span className="text-destructive">*</span>
           </label>
           <div className="relative mt-1">
-            <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+            <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
             <input
               name="name"
               required
@@ -449,7 +512,7 @@ export function ProductOrderBlock({
             Téléphone <span className="text-destructive">*</span>
           </label>
           <div className="relative mt-1">
-            <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+            <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
             <input
               name="phone"
               type="tel"
@@ -468,7 +531,7 @@ export function ProductOrderBlock({
             required
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             <option value="">
               {zone ? `Choisir une ville (${zone.name})` : "Chargement des villes..."}
@@ -482,7 +545,7 @@ export function ProductOrderBlock({
           </select>
           {city === OTHER_CITY && (
             <div className="relative mt-2">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
               <input
                 value={customCity}
                 onChange={(e) => setCustomCity(e.target.value)}
@@ -502,7 +565,7 @@ export function ProductOrderBlock({
               Compagnie de transport préférée <span className="text-destructive">*</span>
             </label>
             <div className="relative mt-1">
-              <Bus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+              <Bus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
               <input
                 name="preferred_carrier"
                 required
@@ -514,43 +577,17 @@ export function ProductOrderBlock({
           </div>
         )}
 
-
-         <div className="rounded-lg border border-accent/30 bg-card p-3 text-sm">
-          <div className="flex items-center justify-between">
-            <span>Sous-total</span>
-            <span className="font-semibold">{formatFCFA(subtotal)}</span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <span>Livraison {zone ? `(${zone.name})` : ""}</span>
-            <span className="font-semibold">{shipCost === 0 ? "Gratuit" : formatFCFA(shipCost)}</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base font-bold">
-            <span>Total à payer</span>
-            <span className="text-primary">{formatFCFA(total)}</span>
-          </div>
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-3">
+          <p className="flex items-center gap-2 text-[13px] font-bold text-warning-foreground">
+            <AlertTriangle className="h-4 w-4" /> Avant de commander
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-foreground/80">
+            Commandez uniquement si vous êtes prêt(e) à recevoir votre colis dès que le livreur vous contacte :
+            numéro joignable, adresse correcte, disponibilité pour essayer le produit devant lui.
+          </p>
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting || !ready}
-           className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition hover:brightness-110 disabled:opacity-60 sm:text-base"
-        >
-          <ShoppingCart className="h-5 w-5" />
-          {!ready ? "Préparation du formulaire..." : submitting ? "Envoi..." : "Commandez & payer à la livraison"}
-        </button>
-        <button
-          type="button"
-          onClick={onAddToCart}
-          disabled={!ready}
-           className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-accent px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-accent transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
-        >
-          Ajouter au panier
-        </button>
-        <p className="text-center text-xs text-muted-foreground">
-          Vous ne payez qu'à la réception de votre colis.
-        </p>
+        {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
       </form>
     </div>
   );
