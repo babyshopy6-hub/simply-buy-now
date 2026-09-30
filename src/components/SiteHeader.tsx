@@ -6,7 +6,7 @@ import wordmark from "@/assets/babishop-wordmark.png";
 
 const TABS = [
   { label: "Accueil", to: "/" as const },
-  { label: "Produits", to: "/" as const },
+  { label: "Boutique", to: "/" as const },
   { label: "Promos", to: "/promos" as const },
   { label: "Nouveautés", to: "/nouveautes" as const },
   { label: "Livraison", to: "/livraison" as const },
@@ -41,9 +41,9 @@ export function SiteHeader() {
           <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
             <Link to="/" className="flex items-center gap-2">
               {s.shop_logo ? (
-                <img src={s.shop_logo} alt={s.shop_name} className="h-8 w-auto brightness-0 invert md:h-9" />
+                <img src={s.shop_logo} alt={s.shop_name} className="h-8 w-auto md:h-9" />
               ) : (
-                <img src={wordmark} alt={s.shop_name} className="h-8 w-auto brightness-0 invert md:h-9" />
+                <img src={s.shop_logo_dark || wordmark} alt={s.shop_name} className="h-8 w-auto md:h-9" />
               )}
             </Link>
              <div className="flex items-center gap-2 md:gap-3">
@@ -186,10 +186,10 @@ export function SiteFooter() {
         </div>
         {[
           { title: "Catégories", items: [
-            { label: "Caméras", to: "/" as const },
-            { label: "Sonnettes", to: "/" as const },
-            { label: "Serrures", to: "/" as const },
-            { label: "Maison connectée", to: "/" as const },
+            { label: "Sacs à main", to: "/" as const },
+            { label: "Sacs bandoulières", to: "/" as const },
+            { label: "Parfums Femme", to: "/" as const },
+            { label: "Parfums Homme", to: "/" as const },
           ]},
           { title: "Offres", items: [
             { label: "Promos", to: "/promos" as const },

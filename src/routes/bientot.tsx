@@ -8,17 +8,17 @@ export const Route = createFileRoute("/bientot")({
       { title: "Bientôt disponibles — BabiShop" },
       { name: "description", content: "Découvrez en avant-première les produits qui arrivent bientôt chez BabiShop." },
       { property: "og:title", content: "Bientôt disponibles — BabiShop" },
-      { property: "og:description", content: "Les prochains produits sécurité connectée à Abidjan." },
+      { property: "og:description", content: "Les prochains sacs et parfums à arriver chez BabiShop." },
     ],
   }),
   component: BientotPage,
 });
 
 const UPCOMING = [
-  { name: "Caméra extérieure 4K solaire", eta: "Août 2026" },
-  { name: "Serrure biométrique empreinte + code", eta: "Août 2026" },
-  { name: "Sonnette vidéo sans fil 2K", eta: "Septembre 2026" },
-  { name: "Kit alarme maison connectée", eta: "Septembre 2026" },
+  { name: "Cabas cuir grainé — nouvelle collection", eta: "Octobre 2026" },
+  { name: "Parfum floral ambré 100 ml", eta: "Octobre 2026" },
+  { name: "Sac à bandoulière vintage", eta: "Novembre 2026" },
+  { name: "Coffret duo parfums homme", eta: "Novembre 2026" },
 ];
 
 function BientotPage() {

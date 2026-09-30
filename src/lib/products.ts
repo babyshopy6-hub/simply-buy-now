@@ -79,7 +79,7 @@ export const DEFAULT_ETA = "24-48h à Abidjan, 3-5 jours à l'intérieur du pays
 // Static fallback used while settings load (and by the header/footer at SSR).
 export const SHOP = {
   name: "BabiShop",
-  tagline: "Électronique livrée chez vous à Abidjan",
+  tagline: "Sacs & parfums authentiques livrés à Abidjan",
   phone: "+225 07 57 70 59 86",
   phoneRaw: "+2250757705986",
   email: "babyshopy6@gmail.com",

@@ -6,7 +6,7 @@ import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Star, ShieldCheck, Phone, ArrowRight } from "lucide-react";
+import { ShoppingCart, Star, Sparkles, Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
@@ -61,23 +61,23 @@ function Home() {
 
 
 
-  const heroBadge = hero?.badge_text ?? "PAIEMENT À LA LIVRAISON";
-  const heroTitle1 = hero?.title_part1 ?? "Protégez votre maison avec les meilleures";
-  const heroTitleHl = hero?.title_highlight ?? "solutions connectées";
-  const heroDesc = hero?.description ??
-    "Découvrez nos caméras de surveillance, sonnettes connectées, serrures intelligentes et accessoires de sécurité. Livraison rapide partout en Côte d'Ivoire.";
+  const heroBadge = hero?.badge_text || "PAIEMENT À LA LIVRAISON";
+  const heroTitle1 = hero?.title_part1 || "L'élégance signée";
+  const heroTitleHl = hero?.title_highlight || "BabiShop";
+  const heroDesc = hero?.description ||
+    "Sacs en cuir, parfums de marque et coffrets cadeaux, vérifiés 100% authentiques. Essayez devant le livreur et payez à la réception. Livraison 24h à Abidjan, 2-3 jours partout en Côte d'Ivoire.";
   const heroImg = hero?.background_image_url && hero.background_image_url.length > 0 ? hero.background_image_url : heroSecurity.url;
   const heroSlides = (() => {
     const raw = (hero?.slides ?? []) as unknown;
     const list = Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string" && s.length > 0) : [];
     return list.length > 0 ? list : [heroImg];
   })();
-  const heroPrimaryTxt = hero?.primary_button_text ?? "Découvrir le catalogue";
-  const heroPrimaryLink = hero?.primary_button_link ?? "#produits";
-  const heroSecondaryTxt = hero?.secondary_button_text ?? "Nous contacter";
-  const heroSecondaryLink = hero?.secondary_button_link ?? `tel:${SHOP.phoneRaw}`;
-  const accent = hero?.primary_color ?? "#B88933";
-  const overlay = hero?.background_overlay_color ?? "#0F1F1A";
+  const heroPrimaryTxt = hero?.primary_button_text || "Découvrir le catalogue";
+  const heroPrimaryLink = hero?.primary_button_link || "#produits";
+  const heroSecondaryTxt = hero?.secondary_button_text || "Nous contacter";
+  const heroSecondaryLink = hero?.secondary_button_link || `tel:${SHOP.phoneRaw}`;
+  const accent = hero?.primary_color || "#B88933";
+  const overlay = hero?.background_overlay_color || "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
   const byTab =
     tab === "Nouveautés" ? (products.some((p) => p.isNew) ? products.filter((p) => p.isNew) : products) :
@@ -101,7 +101,7 @@ function Home() {
           className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
           style={{ color: accent, borderColor: `${accent}80`, background: `${accent}1A` }}
         >
-          <ShieldCheck className="h-3.5 w-3.5" /> {heroBadge}
+          <Sparkles className="h-3.5 w-3.5" /> {heroBadge}
         </span>
         <h1 className="mt-3 line-clamp-3 text-lg font-bold leading-snug text-primary-foreground sm:text-3xl sm:leading-tight lg:text-4xl">
           {heroTitle1} <span style={{ color: accent }}>{heroTitleHl}</span>
@@ -272,26 +272,29 @@ function Home() {
                         {p.name}
                       </Link>
                       <div className="mt-1"><Stars n={5} /></div>
-                      <div className="mt-2 flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
+                      <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                        <span className="whitespace-nowrap text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
                         {p.oldPrice && (
-                          <span className="text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>
+                          <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>
                         )}
                       </div>
-                      {p.stock < 10 && (
+                      {p.stock <= 0 ? (
+                        <p className="mt-1 text-[11px] font-semibold text-destructive">Rupture de stock</p>
+                      ) : p.stock < 10 ? (
                         <p className="mt-1 text-[11px] font-medium text-accent">
                           Plus que {p.stock} en stock
                         </p>
-                      )}
+                      ) : null}
                       <button
                         type="button"
+                        disabled={p.stock <= 0}
                         onClick={() => {
                           addWithLead(p, 1);
                           metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
                         }}
-                        className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
+                        className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        <ShoppingCart className="h-3.5 w-3.5" /> Ajouter au panier
+                        <ShoppingCart className="h-3.5 w-3.5" /> {p.stock <= 0 ? "Indisponible" : "Ajouter au panier"}
                       </button>
                     </div>
                   </div>
@@ -397,16 +400,16 @@ export const Route = createFileRoute("/")({
   ),
   head: () => ({
     meta: [
-      { title: "BabiShop — Caméras, sonnettes et serrures connectées à Abidjan" },
+      { title: "BabiShop — Sacs & parfums authentiques à Abidjan | Paiement à la livraison" },
       {
         name: "description",
         content:
-          "Achetez vos caméras de surveillance, sonnettes et serrures connectées en Côte d'Ivoire. Paiement à la livraison, livraison rapide à Abidjan.",
+          "Sacs en cuir, parfums de marque et coffrets cadeaux livrés à Abidjan en 24h. Produits vérifiés authentiques, paiement à la livraison partout en Côte d'Ivoire.",
       },
-      { property: "og:title", content: "BabiShop — Sécurité connectée à Abidjan" },
+      { property: "og:title", content: "BabiShop — Sacs & parfums authentiques à Abidjan" },
       {
         property: "og:description",
-        content: "Caméras, sonnettes et serrures intelligentes livrées partout en Côte d'Ivoire. Paiement à la livraison.",
+        content: "Sacs & parfums vérifiés authentiques, livrés en 24h à Abidjan. Payez à la réception, essayez devant le livreur.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

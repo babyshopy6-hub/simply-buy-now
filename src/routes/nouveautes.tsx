@@ -14,7 +14,7 @@ export const Route = createFileRoute("/nouveautes")({
       { title: "Nouveautés — BabiShop" },
       { name: "description", content: "Découvrez les derniers produits ajoutés au catalogue BabiShop." },
       { property: "og:title", content: "Nouveautés — BabiShop" },
-      { property: "og:description", content: "Les dernières arrivées sécurité connectée chez BabiShop." },
+      { property: "og:description", content: "Les dernières arrivées sacs & parfums chez BabiShop." },
     ],
   }),
   component: NouveautesPage,
@@ -45,7 +45,7 @@ function NouveautesPage() {
                 {p.name}
               </Link>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
+                <span className="whitespace-nowrap text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
               </div>
               <button
                 type="button"

@@ -12,9 +12,9 @@ export const Route = createFileRoute("/promos")({
   head: () => ({
     meta: [
       { title: "Promotions — BabiShop" },
-      { name: "description", content: "Profitez de nos meilleures offres sur la sécurité connectée à Abidjan." },
+      { name: "description", content: "Profitez de nos meilleures offres sur les sacs et parfums à Abidjan." },
       { property: "og:title", content: "Promotions — BabiShop" },
-      { property: "og:description", content: "Réductions sur caméras, sonnettes, serrures et accessoires connectés." },
+      { property: "og:description", content: "Réductions sur sacs en cuir, parfums de marque et coffrets cadeaux." },
     ],
   }),
   component: PromosPage,
@@ -50,7 +50,7 @@ function PromosPage() {
                     {p.name}
                   </Link>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
+                    <span className="whitespace-nowrap text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
                     <span className="text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice!)}</span>
                   </div>
                   <button
