@@ -65,11 +65,11 @@ const DEFAULTS: SiteSettings = {
   social_linkedin: "",
   social_maps: "",
 
-  color_primary: "#123F3B",
+  color_primary: "#1E3A34",
   color_primary_foreground: "#FFFFFF",
-  color_accent: "#B88933",
-  color_background: "#F8F5F0",
-  color_foreground: "#2D2D2D",
+  color_accent: "#C99A2E",
+  color_background: "#FFFFFF",
+  color_foreground: "#1A1A1A",
   color_card: "#FFFFFF",
 
   shipping_fee: String(SHOP.shippingFee),

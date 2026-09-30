@@ -6,14 +6,13 @@ import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Star, Sparkles, Phone, ArrowRight } from "lucide-react";
+import { ShoppingCart, Star, Sparkles, Phone, ArrowRight, Heart, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
-import heroSecurity from "@/assets/hero-security.jpg.asset.json";
-import { HeroCarousel } from "@/components/HeroCarousel";
 import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
-import { ReassuranceBar, UniversSection, TestezBanner, PaymentStrip, Reveal } from "@/components/MarketingSections";
+import { ReassuranceBar, CategoriesSection, TestezBanner, PaymentStrip, Reveal } from "@/components/MarketingSections";
+import { useSiteSettings } from "@/lib/settings-context";
 
 
 function Stars({ n = 5 }: { n?: number }) {
@@ -27,6 +26,72 @@ function Stars({ n = 5 }: { n?: number }) {
 }
 
 
+function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
+  const [fav, setFav] = useState(false);
+  const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
+  const out = p.stock <= 0;
+  return (
+    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="relative aspect-square overflow-hidden bg-secondary">
+        <Link to="/products/$slug" params={{ slug: p.slug }} className="block h-full w-full">
+          <SmartImage
+            src={p.image}
+            alt={p.name}
+            width={400}
+            height={400}
+            sizes="(max-width: 640px) 50vw, 25vw"
+            className={`h-full w-full object-cover transition duration-300 group-hover:scale-105 ${out ? "opacity-60 grayscale" : ""}`}
+          />
+        </Link>
+        {off > 0 && <span className="absolute left-2 top-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
+        <button
+          type="button"
+          aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+          onClick={() => setFav((v) => !v)}
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow transition hover:scale-110"
+        >
+          <Heart className={`h-4 w-4 ${fav ? "fill-destructive text-destructive" : "text-gray-400"}`} />
+        </button>
+        {out && (
+          <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm font-extrabold uppercase tracking-widest text-destructive">
+            Rupture
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3.5">
+        <Link to="/products/$slug" params={{ slug: p.slug }} className="line-clamp-2 text-[13px] font-bold leading-snug transition hover:text-primary">
+          {p.name}
+        </Link>
+        <div className="mt-1.5 flex items-center gap-1.5">
+          <Stars n={5} />
+          <span className="truncate text-[11px] text-muted-foreground">{p.category}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="whitespace-nowrap text-[17px] font-extrabold text-primary">{formatFCFA(p.price)}</span>
+          {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>}
+        </div>
+        <p className="mt-1 text-[11px] font-semibold">
+          {out ? (
+            <span className="text-muted-foreground">✕ Rupture de stock</span>
+          ) : p.stock < 10 ? (
+            <span className="text-[#16A34A]">● Plus que {p.stock} en stock</span>
+          ) : (
+            <span className="text-[#16A34A]">● En stock</span>
+          )}
+        </p>
+        <button
+          type="button"
+          disabled={out}
+          onClick={() => onAdd(p)}
+          className="mt-3 w-full rounded-lg bg-primary px-3 py-2.5 text-xs font-bold uppercase text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
+        >
+          {out ? "Indisponible" : "+ Ajouter au panier"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const TABS = ["Tous les produits", "En vedette", "Nouveautés"] as const;
 
 const PER_PAGE = 12;
@@ -36,6 +101,7 @@ function Home() {
   const [cat, setCat] = useState<string>("Toutes");
   const [page, setPage] = useState(1);
   const { addWithLead } = useCart();
+  const settings = useSiteSettings();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
   const catFn = useServerFn(listCategoriesTree);
@@ -62,23 +128,17 @@ function Home() {
 
 
 
-  const heroBadge = hero?.badge_text || "PAIEMENT À LA LIVRAISON";
+  const heroBadge = hero?.badge_text || "SACS & PARFUMS AUTHENTIQUES · ABIDJAN";
   const heroTitle1 = hero?.title_part1 || "L'élégance signée";
   const heroTitleHl = hero?.title_highlight || "BabiShop";
   const heroDesc = hero?.description ||
     "Sacs en cuir, parfums de marque et coffrets cadeaux, vérifiés 100% authentiques. Essayez devant le livreur et payez à la réception. Livraison 24h à Abidjan, 2-3 jours partout en Côte d'Ivoire.";
-  const heroImg = hero?.background_image_url && hero.background_image_url.length > 0 ? hero.background_image_url : heroSecurity.url;
-  const heroSlides = (() => {
-    const raw = (hero?.slides ?? []) as unknown;
-    const list = Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string" && s.length > 0) : [];
-    return list.length > 0 ? list : [heroImg];
-  })();
-  const heroPrimaryTxt = hero?.primary_button_text || "Découvrir le catalogue";
+  const heroPrimaryTxt = hero?.primary_button_text || "Voir les sacs";
   const heroPrimaryLink = hero?.primary_button_link || "#produits";
-  const heroSecondaryTxt = hero?.secondary_button_text || "Nous contacter";
-  const heroSecondaryLink = hero?.secondary_button_link || `tel:${SHOP.phoneRaw}`;
+  const wa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");
+  const heroSecondaryTxt = hero?.secondary_button_text || "Commander sur WhatsApp";
+  const heroSecondaryLink = hero?.secondary_button_link || `https://wa.me/${wa}?text=${encodeURIComponent("Bonjour BabiShop, je souhaite commander")}`;
   const accent = hero?.primary_color || "#B88933";
-  const overlay = hero?.background_overlay_color || "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
   const heroProduct = products.find((p) => p.oldPrice) ?? products.find((p) => p.isFeatured) ?? products[0];
   const byTab =
@@ -90,6 +150,13 @@ function Home() {
   const current = Math.min(page, totalPages);
   const pageItems = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
   const catNames = ["Toutes", ...Array.from(new Set([...categories.map((c) => c.name), ...products.map((p) => p.category)]))];
+  const categoryItems = (() => {
+    const names = Array.from(new Set([...categories.map((c) => c.name), ...products.map((p) => p.category)].filter(Boolean)));
+    const counts = new Map<string, number>();
+    for (const pr of products) counts.set(pr.category.toLowerCase(), (counts.get(pr.category.toLowerCase()) || 0) + 1);
+    return names.map((n) => ({ name: n, count: counts.get(n.toLowerCase()) || 0 })).sort((a, b) => b.count - a.count);
+  })();
+  const bestsellers = Array.from(new Set([...products.filter((p) => p.isFeatured), ...products.filter((p) => p.oldPrice), ...products])).slice(0, 4);
   const selectTab = (t: (typeof TABS)[number]) => { setTab(t); setPage(1); };
   const selectCat = (c: string) => { setCat(c); setPage(1); };
 
@@ -97,62 +164,97 @@ function Home() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      {/* Hero banner — pleine largeur, carrousel */}
-      <HeroCarousel images={heroSlides} overlay={overlay}>
-        <span
-          className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
-          style={{ color: accent, borderColor: `${accent}80`, background: `${accent}1A` }}
-        >
-          <Sparkles className="h-3.5 w-3.5" /> {heroBadge}
-        </span>
-        <h1 className="mt-3 line-clamp-3 text-lg font-bold leading-snug text-primary-foreground sm:text-3xl sm:leading-tight lg:text-4xl">
-          {heroTitle1} <span style={{ color: accent }}>{heroTitleHl}</span>
-        </h1>
-        <p className="mt-2 hidden max-w-xl text-xs text-primary-foreground/85 sm:line-clamp-2 sm:block sm:text-sm">
-          {heroDesc}
-        </p>
-        <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:flex-row sm:flex-wrap sm:gap-3">
-          <a
-            href={heroPrimaryLink}
-            className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide shadow-lg transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm"
-            style={{ background: accent, color: "#111" }}
-          >
-            {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
-          </a>
-          <a
-            href={heroSecondaryLink}
-            className="inline-flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 bg-transparent px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground transition hover:bg-primary-foreground hover:text-primary sm:px-6 sm:py-3 sm:text-sm"
-          >
-            <Phone className="h-4 w-4" /> {heroSecondaryTxt}
-          </a>
-        </div>
-        {heroProduct && (
-          <Link
-            to="/products/$slug"
-            params={{ slug: heroProduct.slug }}
-            className="absolute right-4 top-1/2 hidden w-52 -translate-y-1/2 overflow-hidden rounded-xl bg-white text-[#1A1A1A] shadow-2xl transition hover:-translate-y-[calc(50%+4px)] lg:block"
-          >
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#25D366] px-2.5 py-1 text-[10px] font-bold uppercase text-white">
-              Coup de cœur
+      {/* Hero — fond vert profond, carte produit à droite (maquette Sacs & Parfums) */}
+      <section className="bg-gradient-to-br from-[#1E3A34] via-[#16302B] to-[#142B26] text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
+          <div>
+            <span
+              className="inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
+              style={{ color: "#E8B84B", borderColor: "#C99A2E66", background: "#C99A2E1A" }}
+            >
+              <Sparkles className="h-3.5 w-3.5" /> {heroBadge}
             </span>
-            <SmartImage src={heroProduct.image} alt={heroProduct.name} width={240} height={190} className="h-[150px] w-full object-cover" />
-            <div className="p-3">
-              <p className="line-clamp-1 text-[13px] font-bold">{heroProduct.name}</p>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="whitespace-nowrap text-[15px] font-extrabold text-primary">{formatFCFA(heroProduct.price)}</span>
-                {heroProduct.oldPrice && <span className="whitespace-nowrap text-[11px] text-gray-400 line-through">{formatFCFA(heroProduct.oldPrice)}</span>}
-              </div>
-              <span className="mt-2 inline-flex w-full items-center justify-center rounded-full bg-[#123F3B] px-3 py-2 text-[11px] font-bold uppercase text-white">
-                Commander
-              </span>
+            <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#E8B84B] sm:text-4xl lg:text-5xl">
+              {heroTitle1} {heroTitleHl}.
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">{heroDesc}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href={heroPrimaryLink}
+                className="inline-flex items-center gap-2 rounded-full bg-[#C99A2E] px-6 py-3 text-sm font-extrabold text-[#142B26] shadow-lg transition hover:brightness-110"
+              >
+                {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={heroSecondaryLink}
+                target={heroSecondaryLink.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-white/70 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-[#142B26]"
+              >
+                <Phone className="h-4 w-4" /> {heroSecondaryTxt}
+              </a>
             </div>
-          </Link>
-        )}
-      </HeroCarousel>
+          </div>
+          {heroProduct && (
+            <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-white/15 bg-white/[0.06] p-4 shadow-2xl">
+              <div className="relative overflow-hidden rounded-xl bg-white">
+                <SmartImage src={heroProduct.image} alt={heroProduct.name} width={420} height={260} className="h-52 w-full object-cover sm:h-56" />
+                {heroProduct.stock > 0 && (
+                  <span className="absolute left-3 top-3 rounded-full bg-[#16A34A] px-2.5 py-1 text-[10px] font-bold text-white shadow">
+                    ● En stock — {heroProduct.stock} pièces
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-white/60">Offre du week-end</p>
+              <Link to="/products/$slug" params={{ slug: heroProduct.slug }} className="mt-0.5 line-clamp-1 block text-sm font-bold text-white transition hover:text-[#E8B84B]">
+                {heroProduct.name}
+              </Link>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <span className="whitespace-nowrap text-xl font-extrabold text-[#E8B84B]">{formatFCFA(heroProduct.price)}</span>
+                {heroProduct.oldPrice && <span className="whitespace-nowrap text-xs text-white/45 line-through">{formatFCFA(heroProduct.oldPrice)}</span>}
+              </div>
+              <a
+                href={`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour BabiShop, je souhaite commander : ${heroProduct.name} (${formatFCFA(heroProduct.price)})`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110"
+              >
+                <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
 
       <ReassuranceBar />
 
-      <UniversSection />
+      <CategoriesSection items={categoryItems} />
+
+      {/* Meilleures ventes */}
+      {bestsellers.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+          <Reveal className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold sm:text-2xl">Meilleures ventes</h2>
+              <p className="mt-1 text-[13px] text-muted-foreground">Le choix de nos clients à Abidjan</p>
+            </div>
+            <a href="#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {bestsellers.map((p, i) => (
+              <Reveal key={p.slug} delay={i * 70}>
+                <BestCard
+                  p={p}
+                  onAdd={(prod) => {
+                    addWithLead(prod, 1);
+                    metaPixel.addToCart({ slug: prod.slug, name: prod.name, price: prod.price, qty: 1 });
+                  }}
+                />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
 
       {/* Main: sidebar + grid */}
@@ -217,7 +319,7 @@ function Home() {
 
           {/* Products area */}
           <div>
-            <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Catalogue</p><h2 className="text-xl font-bold sm:text-2xl">Nos produits</h2></div><span className="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold text-primary">{filtered.length} article{filtered.length > 1 ? "s" : ""}</span></div>
+            <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Catalogue</p><h2 className="text-xl font-bold sm:text-2xl">Tout le catalogue</h2></div><span className="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold text-primary">{filtered.length} article{filtered.length > 1 ? "s" : ""}</span></div>
             {/* Tabs */}
              <div className="mb-3 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-panel p-1">
               {TABS.map((t) => (

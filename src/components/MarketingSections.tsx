@@ -93,37 +93,40 @@ export function ReassuranceBar() {
   );
 }
 
-/* ─────────────────────────── Nos univers (catégories) ─────────────────────────── */
-const UNIVERS = [
-  { label: "Sacs à main", sub: "Cuir & cabas", icon: Handbag },
-  { label: "Sacs bandoulières", sub: "Élégance pratique", icon: ShoppingBag },
-  { label: "Parfums Femme", sub: "Fleuris & ambrés", icon: Sparkles },
-  { label: "Parfums Homme", sub: "Boisés & frais", icon: Droplets },
-  { label: "Coffrets cadeaux", sub: "Prêts à offrir", icon: Gift },
-];
+/* ─────────────────────────── Nos catégories (compteurs réels) ─────────────────────────── */
+const CATEGORY_ICONS = [Handbag, ShoppingBag, Sparkles, Droplets, Gift];
 
-export function UniversSection() {
+export function CategoriesSection({ items }: { items: { name: string; count: number }[] }) {
+  if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-      <Reveal className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-accent">Boutique</p>
-        <h2 className="text-xl font-bold sm:text-2xl">Nos univers</h2>
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <Reveal className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold sm:text-2xl">Nos catégories</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Retrouvez nos gammes les plus populaires</p>
+        </div>
+        <a href="/#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
       </Reveal>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {UNIVERS.map((u, i) => (
-          <Reveal key={u.label} delay={i * 70}>
-            <a
-              href="/#produits"
-              className="group flex h-full flex-col items-start gap-2 rounded-xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                <u.icon className="h-5 w-5" />
-              </span>
-              <span className="text-sm font-bold leading-tight">{u.label}</span>
-              <span className="text-[11px] text-muted-foreground">{u.sub}</span>
-            </a>
-          </Reveal>
-        ))}
+        {items.slice(0, 5).map((u, i) => {
+          const Icon = CATEGORY_ICONS[i % CATEGORY_ICONS.length];
+          return (
+            <Reveal key={u.name} delay={i * 70}>
+              <a
+                href="/#produits"
+                className="group flex h-full flex-col items-start gap-2 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="text-sm font-bold leading-tight">
+                  {u.name}
+                  <span className="ml-1 font-medium text-muted-foreground">{u.count} article{u.count > 1 ? "s" : ""}</span>
+                </span>
+              </a>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );
@@ -136,25 +139,25 @@ export function TestezBanner() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <Reveal>
-        <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#0C2B26] px-6 py-8 text-primary-foreground sm:px-10 sm:py-10">
+        <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E3A34] to-[#142B26] px-6 py-8 text-white sm:px-10 sm:py-10">
           <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-accent">Notre engagement</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#E8B84B]">Notre engagement</p>
               <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Testez avant de payer, chez vous</h2>
-              <p className="mt-2 max-w-xl text-sm text-primary-foreground/85">
+              <p className="mt-2 max-w-xl text-sm text-white/75">
                 Sac ouvert, parfum senti : notre livreur attend que vous validiez. Aucun paiement avant que le produit vous convienne.
               </p>
-              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-primary-foreground/90">
-                <li className="flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-accent" /> Résa 7j/7 sur WhatsApp</li>
-                <li className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-accent" /> Abidjan 24h · intérieur 2-3 jours</li>
-                <li className="flex items-center gap-1.5"><RotateCcw className="h-3.5 w-3.5 text-accent" /> Échange taille & couleur offert</li>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-white/85">
+                <li className="flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-[#E8B84B]" /> Résa 7j/7 sur WhatsApp</li>
+                <li className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-[#E8B84B]" /> Abidjan 24h · intérieur 2-3 jours</li>
+                <li className="flex items-center gap-1.5"><RotateCcw className="h-3.5 w-3.5 text-[#E8B84B]" /> Échange taille & couleur offert</li>
               </ul>
             </div>
             <a
               href={`https://wa.me/${wa}?text=${encodeURIComponent("Bonjour BabiShop, je souhaite commander")}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-[#1A1A1A] shadow-lg transition hover:brightness-110"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C99A2E] px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-[#142B26] shadow-lg transition hover:brightness-110"
             >
               <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp
             </a>
@@ -170,17 +173,23 @@ const MOYENS = ["Orange Money", "MTN MoMo", "Wave", "Espèces à la livraison", 
 
 export function PaymentStrip() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <Reveal>
-        <div className="flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-border bg-card px-4 py-4">
-          <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" /> Paiement 100% sécurisé
-          </span>
-          {MOYENS.map((m) => (
-            <span key={m} className="rounded-full border border-border bg-secondary px-3 py-1 text-[12px] font-semibold text-secondary-foreground">
-              {m}
+        <div className="rounded-2xl border border-border bg-secondary/50 px-5 py-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h3 className="text-[15px] font-extrabold">Payez comme vous voulez 🇨🇮</h3>
+            <p className="text-xs text-muted-foreground">Paiement à la livraison accepté · Pas de frais cachés · Reçu fourni</p>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            {MOYENS.map((m) => (
+              <span key={m} className="rounded-full border border-border bg-card px-3.5 py-1.5 text-[12px] font-semibold shadow-sm">
+                {m}
+              </span>
+            ))}
+            <span className="ml-auto hidden items-center gap-1.5 text-[12px] font-bold text-primary sm:flex">
+              <ShieldCheck className="h-4 w-4" /> Commande protégée
             </span>
-          ))}
+          </div>
         </div>
       </Reveal>
     </section>
