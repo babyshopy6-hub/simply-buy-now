@@ -82,6 +82,7 @@ export const SHOP = {
   tagline: "Sacs & parfums authentiques livrés à Abidjan",
   phone: "+225 07 57 70 59 86",
   phoneRaw: "+2250757705986",
+  whatsapp: "2250564945806",
   email: "babyshopy6@gmail.com",
   address: "Abidjan, Côte d'Ivoire",
   shippingFee: 2000,

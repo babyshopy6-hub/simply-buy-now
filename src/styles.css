@@ -106,3 +106,21 @@
 .product-description video { display: block; width: 100%; max-width: 720px; margin: 1.5rem auto; border-radius: 1rem; }
 .product-description pre { background: var(--muted); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.875rem; }
 
+
+/* ── BabiShop — Sacs & Parfums : bandeau défilant, pulse WhatsApp, apparition au scroll ── */
+@keyframes babishop-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: babishop-marquee 32s linear infinite; }
+.marquee-pause:hover .animate-marquee { animation-play-state: paused; }
+
+@keyframes babishop-wa-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45); }
+  50% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+}
+.animate-wa-pulse { animation: babishop-wa-pulse 2.2s ease-out infinite; }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-marquee, .animate-wa-pulse { animation: none; }
+}

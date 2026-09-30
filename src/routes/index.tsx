@@ -13,6 +13,7 @@ import { metaPixel } from "@/lib/meta-pixel";
 import heroSecurity from "@/assets/hero-security.jpg.asset.json";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
+import { ReassuranceBar, UniversSection, TestezBanner, PaymentStrip, Reveal } from "@/components/MarketingSections";
 
 
 function Stars({ n = 5 }: { n?: number }) {
@@ -79,6 +80,7 @@ function Home() {
   const accent = hero?.primary_color || "#B88933";
   const overlay = hero?.background_overlay_color || "#0F1F1A";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
+  const heroProduct = products.find((p) => p.oldPrice) ?? products.find((p) => p.isFeatured) ?? products[0];
   const byTab =
     tab === "Nouveautés" ? (products.some((p) => p.isNew) ? products.filter((p) => p.isNew) : products) :
     tab === "En vedette" ? (products.some((p) => p.isFeatured) ? products.filter((p) => p.isFeatured) : products) :
@@ -124,7 +126,33 @@ function Home() {
             <Phone className="h-4 w-4" /> {heroSecondaryTxt}
           </a>
         </div>
+        {heroProduct && (
+          <Link
+            to="/products/$slug"
+            params={{ slug: heroProduct.slug }}
+            className="absolute right-4 top-1/2 hidden w-52 -translate-y-1/2 overflow-hidden rounded-xl bg-white text-[#1A1A1A] shadow-2xl transition hover:-translate-y-[calc(50%+4px)] lg:block"
+          >
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#25D366] px-2.5 py-1 text-[10px] font-bold uppercase text-white">
+              Coup de cœur
+            </span>
+            <SmartImage src={heroProduct.image} alt={heroProduct.name} width={240} height={190} className="h-[150px] w-full object-cover" />
+            <div className="p-3">
+              <p className="line-clamp-1 text-[13px] font-bold">{heroProduct.name}</p>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="whitespace-nowrap text-[15px] font-extrabold text-primary">{formatFCFA(heroProduct.price)}</span>
+                {heroProduct.oldPrice && <span className="whitespace-nowrap text-[11px] text-gray-400 line-through">{formatFCFA(heroProduct.oldPrice)}</span>}
+              </div>
+              <span className="mt-2 inline-flex w-full items-center justify-center rounded-full bg-[#123F3B] px-3 py-2 text-[11px] font-bold uppercase text-white">
+                Commander
+              </span>
+            </div>
+          </Link>
+        )}
       </HeroCarousel>
+
+      <ReassuranceBar />
+
+      <UniversSection />
 
 
       {/* Main: sidebar + grid */}
@@ -352,6 +380,10 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <TestezBanner />
+
+      <PaymentStrip />
 
       <SiteFooter />
     </div>

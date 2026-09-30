@@ -3,6 +3,7 @@ import { ShoppingCart, Phone, Search, User, Home, LayoutGrid, MessageCircle, Tag
 import { useCart } from "@/lib/cart";
 import { useSiteSettings } from "@/lib/settings-context";
 import wordmark from "@/assets/babishop-wordmark.png";
+import { MarqueeStrip, WhatsAppFloat } from "@/components/MarketingSections";
 
 const TABS = [
   { label: "Accueil", to: "/" as const },
@@ -21,6 +22,7 @@ export function SiteHeader() {
 
   return (
     <>
+      <MarqueeStrip />
       <header className="site-header w-full border-b border-border bg-panel md:ml-[72px] md:w-[calc(100%-72px)]">
         <aside className="fixed inset-y-0 left-0 z-50 hidden w-[72px] flex-col items-center border-r border-border bg-background py-3 md:flex">
           <Link to="/" aria-label="Accueil BabiShop" className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-lg font-black text-primary-foreground shadow-[0_0_24px_color-mix(in_oklab,var(--primary)_30%,transparent)]">B</Link>
@@ -112,6 +114,7 @@ export function SiteHeader() {
 
       {/* Mobile bottom nav */}
       <MobileBottomNav count={count} />
+      <WhatsAppFloat />
     </>
   );
 }
