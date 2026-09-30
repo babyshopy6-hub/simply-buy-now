@@ -260,7 +260,6 @@ export function RelatedProducts({ current }: { current: Product }) {
     queryKey: ["shop", "products"],
     queryFn: () => listFn(),
     staleTime: 60_000,
-    initialData: [],
   });
   const related = all.filter((p) => p.slug !== current.slug);
   const items = [...related.filter((p) => p.category === current.category), ...related].slice(0, 4);
