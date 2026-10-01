@@ -117,6 +117,10 @@ export function ProductOrderBlock({
   };
   // Champ « compagnie de transport » : uniquement pour l'intérieur du pays
   const showCarrierField = !!zone && zone.slug !== "abidjan";
+  /** Miroirs de lecture pour le message WhatsApp (les inputs restent non contrôlés). */
+  const [waName, setWaName] = useState("");
+  const [waPhone, setWaPhone] = useState("");
+  const [waCarrier, setWaCarrier] = useState("");
 
   // Meta AddToCart : déclenché une seule fois dès que le visiteur choisit un pack.
   const trackAddToCart = (nextQty: number) => {
@@ -152,12 +156,16 @@ export function ProductOrderBlock({
   const eta = etaInfo(zone?.eta);
   const wa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");
 
+  const resolvedCity = city === OTHER_CITY ? customCity.trim() : city.trim();
   const waMessage = [
     `Bonjour BabiShop, je souhaite commander :`,
     `• ${product.name}${optionsLabel && !options.every((o) => !selectedOptions[o.slug]) ? ` (${optionsLabel})` : ""}`,
     `• Quantité : ${qty}`,
     zone ? `• Zone : ${zone.name}` : null,
+    resolvedCity ? `• Ville : ${resolvedCity}` : null,
+    showCarrierField && waCarrier.trim() ? `• Compagnie de transport : ${waCarrier.trim()}` : null,
     `• Total à la réception : ${formatFCFA(total)}`,
+    waName.trim() || waPhone.trim() ? `— Mes coordonnées : ${[waName.trim(), waPhone.trim()].filter(Boolean).join(" / ")}` : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -503,6 +511,7 @@ export function ProductOrderBlock({
               minLength={2}
               defaultValue={lead?.name ?? ""}
               placeholder="Votre nom complet"
+              onChange={(e) => setWaName(e.target.value)}
               className={fieldClass}
             />
           </div>
@@ -519,6 +528,7 @@ export function ProductOrderBlock({
               required
               defaultValue={lead?.phone ?? ""}
               placeholder="+225 07 00 00 00 00"
+              onChange={(e) => setWaPhone(e.target.value)}
               className={fieldClass}
             />
           </div>
@@ -571,6 +581,7 @@ export function ProductOrderBlock({
                 required
                 maxLength={80}
                 placeholder="Ex : UTB, Sonef, MTV..."
+                onChange={(e) => setWaCarrier(e.target.value)}
                 className={fieldClass}
               />
             </div>
@@ -588,6 +599,26 @@ export function ProductOrderBlock({
         </div>
 
         {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={submitting || !ready || out}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-[13px] font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-sm"
+        >
+          <ShoppingCart className="h-4 w-4" />
+          {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
+        </button>
+        <a
+          href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+        >
+          <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp (réponse en 10 min)
+        </a>
+        <p className="text-center text-[11px] text-muted-foreground">
+          💬 Via WhatsApp : votre message inclut automatiquement ville, compagnie et coordonnées saisies ici.
+        </p>
       </form>
     </div>
   );
