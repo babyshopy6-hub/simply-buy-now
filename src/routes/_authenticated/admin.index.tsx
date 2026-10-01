@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function Dashboard() {
   const listOrders = useServerFn(adminListOrders);
   const listProducts = useServerFn(adminListProducts);
+  const session = useSession();
   const { data: orders = [] } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listOrders() });
   const { data: products = [] } = useQuery({ queryKey: ["admin", "products"], queryFn: () => listProducts() });
 
