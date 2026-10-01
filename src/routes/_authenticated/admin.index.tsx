@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListOrders, adminListProducts, amIAdmin } from "@/lib/admin.functions";
+import { adminListOrders, adminListProducts } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
 import { useSession } from "@/lib/auth";
 import { Package, ShoppingBag, Clock, CheckCircle2, UserCircle2 } from "lucide-react";
