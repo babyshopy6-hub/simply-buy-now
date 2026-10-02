@@ -5,6 +5,7 @@ import { adminListOrders, adminListProducts } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
 import { useSession } from "@/lib/auth";
 import { Package, ShoppingBag, Clock, CheckCircle2, UserCircle2 } from "lucide-react";
+import { ChangePasswordCard } from "@/components/admin/ChangePasswordCard";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: Dashboard,
@@ -54,6 +55,7 @@ function Dashboard() {
           </div>
         </dl>
       </div>
+      <ChangePasswordCard email={session?.user.email} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <div key={c.label} className={`rounded-xl border border-border p-4 ${c.color}`}>
