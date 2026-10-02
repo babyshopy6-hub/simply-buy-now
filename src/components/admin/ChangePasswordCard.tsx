@@ -1,56 +1,31 @@
 import { useState } from "react";
-import { z } from "zod";
 import { toast } from "sonner";
 import { KeyRound, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const schema = z
-  .object({
-    password: z.string().min(8, "8 caractères minimum").max(72, "72 caractères maximum"),
-    confirm: z.string(),
-    code: z.string().trim().regex(/^\d{6,10}$/, "Code reçu par email invalide"),
-  })
-  .refine((d) => d.password === d.confirm, { message: "Les mots de passe ne correspondent pas", path: ["confirm"] });
-
+// Uses the recovery-link flow: works for Google-only accounts (no current password)
+// and the recovery session is exempt from the "current password required" rule.
 export function ChangePasswordCard({ email }: { email?: string | null }) {
-  const [sent, setSent] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [sending, setSending] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [askConfirm, setAskConfirm] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const sendCode = async () => {
+  const send = async () => {
+    if (!email) return;
     setSending(true);
-    const { error } = await supabase.auth.reauthenticate();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth?mode=recovery&redirect=${encodeURIComponent("/admin")}`,
+    });
     setSending(false);
-    if (error) return toast.error("Envoi du code impossible : " + error.message);
+    setAsk(false);
+    if (error) return toast.error("Envoi impossible : " + error.message);
     setSent(true);
-    toast.success(`Code de vérification envoyé à ${email}`);
-  };
-
-  const review = (e: React.FormEvent) => {
-    e.preventDefault();
-    const r = schema.safeParse({ password, confirm, code });
-    if (!r.success) return toast.error(r.error.issues[0].message);
-    setAskConfirm(true);
-  };
-
-  const save = async () => {
-    setSaving(true);
-    const { error } = await supabase.auth.updateUser({ password, nonce: code.trim() });
-    setSaving(false);
-    setAskConfirm(false);
-    if (error) return toast.error("Échec : " + error.message);
-    toast.success("Mot de passe mis à jour");
-    setSent(false); setCode(""); setPassword(""); setConfirm("");
+    toast.success(`Lien envoyé à ${email}`);
   };
 
   return (
@@ -59,40 +34,29 @@ export function ChangePasswordCard({ email }: { email?: string | null }) {
         <KeyRound className="h-5 w-5 text-accent" />
         <h2 className="font-semibold">Changer mon mot de passe</h2>
       </div>
-      {!sent ? (
-        <div className="mt-3 space-y-3 text-sm">
-          <p className="text-muted-foreground">
-            Pour votre sécurité, un code de vérification sera envoyé à l'email admin <strong className="text-foreground">{email}</strong>.
-          </p>
-          <Button onClick={sendCode} disabled={sending || !email}>
-            <Mail className="mr-2 h-4 w-4" />
-            {sending ? "Envoi…" : "Recevoir le code par email"}
-          </Button>
-        </div>
-      ) : (
-        <form onSubmit={review} className="mt-3 grid gap-3 sm:grid-cols-3">
-          <Input inputMode="numeric" placeholder="Code reçu par email" value={code} onChange={(e) => setCode(e.target.value)} />
-          <Input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Input type="password" autoComplete="new-password" placeholder="Confirmer le mot de passe" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          <div className="flex flex-wrap gap-2 sm:col-span-3">
-            <Button type="submit">Enregistrer</Button>
-            <Button type="button" variant="outline" onClick={sendCode} disabled={sending}>Renvoyer le code</Button>
-          </div>
-        </form>
-      )}
+      <div className="mt-3 space-y-3 text-sm">
+        <p className="text-muted-foreground">
+          Un lien sécurisé sera envoyé à l'email admin <strong className="text-foreground">{email}</strong>. Ouvrez-le pour choisir le nouveau mot de passe (8 caractères min., avec une minuscule, une majuscule et un chiffre).
+        </p>
+        {sent && <p className="text-primary">Email envoyé — vérifiez aussi vos spams.</p>}
+        <Button onClick={() => setAsk(true)} disabled={sending || !email}>
+          <Mail className="mr-2 h-4 w-4" />
+          {sent ? "Renvoyer le lien" : "Recevoir le lien par email"}
+        </Button>
+      </div>
 
-      <AlertDialog open={askConfirm} onOpenChange={setAskConfirm}>
+      <AlertDialog open={ask} onOpenChange={setAsk}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer le changement ?</AlertDialogTitle>
+            <AlertDialogTitle>Changer le mot de passe ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Le mot de passe du compte {email} sera remplacé. Vous devrez utiliser le nouveau à la prochaine connexion.
+              Un lien de changement sera envoyé à {email}. Le mot de passe ne change qu'après validation du nouveau via ce lien.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={saving}>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={(e) => { e.preventDefault(); save(); }} disabled={saving}>
-              {saving ? "Enregistrement…" : "Oui, changer"}
+            <AlertDialogCancel disabled={sending}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); send(); }} disabled={sending}>
+              {sending ? "Envoi…" : "Oui, envoyer"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
