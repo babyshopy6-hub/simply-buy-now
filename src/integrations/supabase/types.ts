@@ -245,6 +245,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       orders: {
@@ -458,6 +465,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       products: {
@@ -635,7 +649,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      products_public: {
+        Row: {
+          badge: string | null
+          category: string | null
+          description: string | null
+          estimated_delivery_time: string | null
+          free_shipping: boolean | null
+          highlights: string[] | null
+          id: string | null
+          image_url: string | null
+          images: string[] | null
+          is_featured: boolean | null
+          is_new: boolean | null
+          name: string | null
+          old_price: number | null
+          price: number | null
+          shipping_type: string | null
+          slug: string | null
+        }
+        Insert: {
+          badge?: string | null
+          category?: string | null
+          description?: string | null
+          estimated_delivery_time?: string | null
+          free_shipping?: boolean | null
+          highlights?: string[] | null
+          id?: string | null
+          image_url?: string | null
+          images?: string[] | null
+          is_featured?: boolean | null
+          is_new?: boolean | null
+          name?: string | null
+          old_price?: number | null
+          price?: number | null
+          shipping_type?: string | null
+          slug?: string | null
+        }
+        Update: {
+          badge?: string | null
+          category?: string | null
+          description?: string | null
+          estimated_delivery_time?: string | null
+          free_shipping?: boolean | null
+          highlights?: string[] | null
+          id?: string | null
+          image_url?: string | null
+          images?: string[] | null
+          is_featured?: boolean | null
+          is_new?: boolean | null
+          name?: string | null
+          old_price?: number | null
+          price?: number | null
+          shipping_type?: string | null
+          slug?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
