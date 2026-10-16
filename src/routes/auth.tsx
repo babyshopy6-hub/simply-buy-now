@@ -54,8 +54,13 @@ function AuthPage() {
     const form = new FormData(e.currentTarget);
     const pwd = String(form.get("password"));
     const confirm = String(form.get("password_confirm"));
-    if (pwd.length < 8) { setError("Le mot de passe doit contenir au moins 8 caractères."); return; }
+    if (pwd.length < 8 || !/[a-z]/.test(pwd) || !/[A-Z]/.test(pwd) || !/\d/.test(pwd)) {
+      setError("Au moins 8 caractères, avec une minuscule, une majuscule et un chiffre.");
+      return;
+    }
     if (pwd !== confirm) { setError("Les deux mots de passe ne correspondent pas."); return; }
+    const confirmed = window.confirm("Confirmer l'enregistrement du nouveau mot de passe ?");
+    if (!confirmed) return;
     setLoading(true);
     try {
       const { error } = await supabase.auth.updateUser({ password: pwd });

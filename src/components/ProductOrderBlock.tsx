@@ -442,41 +442,14 @@ export function ProductOrderBlock({
         </p>
       )}
 
-      {/* 5) CTA */}
-      <div className="mt-4 space-y-2.5">
-        <button
-          type="submit"
-          form="cod-form"
-          disabled={submitting || !ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-[13px] font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-sm"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
-        </button>
-        <a
-          href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
-        >
-          <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp (réponse en 10 min)
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
+        ✅ Vous ne payez qu'à la réception du colis · Retour gratuit 7 jours
+        <br />
+        <a href={`tel:${settings.shop_phone_raw || SHOP.phoneRaw}`} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
+          <Phone className="h-3 w-3" /> Une question ? Appelez le {settings.shop_phone || SHOP.phone}
         </a>
-        <button
-          type="button"
-          onClick={onAddToCart}
-          disabled={!ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50 sm:text-sm"
-        >
-          Ajouter au panier
-        </button>
-        <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-          ✅ Vous ne payez qu'à la réception du colis · Retour gratuit 7 jours
-          <br />
-          <a href={`tel:${settings.shop_phone_raw || SHOP.phoneRaw}`} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
-            <Phone className="h-3 w-3" /> Une question ? Appelez le {settings.shop_phone || SHOP.phone}
-          </a>
-        </p>
-      </div>
+      </p>
+
 
       {/* 6) Mini réassurance */}
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] font-semibold text-muted-foreground">
@@ -616,6 +589,14 @@ export function ProductOrderBlock({
         >
           <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp (réponse en 10 min)
         </a>
+        <button
+          type="button"
+          onClick={onAddToCart}
+          disabled={!ready || out}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50 sm:text-sm"
+        >
+          Ajouter au panier
+        </button>
         <p className="text-center text-[11px] text-muted-foreground">
           💬 Via WhatsApp : votre message inclut automatiquement ville, compagnie et coordonnées saisies ici.
         </p>

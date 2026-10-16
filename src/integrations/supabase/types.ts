@@ -572,6 +572,7 @@ export type Database = {
           full_name: string | null
           id: string
           phone: string | null
+          role: string
         }
         Insert: {
           contacted_at?: string | null
@@ -580,6 +581,7 @@ export type Database = {
           full_name?: string | null
           id: string
           phone?: string | null
+          role?: string
         }
         Update: {
           contacted_at?: string | null
@@ -588,6 +590,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+          role?: string
         }
         Relationships: []
       }
@@ -642,6 +645,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin: { Args: never; Returns: boolean }
       mark_cart_ordered: {
         Args: { p_order_number: string; p_session_key: string }
         Returns: undefined

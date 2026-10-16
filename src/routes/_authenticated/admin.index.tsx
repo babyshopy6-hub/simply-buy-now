@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListOrders, adminListProducts } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
-import { Package, ShoppingBag, Clock, CheckCircle2 } from "lucide-react";
+import { useSession } from "@/lib/auth";
+import { Package, ShoppingBag, Clock, CheckCircle2, UserCircle2 } from "lucide-react";
+import { ChangePasswordCard } from "@/components/admin/ChangePasswordCard";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: Dashboard,
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function Dashboard() {
   const listOrders = useServerFn(adminListOrders);
   const listProducts = useServerFn(adminListProducts);
+  const session = useSession();
   const { data: orders = [] } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listOrders() });
   const { data: products = [] } = useQuery({ queryKey: ["admin", "products"], queryFn: () => listProducts() });
 
@@ -29,6 +32,30 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Tableau de bord</h1>
+
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <UserCircle2 className="h-5 w-5 text-accent" />
+          <h2 className="font-semibold">Mon compte</h2>
+        </div>
+        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Email</dt>
+            <dd className="mt-0.5 break-all font-medium">{session?.user.email ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Identifiant du compte</dt>
+            <dd className="mt-0.5 break-all font-mono text-xs">{session?.user.id ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Rôle</dt>
+            <dd className="mt-0.5">
+              <span className="rounded bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">Admin</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <ChangePasswordCard email={session?.user.email} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <div key={c.label} className={`rounded-xl border border-border p-4 ${c.color}`}>
