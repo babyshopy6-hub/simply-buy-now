@@ -9,76 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PromosRouteImport } from './routes/promos'
-import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
-import { Route as NouveautesRouteImport } from './routes/nouveautes'
-import { Route as LivraisonRouteImport } from './routes/livraison'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CompteRouteImport } from './routes/compte'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as CartRouteImport } from './routes/cart'
-import { Route as BientotRouteImport } from './routes/bientot'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BientotRouteImport } from './routes/bientot'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as CompteRouteImport } from './routes/compte'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as LivraisonRouteImport } from './routes/livraison'
+import { Route as NouveautesRouteImport } from './routes/nouveautes'
+import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as PromosRouteImport } from './routes/promos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
-import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
-import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
-import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
-import { Route as AuthenticatedAdminLivraisonRouteImport } from './routes/_authenticated/admin.livraison'
-import { Route as AuthenticatedAdminHeroRouteImport } from './routes/_authenticated/admin.hero'
-import { Route as AuthenticatedAdminCommandesRouteImport } from './routes/_authenticated/admin.commandes'
 import { Route as AuthenticatedAdminAttributsRouteImport } from './routes/_authenticated/admin.attributs'
+import { Route as AuthenticatedAdminCommandesRouteImport } from './routes/_authenticated/admin.commandes'
+import { Route as AuthenticatedAdminHeroRouteImport } from './routes/_authenticated/admin.hero'
+import { Route as AuthenticatedAdminLivraisonRouteImport } from './routes/_authenticated/admin.livraison'
+import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
+import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
+import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
+import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin.produits.index'
-import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
 import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin.produits.$id'
+import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
 
-const PromosRoute = PromosRouteImport.update({
-  id: '/promos',
-  path: '/promos',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
-  id: '/order-confirmation',
-  path: '/order-confirmation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NouveautesRoute = NouveautesRouteImport.update({
-  id: '/nouveautes',
-  path: '/nouveautes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LivraisonRoute = LivraisonRouteImport.update({
-  id: '/livraison',
-  path: '/livraison',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompteRoute = CompteRouteImport.update({
-  id: '/compte',
-  path: '/compte',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BientotRoute = BientotRouteImport.update({
-  id: '/bientot',
-  path: '/bientot',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -86,18 +51,54 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const BientotRoute = BientotRouteImport.update({
+  id: '/bientot',
+  path: '/bientot',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductsSlugRoute = ProductsSlugRouteImport.update({
-  id: '/products/$slug',
-  path: '/products/$slug',
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompteRoute = CompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LivraisonRoute = LivraisonRouteImport.update({
+  id: '/livraison',
+  path: '/livraison',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NouveautesRoute = NouveautesRouteImport.update({
+  id: '/nouveautes',
+  path: '/nouveautes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
+  id: '/order-confirmation',
+  path: '/order-confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromosRoute = PromosRouteImport.update({
+  id: '/promos',
+  path: '/promos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -105,26 +106,37 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ProductsSlugRoute = ProductsSlugRouteImport.update({
+  id: '/products/$slug',
+  path: '/products/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const ApiPublicAssetRoute = ApiPublicAssetRouteImport.update({
-  id: '/api/public/asset',
-  path: '/api/public/asset',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAdminVisiteursRoute =
-  AuthenticatedAdminVisiteursRouteImport.update({
-    id: '/visiteurs',
-    path: '/visiteurs',
+const AuthenticatedAdminAttributsRoute =
+  AuthenticatedAdminAttributsRouteImport.update({
+    id: '/attributs',
+    path: '/attributs',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminUtilisateursRoute =
-  AuthenticatedAdminUtilisateursRouteImport.update({
-    id: '/utilisateurs',
-    path: '/utilisateurs',
+const AuthenticatedAdminCommandesRoute =
+  AuthenticatedAdminCommandesRouteImport.update({
+    id: '/commandes',
+    path: '/commandes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminHeroRoute = AuthenticatedAdminHeroRouteImport.update({
+  id: '/hero',
+  path: '/hero',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminLivraisonRoute =
+  AuthenticatedAdminLivraisonRouteImport.update({
+    id: '/livraison',
+    path: '/livraison',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminParametresRoute =
@@ -133,45 +145,39 @@ const AuthenticatedAdminParametresRoute =
     path: '/parametres',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminLivraisonRoute =
-  AuthenticatedAdminLivraisonRouteImport.update({
-    id: '/livraison',
-    path: '/livraison',
+const AuthenticatedAdminUtilisateursRoute =
+  AuthenticatedAdminUtilisateursRouteImport.update({
+    id: '/utilisateurs',
+    path: '/utilisateurs',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminHeroRoute = AuthenticatedAdminHeroRouteImport.update({
-  id: '/hero',
-  path: '/hero',
-  getParentRoute: () => AuthenticatedAdminRoute,
+const AuthenticatedAdminVisiteursRoute =
+  AuthenticatedAdminVisiteursRouteImport.update({
+    id: '/visiteurs',
+    path: '/visiteurs',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicAssetRoute = ApiPublicAssetRouteImport.update({
+  id: '/api/public/asset',
+  path: '/api/public/asset',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminCommandesRoute =
-  AuthenticatedAdminCommandesRouteImport.update({
-    id: '/commandes',
-    path: '/commandes',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminAttributsRoute =
-  AuthenticatedAdminAttributsRouteImport.update({
-    id: '/attributs',
-    path: '/attributs',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminProduitsIndexRoute =
   AuthenticatedAdminProduitsIndexRouteImport.update({
     id: '/produits/',
     path: '/produits/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminProduitsNouveauRoute =
-  AuthenticatedAdminProduitsNouveauRouteImport.update({
-    id: '/produits/nouveau',
-    path: '/produits/nouveau',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminProduitsIdRoute =
   AuthenticatedAdminProduitsIdRouteImport.update({
     id: '/produits/$id',
     path: '/produits/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminProduitsNouveauRoute =
+  AuthenticatedAdminProduitsNouveauRouteImport.update({
+    id: '/produits/nouveau',
+    path: '/produits/nouveau',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -349,6 +361,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   CompteRoute: typeof CompteRoute
+  ConditionsRoute: typeof ConditionsRoute
   ContactRoute: typeof ContactRoute
   LivraisonRoute: typeof LivraisonRoute
   NouveautesRoute: typeof NouveautesRoute
@@ -360,74 +373,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/promos': {
-      id: '/promos'
-      path: '/promos'
-      fullPath: '/promos'
-      preLoaderRoute: typeof PromosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/order-confirmation': {
-      id: '/order-confirmation'
-      path: '/order-confirmation'
-      fullPath: '/order-confirmation'
-      preLoaderRoute: typeof OrderConfirmationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nouveautes': {
-      id: '/nouveautes'
-      path: '/nouveautes'
-      fullPath: '/nouveautes'
-      preLoaderRoute: typeof NouveautesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/livraison': {
-      id: '/livraison'
-      path: '/livraison'
-      fullPath: '/livraison'
-      preLoaderRoute: typeof LivraisonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compte': {
-      id: '/compte'
-      path: '/compte'
-      fullPath: '/compte'
-      preLoaderRoute: typeof CompteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bientot': {
-      id: '/bientot'
-      path: '/bientot'
-      fullPath: '/bientot'
-      preLoaderRoute: typeof BientotRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -437,18 +387,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/products/$slug': {
-      id: '/products/$slug'
-      path: '/products/$slug'
-      fullPath: '/products/$slug'
-      preLoaderRoute: typeof ProductsSlugRouteImport
+    '/bientot': {
+      id: '/bientot'
+      path: '/bientot'
+      fullPath: '/bientot'
+      preLoaderRoute: typeof BientotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compte': {
+      id: '/compte'
+      path: '/compte'
+      fullPath: '/compte'
+      preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/livraison': {
+      id: '/livraison'
+      path: '/livraison'
+      fullPath: '/livraison'
+      preLoaderRoute: typeof LivraisonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nouveautes': {
+      id: '/nouveautes'
+      path: '/nouveautes'
+      fullPath: '/nouveautes'
+      preLoaderRoute: typeof NouveautesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-confirmation': {
+      id: '/order-confirmation'
+      path: '/order-confirmation'
+      fullPath: '/order-confirmation'
+      preLoaderRoute: typeof OrderConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/promos': {
+      id: '/promos'
+      path: '/promos'
+      fullPath: '/promos'
+      preLoaderRoute: typeof PromosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -458,60 +471,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/products/$slug': {
+      id: '/products/$slug'
+      path: '/products/$slug'
+      fullPath: '/products/$slug'
+      preLoaderRoute: typeof ProductsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/api/public/asset': {
-      id: '/api/public/asset'
-      path: '/api/public/asset'
-      fullPath: '/api/public/asset'
-      preLoaderRoute: typeof ApiPublicAssetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/admin/visiteurs': {
-      id: '/_authenticated/admin/visiteurs'
-      path: '/visiteurs'
-      fullPath: '/admin/visiteurs'
-      preLoaderRoute: typeof AuthenticatedAdminVisiteursRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/utilisateurs': {
-      id: '/_authenticated/admin/utilisateurs'
-      path: '/utilisateurs'
-      fullPath: '/admin/utilisateurs'
-      preLoaderRoute: typeof AuthenticatedAdminUtilisateursRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/parametres': {
-      id: '/_authenticated/admin/parametres'
-      path: '/parametres'
-      fullPath: '/admin/parametres'
-      preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/livraison': {
-      id: '/_authenticated/admin/livraison'
-      path: '/livraison'
-      fullPath: '/admin/livraison'
-      preLoaderRoute: typeof AuthenticatedAdminLivraisonRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/hero': {
-      id: '/_authenticated/admin/hero'
-      path: '/hero'
-      fullPath: '/admin/hero'
-      preLoaderRoute: typeof AuthenticatedAdminHeroRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/commandes': {
-      id: '/_authenticated/admin/commandes'
-      path: '/commandes'
-      fullPath: '/admin/commandes'
-      preLoaderRoute: typeof AuthenticatedAdminCommandesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/attributs': {
@@ -521,6 +492,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAttributsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/commandes': {
+      id: '/_authenticated/admin/commandes'
+      path: '/commandes'
+      fullPath: '/admin/commandes'
+      preLoaderRoute: typeof AuthenticatedAdminCommandesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/hero': {
+      id: '/_authenticated/admin/hero'
+      path: '/hero'
+      fullPath: '/admin/hero'
+      preLoaderRoute: typeof AuthenticatedAdminHeroRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/livraison': {
+      id: '/_authenticated/admin/livraison'
+      path: '/livraison'
+      fullPath: '/admin/livraison'
+      preLoaderRoute: typeof AuthenticatedAdminLivraisonRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/parametres': {
+      id: '/_authenticated/admin/parametres'
+      path: '/parametres'
+      fullPath: '/admin/parametres'
+      preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/utilisateurs': {
+      id: '/_authenticated/admin/utilisateurs'
+      path: '/utilisateurs'
+      fullPath: '/admin/utilisateurs'
+      preLoaderRoute: typeof AuthenticatedAdminUtilisateursRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/visiteurs': {
+      id: '/_authenticated/admin/visiteurs'
+      path: '/visiteurs'
+      fullPath: '/admin/visiteurs'
+      preLoaderRoute: typeof AuthenticatedAdminVisiteursRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/asset': {
+      id: '/api/public/asset'
+      path: '/api/public/asset'
+      fullPath: '/api/public/asset'
+      preLoaderRoute: typeof ApiPublicAssetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/produits/': {
       id: '/_authenticated/admin/produits/'
       path: '/produits'
@@ -528,18 +548,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProduitsIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/produits/nouveau': {
-      id: '/_authenticated/admin/produits/nouveau'
-      path: '/produits/nouveau'
-      fullPath: '/admin/produits/nouveau'
-      preLoaderRoute: typeof AuthenticatedAdminProduitsNouveauRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/produits/$id': {
       id: '/_authenticated/admin/produits/$id'
       path: '/produits/$id'
       fullPath: '/admin/produits/$id'
       preLoaderRoute: typeof AuthenticatedAdminProduitsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/produits/nouveau': {
+      id: '/_authenticated/admin/produits/nouveau'
+      path: '/produits/nouveau'
+      fullPath: '/admin/produits/nouveau'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsNouveauRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
   }
@@ -596,6 +616,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   CompteRoute: CompteRoute,
+  ConditionsRoute: ConditionsRoute,
   ContactRoute: ContactRoute,
   LivraisonRoute: LivraisonRoute,
   NouveautesRoute: NouveautesRoute,
