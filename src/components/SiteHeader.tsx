@@ -190,12 +190,19 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-4 text-xs text-white/55 sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} {s.shop_name || "BabiShop"} — Tous droits réservés</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {["Orange Money", "MTN MoMo", "Wave", "COD"].map((m) => (
-              <span key={m} className="rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white/80">{m}</span>
-            ))}
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:gap-6">
+            <span className="text-xs text-white/55">© {new Date().getFullYear()} {s.shop_name || "BabiShop"} — Tous droits réservés</span>
+            <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-white/55">
+              <Link to="/terms" className="hover:text-accent transition">Conditions d'utilisation</Link>
+              <span className="text-white/25">·</span>
+              <Link to="/privacy" className="hover:text-accent transition">Politique de confidentialité</Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {["Orange Money", "MTN MoMo", "Wave", "COD"].map((m) => (
+                <span key={m} className="rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white/80 text-xs">{m}</span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
