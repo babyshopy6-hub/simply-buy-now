@@ -194,7 +194,7 @@ export function SiteFooter() {
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:gap-6">
             <span className="text-xs text-white/55">© {new Date().getFullYear()} {s.shop_name || "BabiShop"} — Tous droits réservés</span>
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-white/55">
-              <Link to="/terms" className="hover:text-accent transition">Conditions d'utilisation</Link>
+              <Link to="/conditions" className="hover:text-accent transition">Conditions d'utilisation</Link>
               <span className="text-white/25">·</span>
               <Link to="/privacy" className="hover:text-accent transition">Politique de confidentialité</Link>
             </div>
