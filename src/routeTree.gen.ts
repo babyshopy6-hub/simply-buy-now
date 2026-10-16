@@ -16,6 +16,7 @@ import { Route as BientotRouteImport } from './routes/bientot'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CompteRouteImport } from './routes/compte'
+import { Route as ConditionsRouteImport } from './routes/conditions'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LivraisonRouteImport } from './routes/livraison'
 import { Route as NouveautesRouteImport } from './routes/nouveautes'
@@ -68,6 +69,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const CompteRoute = CompteRouteImport.update({
   id: '/compte',
   path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/contact': typeof ContactRoute
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/compte'
+    | '/conditions'
     | '/contact'
     | '/livraison'
     | '/nouveautes'
@@ -349,6 +361,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   CompteRoute: typeof CompteRoute
+  ConditionsRoute: typeof ConditionsRoute
   ContactRoute: typeof ContactRoute
   LivraisonRoute: typeof LivraisonRoute
   NouveautesRoute: typeof NouveautesRoute
@@ -407,6 +420,13 @@ declare module '@tanstack/react-router' {
       path: '/compte'
       fullPath: '/compte'
       preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -596,6 +616,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   CompteRoute: CompteRoute,
+  ConditionsRoute: ConditionsRoute,
   ContactRoute: ContactRoute,
   LivraisonRoute: LivraisonRoute,
   NouveautesRoute: NouveautesRoute,
