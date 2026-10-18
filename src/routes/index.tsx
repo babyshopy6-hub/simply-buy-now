@@ -31,7 +31,7 @@ function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
   const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
   const out = p.stock <= 0;
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-8 border border-border bg-card shadow-subtle transition hover:-translate-y-0.5 hover:shadow-subtle-lg">
+    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative aspect-square overflow-hidden bg-secondary">
         <Link to="/products/$slug" params={{ slug: p.slug }} className="block h-full w-full">
           <SmartImage
@@ -365,7 +365,7 @@ function Home() {
                 return (
                   <div
                     key={p.slug}
-                     className="group flex flex-col overflow-hidden rounded-8 border border-border bg-card transition hover:border-primary/60 hover:shadow-subtle-lg"
+                     className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition hover:border-primary/60 hover:shadow-[0_12px_30px_color-mix(in_oklab,var(--background)_65%,transparent)]"
                   >
                     <Link
                       to="/products/$slug"

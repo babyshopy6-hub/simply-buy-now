@@ -1,160 +1,117 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
+import { PageShell } from "@/components/PageShell";
+import { SHOP } from "@/lib/products";
+import { UserRound, Database, Megaphone, Lock, Trash2, Phone } from "lucide-react";
 
-export const Route = createFileRoute('/privacy')({
+export const Route = createFileRoute("/privacy")({
+  head: () => ({
+    meta: [
+      { title: "Politique de confidentialité — BabiShop" },
+      { name: "description", content: "Comment BabiShop collecte, utilise et protège vos données personnelles : nom, téléphone, adresse de livraison, et mesure publicitaire." },
+      { property: "og:title", content: "Politique de confidentialité — BabiShop" },
+      { property: "og:description", content: "Quelles informations nous gardons, pourquoi, et comment demander leur suppression." },
+      { name: "robots", content: "index, follow" },
+    ],
+  }),
   component: PrivacyPage,
-})
+});
+
+const SECTIONS = [
+  {
+    icon: Database,
+    title: "1. Ce que nous enregistrons",
+    body: [
+      "Quand vous commandez : votre nom, votre numéro de téléphone, votre ville ou commune, votre adresse de livraison, et le détail de votre commande (produits, options choisies, montant).",
+      "Quand vous naviguez : les pages consultées et les produits vus, afin de comprendre ce qui intéresse nos clients et de corriger les blocages du site.",
+      "Nous ne demandons ni pièce d'identité, ni numéro de carte bancaire.",
+    ],
+  },
+  {
+    icon: UserRound,
+    title: "2. Pourquoi nous en avons besoin",
+    body: [
+      "Préparer votre commande, vous appeler pour la confirmer, et organiser la livraison jusqu'à chez vous.",
+      "Assurer le service après-vente en cas de produit abîmé ou non conforme.",
+      "Mesurer l'efficacité de nos publicités et améliorer le site.",
+    ],
+  },
+  {
+    icon: Megaphone,
+    title: "3. Publicités et mesure d'audience",
+    body: [
+      "Nous utilisons un outil de mesure de Meta (Facebook et Instagram) pour savoir si nos annonces Facebook ont amené des visites et des commandes, et pour ajuster nos budgets.",
+      "Cet outil dépose un petit élément de suivi dans votre navigateur et peut associer votre visite à votre compte Facebook si vous y êtes connecté. Ce choix se pilote aussi depuis les réglages de votre navigateur et de votre compte Facebook.",
+    ],
+  },
+  {
+    icon: Lock,
+    title: "4. Qui peut voir vos informations",
+    body: [
+      "Notre équipe, pour préparer et livrer la commande, ainsi que le livreur ou la compagnie de transport que vous avez choisie — uniquement le nom, le téléphone, la ville et le colis nécessaire.",
+      "Vos informations ne sont ni vendues, ni louées, ni échangées avec d'autres commerçants.",
+    ],
+  },
+  {
+    icon: Trash2,
+    title: "5. Vos droits",
+    body: [
+      "Vous pouvez demander à consulter les informations que nous détenons sur vous, les faire corriger, ou demander leur suppression.",
+      "Vous pouvez aussi refuser de laisser vos informations : la commande ne peut alors pas être livrée, mais vous pouvez nous écrire pour être retiré de nos listes de relance.",
+      "Ces demandes se font simplement par e-mail ou par WhatsApp, sans justification.",
+    ],
+  },
+];
 
 function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Hero */}
-      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold mb-2">Politique de confidentialité</h1>
-          <p className="text-green-100">BabiShop — Sacs & Parfums · Abidjan Yopougon</p>
-        </div>
-      </div>
+    <PageShell
+      eyebrow="Informations légales"
+      title="Politique de confidentialité"
+      subtitle="Nous gardons le minimum nécessaire pour vous livrer et vous prévenir. Rien n'est vendu. Vous pouvez tout faire supprimer sur simple demande."
+    >
+      <div className="space-y-4">
+        {SECTIONS.map((s) => (
+          <section key={s.title} className="rounded-lg border border-border bg-card p-5 sm:p-6">
+            <h2 className="flex items-center gap-2.5 text-base font-bold text-primary sm:text-lg">
+              <s.icon className="h-5 w-5 shrink-0 text-accent" />
+              {s.title}
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
+              {s.body.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="prose prose-sm max-w-none">
-          <p className="text-sm text-gray-500 mb-8">
-            <strong>Dernière mise à jour :</strong> {new Date().toLocaleDateString('fr-CI')}
+        <section className="rounded-lg border border-accent/40 bg-secondary/40 p-5 sm:p-6">
+          <h2 className="flex items-center gap-2.5 text-base font-bold text-primary sm:text-lg">
+            <Phone className="h-5 w-5 shrink-0 text-accent" />
+            Exercer vos droits
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Une demande de consultation, de correction ou de suppression ? Écrivez-nous, nous répondons rapidement.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href={`mailto:${SHOP.email}`}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-bold uppercase text-accent-foreground transition hover:brightness-110"
+            >
+              {SHOP.email}
+            </a>
+            <a
+              href={`tel:${SHOP.phoneRaw}`}
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold text-primary transition hover:border-accent"
+            >
+              Appeler {SHOP.phone}
+            </a>
+          </div>
+        </section>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">1. Collecte de données</h2>
-            <p>
-              BabiShop collecte les informations suivantes pour traiter vos commandes et améliorer votre expérience :
-            </p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li><strong>Informations personnelles :</strong> Nom, prénom, numéro de téléphone, email, adresse de livraison.</li>
-              <li><strong>Informations de paiement :</strong> Numéro de transaction, montant payé, moyen de paiement (COD, Orange Money, MTN, Wave).</li>
-              <li><strong>Données de navigation :</strong> Adresse IP, navigateur, pages visitées, cookies (via analytics).</li>
-              <li><strong>Préférences :</strong> Historique de commandes, produits consultés, avis et évaluations.</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">2. Utilisation des données</h2>
-            <p>Vos données sont utilisées exclusivement pour :</p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li>Traiter et livrer votre commande.</li>
-              <li>Envoyer des confirmations de commande et des mises à jour de livraison (SMS/WhatsApp).</li>
-              <li>Gérer les retours et remboursements.</li>
-              <li>Améliorer la qualité de nos services.</li>
-              <li>Vous envoyer des offres promotionnelles (si vous y consentez).</li>
-              <li>Respecter les obligations légales en Côte d'Ivoire.</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">3. Partage de données</h2>
-            <p>
-              Vos données ne sont partagées qu'avec :
-            </p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li><strong>Transporteurs :</strong> Pour la livraison (nom, téléphone, adresse).</li>
-              <li><strong>Prestataires de paiement :</strong> Orange Money, MTN Money, Wave (montant, transaction ID).</li>
-              <li><strong>Supabase :</strong> Base de données sécurisée hébergée dans l'UE.</li>
-              <li><strong>Autorités légales :</strong> Si requis par la loi en Côte d'Ivoire.</li>
-            </ul>
-            <p className="mt-4">
-              <strong>Nous ne vendons jamais vos données à des tiers commerciaux.</strong>
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">4. Sécurité des données</h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Chiffrage SSL/TLS sur tout le site (HTTPS).</li>
-              <li>Base de données Supabase avec authentification multifacteur.</li>
-              <li>Politique d'accès restrictive : seuls les admins autorisés peuvent voir les données sensibles.</li>
-              <li>Pas de stockage de numéro de carte bancaire (paiement à la livraison uniquement).</li>
-              <li>Audits de sécurité réguliers et corrections de vulnérabilités.</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Cookies et technologies de suivi</h2>
-            <p>
-              Le Site utilise des cookies pour :
-            </p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li><strong>Cookies essentiels :</strong> Maintenir votre session, panier, préférences de langue.</li>
-              <li><strong>Cookies analytiques :</strong> Analyser l'utilisation du Site via Google Analytics (données anonymisées).</li>
-              <li><strong>Cookies marketing :</strong> Mesurer l'efficacité des campagnes publicitaires (optionnel).</li>
-            </ul>
-            <p className="mt-4">
-              Vous pouvez désactiver les cookies via les paramètres de votre navigateur. Cependant, certaines fonctionnalités du Site
-              risquent de ne pas fonctionner correctement.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Vos droits</h2>
-            <p>Vous avez le droit de :</p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li><strong>Accéder à vos données :</strong> Demandez une copie via WhatsApp ou email.</li>
-              <li><strong>Rectifier vos données :</strong> Mettre à jour vos informations personnelles dans votre compte.</li>
-              <li><strong>Demander la suppression :</strong> Vos données seront supprimées dans les 30 jours (sauf obligations légales).</li>
-              <li><strong>Vous désabonner :</strong> Des emails et SMS promotionnels à tout moment.</li>
-              <li><strong>Porter plainte :</strong> Auprès de l'autorité compétente en Côte d'Ivoire si vos droits sont violés.</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">7. Durée de conservation</h2>
-            <p>
-              Vos données sont conservées aussi longtemps que nécessaire pour :
-            </p>
-            <ul className="list-disc list-inside space-y-2 mt-4">
-              <li>Gérer votre compte et vos commandes (durée du compte).</li>
-              <li>Respecter les obligations comptables et fiscales (7 ans minimum en Côte d'Ivoire).</li>
-              <li>Traiter les litiges (2 ans après résolution).</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">8. Tiers et services externes</h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li><strong>Supabase :</strong> Hébergement sécurisé en Europe (RGPD compliant).</li>
-              <li><strong>Vercel :</strong> Serveur d'application (USA, RGPD standard contracts).</li>
-              <li><strong>Google Analytics :</strong> Analyse des visites (données anonymisées).</li>
-              <li><strong>Prestataires de paiement :</strong> Leurs propres politiques de confidentialité s'appliquent.</li>
-            </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">9. Modifications de la politique</h2>
-            <p>
-              BabiShop peut modifier cette politique à tout moment. Les changements importants seront notifiés par email.
-              Votre utilisation continue du Site après modification signifie votre acceptation de la nouvelle politique.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">10. Contact et demandes</h2>
-            <p>
-              Pour toute question, demande d'accès ou plainte concernant vos données :
-            </p>
-            <ul className="list-none space-y-2 mt-4">
-              <li>📱 WhatsApp : <a href="https://wa.me/2250554321312" className="text-green-600 hover:underline">+225 05 54 32 13 12</a></li>
-              <li>📧 Email : privacy@babishop.ci</li>
-              <li>📍 Adresse : Yopougon, Abidjan, Côte d'Ivoire</li>
-            </ul>
-            <p className="mt-4 text-sm">
-              <strong>Délai de réponse :</strong> 10 jours ouvrables.
-            </p>
-          </section>
-
-          <hr className="my-12" />
-          <p className="text-sm text-gray-500">
-            BabiShop s'engage à protéger votre vie privée. En cas de violation de données, nous notifierons les utilisateurs affectés
-            selon les obligations légales en Côte d'Ivoire.
-          </p>
-        </div>
+        <p className="px-1 text-xs text-muted-foreground/70">
+          Dernière mise à jour : 16 octobre 2026.
+        </p>
       </div>
-    </div>
-  )
+    </PageShell>
+  );
 }

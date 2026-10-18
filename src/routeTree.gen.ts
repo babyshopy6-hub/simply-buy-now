@@ -21,6 +21,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LivraisonRouteImport } from './routes/livraison'
 import { Route as NouveautesRouteImport } from './routes/nouveautes'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PromosRouteImport } from './routes/promos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
@@ -94,6 +95,11 @@ const NouveautesRoute = NouveautesRouteImport.update({
 const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   id: '/order-confirmation',
   path: '/order-confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PromosRoute = PromosRouteImport.update({
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/privacy': typeof PrivacyRoute
   '/promos': typeof PromosRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/privacy': typeof PrivacyRoute
   '/promos': typeof PromosRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/attributs': typeof AuthenticatedAdminAttributsRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/livraison': typeof LivraisonRoute
   '/nouveautes': typeof NouveautesRoute
   '/order-confirmation': typeof OrderConfirmationRoute
+  '/privacy': typeof PrivacyRoute
   '/promos': typeof PromosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/products/$slug': typeof ProductsSlugRoute
@@ -280,6 +289,7 @@ export interface FileRouteTypes {
     | '/livraison'
     | '/nouveautes'
     | '/order-confirmation'
+    | '/privacy'
     | '/promos'
     | '/admin'
     | '/products/$slug'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/livraison'
     | '/nouveautes'
     | '/order-confirmation'
+    | '/privacy'
     | '/promos'
     | '/products/$slug'
     | '/admin/attributs'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/livraison'
     | '/nouveautes'
     | '/order-confirmation'
+    | '/privacy'
     | '/promos'
     | '/_authenticated/admin'
     | '/products/$slug'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   LivraisonRoute: typeof LivraisonRoute
   NouveautesRoute: typeof NouveautesRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
+  PrivacyRoute: typeof PrivacyRoute
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiPublicAssetRoute: typeof ApiPublicAssetRoute
@@ -455,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/order-confirmation'
       fullPath: '/order-confirmation'
       preLoaderRoute: typeof OrderConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/promos': {
@@ -621,6 +641,7 @@ const rootRouteChildren: RootRouteChildren = {
   LivraisonRoute: LivraisonRoute,
   NouveautesRoute: NouveautesRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
+  PrivacyRoute: PrivacyRoute,
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ApiPublicAssetRoute: ApiPublicAssetRoute,
