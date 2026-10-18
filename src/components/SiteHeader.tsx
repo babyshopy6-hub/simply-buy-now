@@ -191,7 +191,11 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-4 text-xs text-white/55 sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} {s.shop_name || "BabiShop"} — Tous droits réservés</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center sm:justify-start">
+            <span>© {new Date().getFullYear()} {s.shop_name || "BabiShop"} — Tous droits réservés</span>
+            <Link to="/conditions" className="font-semibold text-white/75 transition hover:text-accent">Conditions d'utilisation</Link>
+            <Link to="/privacy" className="font-semibold text-white/75 transition hover:text-accent">Politique de confidentialité</Link>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {["Orange Money", "MTN MoMo", "Wave", "COD"].map((m) => (
               <span key={m} className="rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white/80">{m}</span>
