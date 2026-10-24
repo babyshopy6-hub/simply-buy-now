@@ -69,7 +69,7 @@ function ConfirmationPage() {
             </div>
             <div className="rounded-2xl border border-border bg-card p-5">
               <h2 className="font-semibold">Paiement</h2>
-              <p className="mt-2 text-sm">💵 À la livraison</p>
+              <p className="mt-2 text-sm">À la livraison</p>
               <p className="mt-1 text-sm text-muted-foreground">Montant à régler au livreur :</p>
               <p className="mt-1 text-2xl font-bold text-primary">{formatFCFA(order.total)}</p>
             </div>

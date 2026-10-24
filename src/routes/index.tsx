@@ -313,7 +313,7 @@ function Home() {
                   key={t}
                   type="button"
                   onClick={() => selectTab(t)}
-                  className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition sm:text-sm ${
+                  className={`px-4 py-2.5 text-xs font-semibold transition sm:text-sm ${
                     tab === t
                        ? "rounded-md bg-primary/15 text-primary"
                       : "text-muted-foreground hover:text-primary"
@@ -387,7 +387,6 @@ function Home() {
                       >
                         {p.name}
                       </Link>
-                      <div className="mt-1"><Stars n={5} /></div>
                       <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
                         <span className="whitespace-nowrap text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
                         {p.oldPrice && (
@@ -408,7 +407,7 @@ function Home() {
                           addWithLead(p, 1);
                           metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
                         }}
-                        className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-xs font-bold uppercase text-primary-foreground transition hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-[13px] font-bold text-primary-foreground transition hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" /> {p.stock <= 0 ? "Indisponible" : "Ajouter au panier"}
                       </button>
