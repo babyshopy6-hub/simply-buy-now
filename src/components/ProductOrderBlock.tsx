@@ -382,7 +382,7 @@ export function ProductOrderBlock({
                   : "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A]"
               }`}
             >
-              🚚 Livraison estimée <span className="capitalize">{eta.label}</span>
+              <Truck className="mr-1 inline h-3.5 w-3.5" /> Livraison estimée <span className="capitalize">{eta.label}</span>
               {eta.after15 ? " — commandé après 15h, départ demain matin" : " — commandé avant 15h, départ aujourd'hui"}
             </div>
           )}
@@ -443,7 +443,7 @@ export function ProductOrderBlock({
       )}
 
       <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-        ✅ Vous ne payez qu'à la réception du colis · Retour gratuit 7 jours
+        Vous ne payez qu'à la réception du colis · Retour gratuit 7 jours
         <br />
         <a href={`tel:${settings.shop_phone_raw || SHOP.phoneRaw}`} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
           <Phone className="h-3 w-3" /> Une question ? Appelez le {settings.shop_phone || SHOP.phone}
@@ -576,7 +576,7 @@ export function ProductOrderBlock({
         <button
           type="submit"
           disabled={submitting || !ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-[13px] font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-sm"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-sm font-bold text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-[15px]"
         >
           <ShoppingCart className="h-4 w-4" />
           {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
@@ -593,12 +593,12 @@ export function ProductOrderBlock({
           type="button"
           onClick={onAddToCart}
           disabled={!ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50 sm:text-sm"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-sm font-bold text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50"
         >
           Ajouter au panier
         </button>
         <p className="text-center text-[11px] text-muted-foreground">
-          💬 Via WhatsApp : votre message inclut automatiquement ville, compagnie et coordonnées saisies ici.
+          Via WhatsApp : votre message inclut automatiquement ville, compagnie et coordonnées saisies ici.
         </p>
       </form>
     </div>

@@ -367,7 +367,7 @@ function CheckoutPage() {
 
             <div className="rounded-2xl border-2 border-accent bg-accent/10 p-5">
               <p className="text-sm font-bold uppercase tracking-wide text-accent-foreground/80">Mode de paiement</p>
-              <p className="mt-1 text-lg font-semibold">💵 Paiement à la livraison</p>
+              <p className="mt-1 text-lg font-semibold">Paiement à la livraison</p>
               <p className="mt-1 text-sm text-muted-foreground">Vous payez en espèces au livreur à la réception. Aucun paiement en ligne.</p>
             </div>
 

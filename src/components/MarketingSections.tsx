@@ -52,11 +52,11 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 
 /* ─────────────────────────── Bandeau défilant (marquee) ─────────────────────────── */
 const MARQUEE_ITEMS = [
-  "🚚 Livraison 24h à Abidjan · 2-3 jours partout en Côte d'Ivoire",
-  "💵 Paiement à la livraison — Orange Money · MTN MoMo · Wave",
-  "✨ 100% authentiques, vérifiés avant expédition",
-  "✅ Essayez devant le livreur, payez seulement si ça vous convient",
-  "🎁 Retours & échanges offerts pendant 7 jours",
+  "Livraison 24h à Abidjan · 2-3 jours partout en Côte d'Ivoire",
+  "Paiement à la livraison — Orange Money · MTN MoMo · Wave",
+  "Produits authentiques, vérifiés avant expédition",
+  "Essayez devant le livreur, payez seulement si ça vous convient",
+  "Retours & échanges offerts pendant 7 jours",
 ];
 
 export function MarqueeStrip() {
@@ -183,7 +183,7 @@ export function PaymentStrip() {
       <Reveal>
         <div className="rounded-2xl border border-border bg-secondary/50 px-5 py-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className="text-[15px] font-extrabold">Payez comme vous voulez 🇨🇮</h3>
+            <h3 className="text-[15px] font-extrabold">Payez comme vous voulez</h3>
             <p className="text-xs text-muted-foreground">Paiement à la livraison accepté · Pas de frais cachés · Reçu fourni</p>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2.5">

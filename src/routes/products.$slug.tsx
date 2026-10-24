@@ -138,7 +138,7 @@ function ProductPage() {
             </div>
             <p className="mt-2 text-[13px] font-bold">
               {out ? (
-                <span className="text-muted-foreground">✕ Rupture de stock — recontactez-nous pour la réassort</span>
+                <span className="text-muted-foreground">Rupture de stock — recontactez-nous pour le réassort</span>
               ) : product.stock < 10 ? (
                 <span className="text-[#16A34A]">● En stock — il reste {product.stock} pièces · expédié aujourd'hui</span>
               ) : (
