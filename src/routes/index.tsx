@@ -6,24 +6,13 @@ import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Star, Sparkles, Phone, ArrowRight, Heart, MessageCircle } from "lucide-react";
+import { ShoppingCart, Phone, ArrowRight, Heart, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
 import { ReassuranceBar, CategoriesSection, TestezBanner, PaymentStrip, Reveal } from "@/components/MarketingSections";
 import { useSiteSettings } from "@/lib/settings-context";
-
-
-function Stars({ n = 5 }: { n?: number }) {
-  return (
-    <div className="flex items-center gap-0.5 text-accent">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star key={i} className={`h-3.5 w-3.5 ${i < n ? "fill-current" : "opacity-30"}`} />
-      ))}
-    </div>
-  );
-}
 
 
 function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
@@ -62,17 +51,14 @@ function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
         <Link to="/products/$slug" params={{ slug: p.slug }} className="line-clamp-2 text-[13px] font-bold leading-snug transition hover:text-primary">
           {p.name}
         </Link>
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <Stars n={5} />
-          <span className="truncate text-[11px] text-muted-foreground">{p.category}</span>
-        </div>
+        <p className="mt-1 truncate text-[11px] text-muted-foreground">{p.category}</p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
           <span className="whitespace-nowrap text-[17px] font-extrabold text-primary">{formatFCFA(p.price)}</span>
           {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>}
         </div>
         <p className="mt-1 text-[11px] font-semibold">
           {out ? (
-            <span className="text-muted-foreground">✕ Rupture de stock</span>
+            <span className="text-muted-foreground">Rupture de stock</span>
           ) : p.stock < 10 ? (
             <span className="text-[#16A34A]">● Plus que {p.stock} en stock</span>
           ) : (
@@ -83,9 +69,9 @@ function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
           type="button"
           disabled={out}
           onClick={() => onAdd(p)}
-          className="mt-3 w-full rounded-lg bg-primary px-3 py-2.5 text-xs font-bold uppercase text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
+          className="mt-3 w-full rounded-lg bg-primary px-3 py-2.5 text-[13px] font-bold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
         >
-          {out ? "Indisponible" : "+ Ajouter au panier"}
+          {out ? "Indisponible" : "Ajouter au panier"}
         </button>
       </div>
     </div>
@@ -172,10 +158,10 @@ function Home() {
               className="inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
               style={{ color: "#E8B84B", borderColor: "#C99A2E66", background: "#C99A2E1A" }}
             >
-              <Sparkles className="h-3.5 w-3.5" /> {heroBadge}
+              {heroBadge}
             </span>
-            <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#E8B84B] sm:text-4xl lg:text-5xl">
-              {heroTitle1} {heroTitleHl}.
+            <h1 className="mt-5 font-display text-3xl font-semibold leading-tight text-[#F8F5F0] sm:text-4xl lg:text-5xl">
+              {heroTitle1} <span className="italic text-[#E8B84B]">{heroTitleHl}</span>.
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">{heroDesc}</p>
             <div className="mt-7 flex flex-wrap gap-3">
