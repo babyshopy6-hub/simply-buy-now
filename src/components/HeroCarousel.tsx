@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function HeroCarousel({
@@ -13,6 +14,7 @@ export function HeroCarousel({
   children: React.ReactNode;
 }) {
   const slides = images.length > 0 ? images : [""];
+  if (slides[0]) preload(slides[0], { as: "image", fetchPriority: "high" });
   const [index, setIndex] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 

@@ -18,6 +18,14 @@ export const Route = createFileRoute("/api/public/asset")({
           return new Response("Invalid path", { status: 400 });
         }
 
+        // Cache edge (Cloudflare) : les fichiers ont des noms uniques, donc immuables.
+        const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+        const cacheKey = new Request(url.toString(), { method: "GET" });
+        if (edgeCache) {
+          const hit = await edgeCache.match(cacheKey).catch(() => undefined);
+          if (hit) return hit;
+        }
+
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.storage
           .from("branding")
@@ -32,13 +40,21 @@ export const Route = createFileRoute("/api/public/asset")({
           return new Response("Not found", { status: 404 });
         }
 
-        return new Response(upstream.body, {
+        const response = new Response(upstream.body, {
           status: 200,
           headers: {
             "content-type": upstream.headers.get("content-type") ?? "application/octet-stream",
-            "cache-control": "public, max-age=3600",
+            "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
           },
         });
+        if (edgeCache) {
+          try {
+            await edgeCache.put(cacheKey, response.clone());
+          } catch {
+            /* cache indisponible : on sert quand même */
+          }
+        }
+        return response;
       },
     },
   },
