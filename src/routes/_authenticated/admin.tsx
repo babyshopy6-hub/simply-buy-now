@@ -5,9 +5,26 @@ import { amIAdmin } from "@/lib/admin.functions";
 import { adminListLeads } from "@/lib/tracking.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Store, Image as ImageIcon, Users, Tags, UserPlus, Truck } from "lucide-react";
+import { InstallAdmin } from "@/components/admin/InstallAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — BabiShop" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Admin — BabiShop" },
+      { name: "robots", content: "noindex" },
+      { name: "description", content: "Gestion de votre boutique BabiShop." },
+      { property: "og:title", content: "Admin — BabiShop" },
+      { property: "og:description", content: "Gestion de votre boutique BabiShop." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "BabiShop Admin" },
+    ],
+    links: [
+      { rel: "manifest", href: "/admin.webmanifest" },
+      { rel: "apple-touch-icon", href: "/admin-icon-180.png" },
+    ],
+  }),
   component: AdminLayout,
 });
 
@@ -46,6 +63,7 @@ function AdminLayout() {
     { to: "/admin/utilisateurs" as const, label: "Utilisateurs", icon: Users },
     { to: "/admin/visiteurs" as const, label: "Visiteurs & relances", icon: UserPlus, badge: leadsBadge },
     { to: "/admin/hero" as const, label: "Hero Banner", icon: ImageIcon },
+    { to: "/admin/images" as const, label: "Optimiser les images", icon: ImageIcon },
     { to: "/admin/livraison" as const, label: "Livraison & zones", icon: Truck },
 
     { to: "/admin/parametres" as const, label: "Paramètres", icon: Settings },
@@ -59,7 +77,7 @@ function AdminLayout() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="rounded bg-accent px-2 py-1 text-xs font-bold text-accent-foreground">ADMIN</span>
             <span className="font-bold">BabiShop</span>
@@ -76,15 +94,16 @@ function AdminLayout() {
       </header>
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-[220px_1fr]">
-        <aside className="h-fit rounded-xl border border-border bg-card p-2">
-          <nav className="space-y-1">
+        <aside className="min-w-0 space-y-3 md:h-fit">
+          <InstallAdmin />
+          <nav className="flex gap-1 overflow-x-auto border-b border-border pb-2 md:block md:space-y-1 md:border-b-0">
             {nav.map((n) => {
               const active = n.exact ? pathname === n.to : pathname.startsWith(n.to);
               return (
                 <Link
                   key={n.to}
                   to={n.to}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}
+                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}
                 >
                   <n.icon className="h-4 w-4" />
                   <span className="flex-1">{n.label}</span>

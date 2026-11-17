@@ -90,8 +90,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "BabiShop — Sacs & parfums authentiques livrés à Abidjan | Paiement à la livraison" },
       { name: "twitter:description", content: "Sacs en cuir, parfums de marque et coffrets cadeaux vérifiés authentiques. Livraison rapide en Côte d'Ivoire, paiement à la livraison." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f3cebc21-67ea-43de-a05d-93861b65baec/id-preview-d1163466--6ea56cde-2374-4614-a994-15c3b54762cf.lovable.app-1784837862598.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f3cebc21-67ea-43de-a05d-93861b65baec/id-preview-d1163466--6ea56cde-2374-4614-a994-15c3b54762cf.lovable.app-1784837862598.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
