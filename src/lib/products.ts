@@ -33,6 +33,8 @@ export type Product = {
   freeShipping: boolean;
   /** Options sélectionnables par le client (vide si la catégorie n'en a pas). */
   options?: ProductOption[];
+  /** Vidéos de présentation (URLs signées, ordre d'affichage). */
+  videos?: string[];
 };
 
 

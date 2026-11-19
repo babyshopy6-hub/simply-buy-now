@@ -113,7 +113,7 @@ function ProductPage() {
         <div className="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)]">
           {/* Galerie */}
           <div className="lg:sticky lg:top-24 self-start">
-            <ProductGallery images={[product.image, ...product.images]} alt={product.name} />
+            <ProductGallery images={[product.image, ...product.images]} videos={product.videos ?? []} alt={product.name} />
           </div>
 
           {/* Colonne achat */}

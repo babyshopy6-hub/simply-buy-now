@@ -5,6 +5,7 @@ import { adminGetProduct, adminUpdateProduct } from "@/lib/admin.functions";
 import { adminReplaceVariants, adminListVariants } from "@/lib/attributes.functions";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
 import { ProductVideoManager } from "@/components/admin/ProductVideoManager";
+import { ProductGalleryVideos } from "@/components/admin/ProductGalleryVideos";
 
 export const Route = createFileRoute("/_authenticated/admin/produits/$id")({
   component: EditProduct,
@@ -69,6 +70,7 @@ function EditProduct() {
         submitting={mut.isPending}
         error={mut.error?.message}
       />
+      <ProductGalleryVideos productId={id} />
       <ProductVideoManager productId={id} />
     </div>
   );

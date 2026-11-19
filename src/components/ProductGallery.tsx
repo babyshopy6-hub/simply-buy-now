@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ZoomIn, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { PLACEHOLDER_IMAGE } from "@/lib/products";
 
 type Props = {
   images: string[];
+  videos?: string[];
   alt: string;
 };
 
-export function ProductGallery({ images, alt }: Props) {
+export function ProductGallery({ images, videos = [], alt }: Props) {
   const list = useMemo(() => {
     const uniq = Array.from(new Set(images.filter(Boolean)));
     return uniq.length > 0 ? uniq : [PLACEHOLDER_IMAGE];
   }, [images]);
 
   const [index, setIndex] = useState(0);
+  const total = list.length + videos.length;
+  const videoIdx = index >= list.length ? index - list.length : -1;
   const [lightbox, setLightbox] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
@@ -21,10 +24,11 @@ export function ProductGallery({ images, alt }: Props) {
 
   useEffect(() => {
     setIndex(0);
-  }, [list]);
+  }, [list, videos.length]);
 
   // Précharge uniquement l'image suivante (économise la data sur mobile).
   useEffect(() => {
+    if (index >= list.length) return;
     const next = list[(index + 1) % list.length];
     if (!next) return;
     const img = new Image();
@@ -54,6 +58,19 @@ export function ProductGallery({ images, alt }: Props) {
   return (
     <div className="self-start">
       <div className="overflow-hidden rounded-lg border border-border bg-panel">
+        {videoIdx >= 0 ? (
+          <div className="relative aspect-square w-full overflow-hidden bg-foreground">
+            <video
+              key={videos[videoIdx]}
+              src={videos[videoIdx]}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          </div>
+        ) : (
         <div
           ref={frameRef}
           onMouseEnter={() => setZoom(true)}
@@ -87,8 +104,9 @@ export function ProductGallery({ images, alt }: Props) {
             <ZoomIn className="h-3.5 w-3.5" /> Zoom
           </span>
         </div>
+        )}
 
-        {list.length > 1 && (
+        {total > 1 && (
           <div className="flex gap-2 overflow-x-auto border-t border-border p-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
             {list.map((src, i) => (
               <button
@@ -107,6 +125,28 @@ export function ProductGallery({ images, alt }: Props) {
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             ))}
+            {videos.map((src, vi) => {
+              const i = list.length + vi;
+              return (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`${alt} — vidéo ${vi + 1}`}
+                  aria-current={i === index}
+                  className={`relative aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-md bg-foreground transition sm:h-auto sm:w-auto ${
+                    i === index ? "ring-2 ring-accent ring-offset-1 ring-offset-secondary" : "opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <video src={`${src}#t=0.5`} preload="metadata" muted playsInline className="pointer-events-none h-full w-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow">
+                      <Play className="ml-0.5 h-4 w-4 fill-current" />
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

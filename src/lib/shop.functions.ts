@@ -80,8 +80,23 @@ export const getProductBySlug = createServerFn({ method: "GET" })
 
     const product = toProduct(row);
     product.options = await loadProductOptions(sb, row as any);
+    product.videos = await loadProductVideos(sb, row.id);
     return product;
   });
+
+async function loadProductVideos(sb: ReturnType<typeof serverClient>, productId: string) {
+  const { data: rows } = await (sb as any)
+    .from("product_videos")
+    .select("storage_path, sort_order")
+    .eq("product_id", productId)
+    .order("sort_order", { ascending: true });
+  const paths = ((rows ?? []) as { storage_path: string | null }[])
+    .map((r) => r.storage_path)
+    .filter((p): p is string => !!p);
+  if (paths.length === 0) return [];
+  const { data } = await sb.storage.from("product-gallery-videos").createSignedUrls(paths, 60 * 60 * 12);
+  return (data ?? []).map((d) => d.signedUrl).filter((u): u is string => !!u);
+}
 
 /**
  * Construit les options client (Taille, Couleur…) : attributs de la catégorie
