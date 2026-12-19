@@ -39,6 +39,12 @@ export type SiteSettings = {
 
   // Shipping
   shipping_fee: string;
+
+  // Paiement en ligne : liens (ou numéros) saisis dans l'admin
+  pay_wave: string;
+  pay_orange: string;
+  pay_mtn: string;
+  pay_card: string;
 };
 
 // Empty defaults on purpose: the admin fills these in Paramètres before launch.
@@ -73,6 +79,11 @@ const DEFAULTS: SiteSettings = {
   color_card: "#FFFFFF",
 
   shipping_fee: String(SHOP.shippingFee),
+
+  pay_wave: "",
+  pay_orange: "",
+  pay_mtn: "",
+  pay_card: "",
 };
 
 const SettingsContext = createContext<SiteSettings>(DEFAULTS);

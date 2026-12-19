@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, Check, Copy, CreditCard, ExternalLink, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
@@ -17,6 +17,64 @@ import { useSiteSettings } from "@/lib/settings-context";
 import { toast } from "sonner";
 
 const OTHER_CITY = "__other__";
+
+type PayMethod = { key: string; label: string; value: string; bg: string; fg: string };
+
+/**
+ * Paiement en ligne (facultatif pour l'instant : la commande reste possible sans payer).
+ * Chaque moyen n'apparaît que si l'admin a saisi son lien ou son numéro (Paramètres → Paiement).
+ * Un lien https s'ouvre directement (ex. lien Wave) ; un numéro s'affiche avec un bouton Copier.
+ */
+function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: number }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  if (!methods.length) return null;
+  const current = methods.find((m) => m.key === open);
+  const copy = async (v: string) => {
+    try {
+      await navigator.clipboard.writeText(v.replace(/\s+/g, ""));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* presse-papiers indisponible : le numéro reste affiché */
+    }
+  };
+  return (
+    <div className="rounded-lg border border-border bg-muted/40 p-3">
+      <p className="flex items-center gap-2 text-[13px] font-extrabold">
+        <CreditCard className="h-4 w-4 text-primary" /> Payer maintenant <span className="font-normal text-muted-foreground">(facultatif)</span>
+      </p>
+      <p className="mt-1 text-[11px] text-muted-foreground">Montant : <b className="text-foreground">{formatFCFA(amount)}</b> · ou payez à la livraison.</p>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {methods.map((m) => {
+          const isLink = /^https?:\/\//i.test(m.value);
+          const cls = "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[12px] font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]";
+          return isLink ? (
+            <a key={m.key} href={m.value} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: m.bg, color: m.fg }}>
+              {m.label} <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : (
+            <button key={m.key} type="button" onClick={() => setOpen(open === m.key ? null : m.key)} className={cls} style={{ background: m.bg, color: m.fg }}>
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+      {current && (
+        <div className="mt-2.5 rounded-lg border border-border bg-background p-3 text-[12px]">
+          Envoyez <b>{formatFCFA(amount)}</b> par {current.label} au numéro :
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span className="text-[15px] font-extrabold tracking-wide">{current.value}</span>
+            <button type="button" onClick={() => copy(current.value)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
+              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copié" : "Copier"}
+            </button>
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">Indiquez votre nom dans le message du transfert, puis validez la commande ci-dessous.</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Date estimée de livraison selon la zone + cutoff 15h. */
 function etaInfo(etaText: string | null | undefined) {
@@ -575,6 +633,16 @@ export function ProductOrderBlock({
             numéro joignable, adresse correcte, disponibilité pour essayer le produit devant lui.
           </p>
         </div>
+
+        <PaymentLinks
+          amount={total}
+          methods={[
+            { key: "wave", label: "Wave", value: settings.pay_wave, bg: "#1DC8F2", fg: "#FFFFFF" },
+            { key: "orange", label: "Orange Money", value: settings.pay_orange, bg: "#FF7900", fg: "#FFFFFF" },
+            { key: "mtn", label: "MTN MoMo", value: settings.pay_mtn, bg: "#FFCC00", fg: "#1A1A1A" },
+            { key: "card", label: "Carte bancaire", value: settings.pay_card, bg: "#1E3A34", fg: "#FFFFFF" },
+          ].filter((m) => (m.value ?? "").trim() !== "")}
+        />
 
         {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 

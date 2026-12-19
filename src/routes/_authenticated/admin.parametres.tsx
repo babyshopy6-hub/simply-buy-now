@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListSettings, adminUpdateSetting } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save, KeyRound } from "lucide-react";
+import { Upload, Loader2, Palette, ImageIcon, Phone, Share2, Truck, RotateCcw, Save, KeyRound, Wallet } from "lucide-react";
 import { IntegrationsSettings } from "@/components/admin/IntegrationsSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/parametres")({
@@ -76,6 +76,17 @@ const SECTIONS: Section[] = [
     icon: Truck,
     fields: [
       { key: "shipping_fee", label: "Frais de livraison (FCFA)", type: "number", placeholder: "2000" },
+    ],
+  },
+  {
+    id: "payment",
+    label: "Paiement",
+    icon: Wallet,
+    fields: [
+      { key: "pay_wave", label: "Wave — lien de paiement", type: "url", placeholder: "https://pay.wave.com/m/…", help: "Collez votre lien de paiement Wave. Le bouton « Payer avec Wave » de la page produit l'ouvrira. Laissez vide pour masquer le bouton." },
+      { key: "pay_orange", label: "Orange Money — lien ou numéro", type: "text", placeholder: "https://… ou 07 00 00 00 00", help: "Un lien de paiement s'ouvre directement ; un numéro s'affiche pour que le client envoie l'argent. Vide = bouton masqué." },
+      { key: "pay_mtn", label: "MTN MoMo — lien ou numéro", type: "text", placeholder: "https://… ou 05 00 00 00 00", help: "Un lien de paiement s'ouvre directement ; un numéro s'affiche pour que le client envoie l'argent. Vide = bouton masqué." },
+      { key: "pay_card", label: "Carte bancaire — lien de paiement", type: "url", placeholder: "https://…", help: "Lien de paiement par carte (Visa / Mastercard). Vide = bouton masqué." },
     ],
   },
   {
