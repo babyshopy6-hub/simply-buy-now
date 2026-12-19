@@ -3,7 +3,7 @@ import { z } from "zod";
 import { sendMetaEvent } from "./capi.server";
 
 const input = z.object({
-  event_name: z.enum(["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase", "Lead"]),
+  event_name: z.enum(["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase", "Lead", "AddPaymentInfo", "Contact"]),
   event_id: z.string().min(1).max(120),
   event_source_url: z.string().max(500).optional(),
   value: z.number().nonnegative().optional(),
@@ -12,6 +12,7 @@ const input = z.object({
     .max(50)
     .optional(),
   order_id: z.string().max(120).optional(),
+  payment_method: z.enum(["livraison", "wave", "orange", "mtn", "card"]).optional(),
   user: z
     .object({
       phone: z.string().max(40).optional(),

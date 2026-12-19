@@ -181,7 +181,13 @@ function CheckoutPage() {
         }));
       } catch {}
       void markCartOrdered(result.orderNumber);
+      metaPixel.addPaymentInfo({
+        method: "livraison",
+        value: Number(result.total) || 0,
+        items: detailed.map((d) => ({ slug: d.product.slug, qty: d.qty, price: d.product.price })),
+      });
       metaPixel.purchase({
+        paymentMethod: "livraison",
         orderNumber: result.orderNumber,
         total: result.total,
         items: detailed.map((d) => ({

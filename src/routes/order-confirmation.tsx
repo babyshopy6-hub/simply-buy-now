@@ -10,6 +10,7 @@ import { AlertTriangle, Check, CheckCircle2, Clock, Copy, ExternalLink, MessageC
 import { chooseOrderPayment, getOrderPayment, submitOrderPayment, type OrderPayment } from "@/lib/payment.functions";
 import { recallPhone, rememberOrder } from "@/lib/order-memory";
 import { useSiteSettings } from "@/lib/settings-context";
+import { metaPixel } from "@/lib/meta-pixel";
 
 const searchSchema = z.object({ n: z.string().optional() });
 
@@ -229,6 +230,7 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
     setSending(true);
     try {
       await submitFn({ data: { order_number: pay.order_number, phone, txn_id: txn.trim(), payer_phone: payer.trim() } });
+      metaPixel.custom("PreuvePaiement", { payment_method: method, value: pay.total, order_id: pay.order_number, via: "reference" });
       await qc.invalidateQueries({ queryKey: ["order-payment"] });
       onChanged();
     } catch (err) {
@@ -240,6 +242,7 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
 
   const switchToDelivery = async () => {
     if (!confirm("Payer plutôt à la livraison ? Vous réglerez le livreur à la réception.")) return;
+    metaPixel.custom("ChoixPaiement", { payment_method: "livraison", value: pay.total, order_id: pay.order_number, depuis: method });
     try {
       await chooseFn({ data: { order_number: pay.order_number, phone, method: "livraison" } });
       onChanged();
@@ -321,6 +324,7 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
             {kind === "link" ? (
               <a
                 href={`/api/public/pay?m=${method}`}
+                onClick={() => metaPixel.custom("ClicPayer", { payment_method: method, value: pay.total, order_id: pay.order_number })}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5"
@@ -334,7 +338,7 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
                   Envoyez au numéro <b className="text-base tracking-wide">{number ?? "…"}</b>
                 </span>
                 {number && (
-                  <button type="button" onClick={() => copy(number)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
+                  <button type="button" onClick={() => { copy(number); metaPixel.custom("ClicPayer", { payment_method: method, value: pay.total, order_id: pay.order_number, via: "numero" }); }} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
                     {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copié" : "Copier"}
                   </button>
                 )}
@@ -386,6 +390,10 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
               <p className="text-xs font-semibold">Vous ne trouvez pas la référence ?</p>
               <a
                 href={waReceipt}
+                onClick={() => {
+                  metaPixel.contact("recu_whatsapp");
+                  metaPixel.custom("PreuvePaiement", { payment_method: method, value: pay.total, order_id: pay.order_number, via: "whatsapp" });
+                }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-extrabold text-white shadow"

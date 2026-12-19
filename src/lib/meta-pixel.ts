@@ -45,6 +45,33 @@ export function getFbCookies(): { fbp?: string; fbc?: string } {
 }
 
 export const metaPixel = {
+  /** Le client valide sa commande avec un moyen de paiement (Wave, Orange Money, MTN, carte ou à la livraison). */
+  addPaymentInfo(p: { method: string; value: number; items?: { slug: string; qty: number; price: number }[]; eventId?: string }) {
+    fbq("track", "AddPaymentInfo", {
+      value: p.value,
+      currency: "XOF",
+      payment_method: p.method,
+      ...(p.items?.length
+        ? {
+            content_type: "product",
+            content_ids: p.items.map((i) => i.slug),
+            contents: p.items.map((i) => ({ id: i.slug, quantity: i.qty, item_price: i.price })),
+          }
+        : {}),
+    }, p.eventId ? { eventID: p.eventId } : undefined);
+  },
+  /** Le client nous écrit (WhatsApp). */
+  contact(source: string, eventId?: string) {
+    fbq("track", "Contact", { content_name: source }, eventId ? { eventID: eventId } : undefined);
+  },
+  /**
+   * Étapes propres à BabiShop, visibles dans le Gestionnaire d'événements (événements personnalisés) :
+   * ChoixPaiement (clic sur Wave, Orange Money… ou « à la livraison »), ClicPayer (ouvre le paiement),
+   * PreuvePaiement (référence ou reçu WhatsApp envoyé).
+   */
+  custom(name: "ChoixPaiement" | "ClicPayer" | "PreuvePaiement", params: Record<string, unknown>) {
+    fbq("trackCustom", name, { currency: "XOF", ...params });
+  },
   pageView() {
     fbq("track", "PageView");
   },
@@ -82,6 +109,8 @@ export const metaPixel = {
     total: number;
     items: { slug: string; qty: number; price: number; name?: string }[];
     eventId?: string;
+    /** Moyen de paiement choisi : livraison, wave, orange, mtn ou card. */
+    paymentMethod?: string;
   }) {
     const value = Number(params.total);
     fbq("track", "Purchase", {
@@ -96,6 +125,7 @@ export const metaPixel = {
       })),
       num_items: params.items.reduce((s, i) => s + (Number(i.qty) || 0), 0),
       order_id: String(params.orderNumber),
+      ...(params.paymentMethod ? { payment_method: params.paymentMethod } : {}),
     }, params.eventId ? { eventID: params.eventId } : undefined);
   },
 };

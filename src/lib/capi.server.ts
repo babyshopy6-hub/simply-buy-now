@@ -10,6 +10,7 @@ export type MetaEventInput = {
   value?: number;
   contents?: Contents;
   order_id?: string;
+  payment_method?: string;
   user?: { phone?: string; email?: string; name?: string };
   fbp?: string;
   fbc?: string;
@@ -54,6 +55,7 @@ export async function sendMetaEvent(data: MetaEventInput) {
     custom_data["num_items"] = data.contents.reduce((s, c) => s + c.quantity, 0);
   }
   if (data.order_id) custom_data["order_id"] = data.order_id;
+  if (data.payment_method) custom_data["payment_method"] = data.payment_method;
 
   const body = {
     data: [

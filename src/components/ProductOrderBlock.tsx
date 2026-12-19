@@ -290,6 +290,22 @@ export function ProductOrderBlock({
           ...getFbCookies(),
         },
       }).catch(() => {});
+      // Le client a choisi comment payer : Wave, Orange Money, MTN, carte ou à la livraison
+      const payInfoId = newEventId();
+      const lineItems = [{ slug: product.slug, qty, price: product.price }];
+      metaPixel.addPaymentInfo({ method: payMethod, value: total, items: lineItems, eventId: payInfoId });
+      void capi({
+        data: {
+          event_name: "AddPaymentInfo",
+          event_id: payInfoId,
+          event_source_url: typeof window !== "undefined" ? window.location.href : undefined,
+          value: total,
+          contents: [{ id: product.slug, quantity: qty, item_price: product.price }],
+          payment_method: payMethod,
+          user: { phone: customer_phone, name: customer_name },
+          ...getFbCookies(),
+        },
+      }).catch(() => {});
       saveLead({ name: customer_name, phone: customer_phone, email: null });
 
       void trackCart(
@@ -350,6 +366,7 @@ export function ProductOrderBlock({
         total: result.total,
         items: [{ slug: product.slug, name: product.name, price: product.price, qty }],
         eventId: purchaseId,
+        paymentMethod: payMethod,
       });
       void capi({
         data: {
@@ -359,6 +376,7 @@ export function ProductOrderBlock({
           value: Number(result.total) || total,
           contents: [{ id: product.slug, quantity: qty, item_price: product.price }],
           order_id: String(result.orderNumber),
+          payment_method: payMethod,
           user: { phone: customer_phone, name: customer_name },
           ...getFbCookies(),
         },
@@ -657,7 +675,14 @@ export function ProductOrderBlock({
           </p>
         </div>
 
-        <PaymentChoice options={payOptions} value={payMethod} onChange={setPayMethod} />
+        <PaymentChoice
+          options={payOptions}
+          value={payMethod}
+          onChange={(v) => {
+            setPayMethod(v);
+            metaPixel.custom("ChoixPaiement", { payment_method: v, value: total, content_ids: [product.slug] });
+          }}
+        />
 
         {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 
@@ -671,6 +696,11 @@ export function ProductOrderBlock({
         </button>
         <a
           href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
+          onClick={() => {
+            const id = newEventId();
+            metaPixel.contact("commande_whatsapp_fiche", id);
+            void capi({ data: { event_name: "Contact", event_id: id, event_source_url: window.location.href, value: total, ...getFbCookies() } }).catch(() => {});
+          }}
           target="_blank"
           rel="noreferrer"
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3.5 text-[13px] font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98] sm:text-sm"

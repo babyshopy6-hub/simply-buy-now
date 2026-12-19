@@ -16,7 +16,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self'; default-src 'self' https: 'unsafe-inline' 'unsafe-eval'; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' https: data:; connect-src 'self' https://fzrohgabjmvsmtggyxat.supabase.co;"
+          "value": "frame-ancestors 'self'; default-src 'self' https: 'unsafe-inline' 'unsafe-eval'; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' https: data:; connect-src 'self' https://fzrohgabjmvsmtggyxat.supabase.co https://*.facebook.com https://*.facebook.net https://*.conversionsapigateway.com https://yf-b498ef1790e74b69af7f2475cece9e0e.ecs.us-west-2.on.aws;"
         },
         {
           "key": "X-XSS-Protection",
