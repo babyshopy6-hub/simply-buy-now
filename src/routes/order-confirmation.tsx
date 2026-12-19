@@ -192,6 +192,26 @@ function PhoneGate({ onPhone }: { onPhone: (p: string) => void }) {
 
 const STEPS = ["Commande", "Paiement", "Vérification"];
 
+/** Paquets Android des applications qui savent ouvrir leurs liens de paiement. */
+const APP_PACKAGES: Record<string, string> = { "pay.wave.com": "com.wave.personal" };
+
+/**
+ * Sur Android, transforme le lien de paiement en lien « intent » qui ouvre directement l'application
+ * (le client n'a plus qu'à valider le montant). Si l'appli n'est pas installée, le téléphone ouvre le lien normal.
+ * Sur iPhone et ordinateur, le lien reste tel quel (l'iPhone ouvre l'appli Wave tout seul).
+ */
+function openInApp(link: string): string {
+  if (typeof navigator === "undefined" || !/Android/i.test(navigator.userAgent)) return link;
+  try {
+    const u = new URL(link);
+    const pkg = APP_PACKAGES[u.hostname];
+    if (!pkg || u.protocol !== "https:") return link;
+    return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(link)};end`;
+  } catch {
+    return link;
+  }
+}
+
 function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment; phone: string; onChanged: () => void; refreshing: boolean }) {
   const settings = useSiteSettings();
   const submitFn = useServerFn(submitOrderPayment);
@@ -216,13 +236,20 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
     `Bonjour BabiShop, j'ai payé ${formatFCFA(pay.total)} par ${label} pour la commande ${pay.order_number}. Voici la capture de mon reçu :\n\n(Suivi de ma commande : ${pageUrl})`,
   )}`;
 
+  // Lien direct vers l'application : sans lui, le bouton passe par /api/public/pay (redirection),
+  // et sur Android la page Wave renvoie alors vers le Play Store au lieu d'ouvrir l'appli déjà installée.
+  const [payHref, setPayHref] = useState<string | null>(null);
   useEffect(() => {
-    if (kind !== "number" || number || status === "paye" || status === "a_verifier") return;
+    if (status === "paye" || status === "a_verifier") return;
+    if (kind === "number" ? number : kind === "link" ? payHref : true) return;
     fetch(`/api/public/pay?m=${method}&f=json`, { cache: "no-store" })
       .then((r) => r.json())
-      .then((j: { number?: string }) => j.number && setNumber(j.number))
+      .then((j: { number?: string; link?: string }) => {
+        if (j.number) setNumber(j.number);
+        if (j.link) setPayHref(openInApp(j.link));
+      })
       .catch(() => {});
-  }, [kind, method, number, status]);
+  }, [kind, method, number, payHref, status]);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -323,9 +350,9 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
             <p className="text-sm font-extrabold">1. Payez {formatFCFA(pay.total)} par {label}</p>
             {kind === "link" ? (
               <a
-                href={`/api/public/pay?m=${method}`}
+                href={payHref ?? `/api/public/pay?m=${method}`}
                 onClick={() => metaPixel.custom("ClicPayer", { payment_method: method, value: pay.total, order_id: pay.order_number })}
-                target="_blank"
+                target={payHref ? undefined : "_blank"}
                 rel="noopener noreferrer nofollow"
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5"
                 style={{ background: method === "wave" ? "#1DC8F2" : method === "orange" ? "#FF7900" : "#1E3A34" }}
