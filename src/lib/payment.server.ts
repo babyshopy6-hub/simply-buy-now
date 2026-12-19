@@ -29,7 +29,7 @@ export function payKind(value: string): "link" | "number" | "" {
   return "";
 }
 
-function anonClient() {
+export function anonClient() {
   const url = process.env.SUPABASE_URL!;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
   return createClient<Database>(url, key, {
@@ -73,4 +73,14 @@ export async function readPaymentValue(method: PayMethodKey): Promise<string> {
   if (!rpc.error) return asText(rpc.data);
   const { data } = await sb.from("site_settings").select("value").eq("key", `pay_${method}`).maybeSingle();
   return asText(data?.value);
+}
+
+/** Vrai quand la base contient les fonctions du paiement avec preuve (migration 20261219130000). */
+export async function paymentProofReady(): Promise<boolean> {
+  const sb = anonClient();
+  const res = await (sb.rpc as unknown as (f: string, a: Record<string, string>) => Promise<{ error: unknown }>)(
+    "order_payment_status",
+    { p_order_number: "-", p_phone: "00000000" },
+  );
+  return !res.error;
 }

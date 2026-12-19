@@ -133,12 +133,35 @@ export const adminListOrders = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await requireAdmin(context.supabase, context.userId);
     const supabaseAdmin = context.supabase;
-    const { data, error } = await supabaseAdmin
-      .from("orders")
-      .select("id, order_number, user_id, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, admin_notes, created_at, updated_at, order_items(*)")
-      .order("created_at", { ascending: false });
+    const cols = "id, order_number, user_id, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, admin_notes, created_at, updated_at, order_items(*)";
+    const payCols = ", payment_method, payment_status, payment_txn_id, payment_payer_phone, payment_submitted_at, payment_verified_at";
+    const withPay = await supabaseAdmin.from("orders").select(cols + payCols).order("created_at", { ascending: false });
+    if (!withPay.error) return withPay.data ?? [];
+    // Base pas encore migrée (colonnes de paiement absentes) : liste classique.
+    const { data, error } = await supabaseAdmin.from("orders").select(cols).order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
+  });
+
+/** Admin : résultat de la vérification d'un paiement (reçu / non reçu / à revérifier). */
+export const adminSetPaymentStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ id: z.string().uuid(), payment_status: z.enum(["paye", "non_recu", "a_verifier"]) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const patch: Record<string, unknown> = {
+      payment_status: data.payment_status,
+      payment_verified_at: data.payment_status === "paye" ? new Date().toISOString() : null,
+    };
+    const { data: current, error: e1 } = await context.supabase.from("orders").select("status").eq("id", data.id).single();
+    if (e1) throw new Error(e1.message);
+    // Paiement reçu sur une commande nouvelle : elle passe directement « confirmée ».
+    if (data.payment_status === "paye" && current?.status === "nouvelle") patch.status = "confirmee";
+    const { error } = await context.supabase.from("orders").update(patch as never).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 const statusEnum = z.enum(["nouvelle", "confirmee", "expediee", "livree", "annulee"]);

@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListOrders, adminUpdateOrder, adminDeleteOrder } from "@/lib/admin.functions";
+import { adminListOrders, adminUpdateOrder, adminDeleteOrder, adminSetPaymentStatus } from "@/lib/admin.functions";
 import { formatFCFA } from "@/lib/products";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, MessageCircle, Trash2, XCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/commandes")({
   component: OrdersAdmin,
@@ -19,10 +19,26 @@ const STATUS_LABEL: Record<string, string> = {
   annulee: "Annulée",
 };
 
+const PAY_METHOD: Record<string, string> = { wave: "Wave", orange: "Orange Money", mtn: "MTN MoMo", card: "Carte", livraison: "À la livraison" };
+const PAY_BADGE: Record<string, { label: string; cls: string }> = {
+  a_verifier: { label: "Paiement à vérifier", cls: "bg-[#F59E0B] text-white" },
+  en_attente_paiement: { label: "Attend le paiement du client", cls: "bg-secondary text-muted-foreground" },
+  paye: { label: "Payé ✓", cls: "bg-[#16A34A] text-white" },
+  non_recu: { label: "Paiement non reçu", cls: "bg-destructive text-destructive-foreground" },
+};
+
+/** Lien WhatsApp vers le client (numéros ivoiriens à 10 chiffres → +225). */
+function waLink(phone: string, text: string) {
+  let d = (phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = "225" + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+
 function OrdersAdmin() {
   const listFn = useServerFn(adminListOrders);
   const updateFn = useServerFn(adminUpdateOrder);
   const deleteFn = useServerFn(adminDeleteOrder);
+  const payFn = useServerFn(adminSetPaymentStatus);
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listFn() });
   const update = useMutation({
@@ -33,16 +49,44 @@ function OrdersAdmin() {
     mutationFn: (id: string) => deleteFn({ data: { id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
   });
+  const setPay = useMutation({
+    mutationFn: (v: { id: string; payment_status: "paye" | "non_recu" | "a_verifier" }) => payFn({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
+  });
   const [openId, setOpenId] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
 
-  const filtered = filter === "all" ? data : data.filter((o: any) => o.status === filter);
+  const toCheck = data.filter((o: any) => o.payment_status === "a_verifier");
+  const filtered =
+    filter === "all" ? data : filter === "pay_check" ? toCheck : data.filter((o: any) => o.status === filter);
+  const site = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Commandes</h1>
 
+      {toCheck.length > 0 && (
+        <button
+          onClick={() => setFilter("pay_check")}
+          className="flex w-full items-center justify-between rounded-xl border-2 border-[#F59E0B] bg-[#F59E0B]/10 px-4 py-3 text-left"
+        >
+          <span>
+            <span className="block font-bold text-[#B45309]">{toCheck.length} paiement(s) à vérifier</span>
+            <span className="block text-xs text-muted-foreground">
+              Ouvrez votre appli Wave / Orange Money, retrouvez chaque référence et le montant, puis cliquez « Paiement reçu » ou « Non reçu ».
+            </span>
+          </span>
+          <span className="rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-white">Voir</span>
+        </button>
+      )}
+
       <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => setFilter("pay_check")}
+          className={`rounded-full border px-3 py-1 text-xs ${filter === "pay_check" ? "border-[#F59E0B] bg-[#F59E0B] text-white" : "border-border bg-card hover:border-[#F59E0B]"}`}
+        >
+          Paiements à vérifier ({toCheck.length})
+        </button>
         {["all", ...STATUSES].map((s) => (
           <button
             key={s}
@@ -76,6 +120,11 @@ function OrdersAdmin() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
+                      {PAY_BADGE[o.payment_status] && (
+                        <span className={`rounded px-2 py-0.5 text-xs font-semibold ${PAY_BADGE[o.payment_status].cls}`}>
+                          {PAY_METHOD[o.payment_method] ?? ""} · {PAY_BADGE[o.payment_status].label}
+                        </span>
+                      )}
                       <span className="rounded bg-secondary px-2 py-0.5 text-xs">{STATUS_LABEL[o.status]}</span>
                       <span className="font-semibold">{formatFCFA(o.total)}</span>
                       {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -112,9 +161,65 @@ function OrdersAdmin() {
                           <p className="font-semibold">Total : {formatFCFA(o.total)}</p>
                         </div>
                       </div>
+                      {o.payment_method && o.payment_method !== "livraison" && (
+                        <div className="mt-4 rounded-lg border border-border bg-card p-3">
+                          <h3 className="text-xs font-bold uppercase text-muted-foreground">Paiement en ligne</h3>
+                          <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+                            <p>Moyen : <b>{PAY_METHOD[o.payment_method]}</b></p>
+                            <p>Montant attendu : <b>{formatFCFA(o.total)}</b></p>
+                            <p>Référence : <b className="font-mono">{o.payment_txn_id || "— pas encore envoyée"}</b></p>
+                            <p>Numéro qui a payé : <b>{o.payment_payer_phone || "—"}</b></p>
+                            {o.payment_submitted_at && <p>Envoyée le : {new Date(o.payment_submitted_at).toLocaleString("fr-FR")}</p>}
+                            {o.payment_verified_at && <p>Vérifié le : {new Date(o.payment_verified_at).toLocaleString("fr-FR")}</p>}
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {o.payment_status === "a_verifier" && (
+                              <>
+                                <button
+                                  onClick={() => setPay.mutate({ id: o.id, payment_status: "paye" })}
+                                  disabled={setPay.isPending}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                                >
+                                  <CheckCircle2 className="h-4 w-4" /> Paiement reçu
+                                </button>
+                                <button
+                                  onClick={() => setPay.mutate({ id: o.id, payment_status: "non_recu" })}
+                                  disabled={setPay.isPending}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground disabled:opacity-50"
+                                >
+                                  <XCircle className="h-4 w-4" /> Non reçu
+                                </button>
+                              </>
+                            )}
+                            {(o.payment_status === "paye" || o.payment_status === "non_recu") && (
+                              <button
+                                onClick={() => setPay.mutate({ id: o.id, payment_status: "a_verifier" })}
+                                disabled={setPay.isPending || !o.payment_txn_id}
+                                className="rounded-full border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                              >
+                                Remettre « à vérifier »
+                              </button>
+                            )}
+                            <a
+                              href={waLink(
+                                o.customer_phone,
+                                o.payment_status === "paye"
+                                  ? `Bonjour ${o.customer_name}, votre paiement de ${formatFCFA(o.total)} pour la commande ${o.order_number} est bien reçu. Votre commande est en préparation pour la livraison. Merci pour votre confiance ! — BabiShop`
+                                  : `Bonjour ${o.customer_name}, nous n'avons pas retrouvé votre paiement de ${formatFCFA(o.total)} pour la commande ${o.order_number}. Merci de finaliser votre paiement ou de vérifier la référence ici : ${site}/order-confirmation?n=${o.order_number} — ensuite nous préparons votre livraison. — BabiShop`,
+                              )}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-xs font-bold text-white"
+                            >
+                              <MessageCircle className="h-4 w-4" /> {o.payment_status === "paye" ? "Confirmer au client" : "Relancer le client"}
+                            </a>
+                          </div>
+                        </div>
+                      )}
                       <div className="mt-4 flex flex-wrap items-center gap-2">
                         <label className="text-xs font-semibold uppercase text-muted-foreground">Statut :</label>
                         <select
+                          key={o.status}
                           defaultValue={o.status}
                           onChange={(e) => update.mutate({ id: o.id, status: e.target.value })}
                           className="rounded border border-input bg-background px-2 py-1 text-sm"

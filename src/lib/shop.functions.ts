@@ -153,6 +153,9 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(() => c
   PAY_METHODS.forEach((m, i) => {
     out[`pay_${m}`] = kinds[i];
   });
+  // Paiement avec preuve disponible seulement quand la base a reçu la migration correspondante.
+  const { paymentProofReady } = await import("./payment.server");
+  out.payments_ready = (await paymentProofReady().catch(() => false)) ? "1" : "";
   return out;
 }));
 

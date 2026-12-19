@@ -46,6 +46,8 @@ export type SiteSettings = {
   pay_orange: string;
   pay_mtn: string;
   pay_card: string;
+  /** « 1 » quand le paiement avec preuve est actif (migration appliquée). */
+  payments_ready: string;
 };
 
 // Empty defaults on purpose: the admin fills these in Paramètres before launch.
@@ -85,6 +87,7 @@ const DEFAULTS: SiteSettings = {
   pay_orange: "",
   pay_mtn: "",
   pay_card: "",
+  payments_ready: "",
 };
 
 const SettingsContext = createContext<SiteSettings>(DEFAULTS);

@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, Check, Copy, CreditCard, ExternalLink, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
+import { AlertTriangle, Bus, CreditCard, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
@@ -14,81 +14,63 @@ import { getLead, saveLead } from "@/lib/lead";
 import { useCart } from "@/lib/cart";
 import { useFlyOnAdd } from "@/lib/fly-to-cart";
 import { useSiteSettings } from "@/lib/settings-context";
+import { chooseOrderPayment } from "@/lib/payment.functions";
+import { rememberOrder } from "@/lib/order-memory";
 import { toast } from "sonner";
 
 const OTHER_CITY = "__other__";
 
-type PayMethod = { key: string; label: string; kind: string; bg: string; fg: string };
+export type PayChoice = "livraison" | "wave" | "orange" | "mtn" | "card";
+type PayOption = { key: PayChoice; label: string; sub: string; color: string };
 
-/**
- * Paiement en ligne (facultatif pour l'instant : la commande reste possible sans payer).
- * Le navigateur ne connaît que le TYPE de chaque moyen. Le lien n'est jamais dans la page :
- * le bouton pointe vers /api/public/pay, qui redirige vers le lien enregistré dans l'admin.
- * Un numéro n'est demandé au serveur qu'au clic.
- */
-function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: number }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const [numbers, setNumbers] = useState<Record<string, string>>({});
-  const [copied, setCopied] = useState(false);
-  if (!methods.length) return null;
-  const current = methods.find((m) => m.key === open);
-  const showNumber = async (key: string) => {
-    if (open === key) return setOpen(null);
-    setOpen(key);
-    if (numbers[key]) return;
-    try {
-      const r = await fetch(`/api/public/pay?m=${key}&f=json`, { cache: "no-store" });
-      const j = (await r.json()) as { number?: string };
-      if (j.number) setNumbers((n) => ({ ...n, [key]: j.number! }));
-    } catch {
-      /* réseau indisponible : le message d'attente reste affiché */
-    }
-  };
-  const copy = async (v: string) => {
-    try {
-      await navigator.clipboard.writeText(v.replace(/\s+/g, ""));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* presse-papiers indisponible : le numéro reste affiché */
-    }
-  };
-  const num = current ? numbers[current.key] : undefined;
+/** Les moyens de paiement en ligne réglés dans l'admin (seulement si le paiement avec preuve est actif). */
+export function onlinePayOptions(settings: { pay_wave: string; pay_orange: string; pay_mtn: string; pay_card: string; payments_ready: string }): PayOption[] {
+  if (settings.payments_ready !== "1") return [];
+  const all: (PayOption & { kind: string })[] = [
+    { key: "wave", label: "Wave", sub: "Payez maintenant avec Wave", color: "#1DC8F2", kind: settings.pay_wave },
+    { key: "orange", label: "Orange Money", sub: "Payez maintenant par Orange Money", color: "#FF7900", kind: settings.pay_orange },
+    { key: "mtn", label: "MTN MoMo", sub: "Payez maintenant par MTN MoMo", color: "#FFCC00", kind: settings.pay_mtn },
+    { key: "card", label: "Carte bancaire", sub: "Visa / Mastercard", color: "#1E3A34", kind: settings.pay_card },
+  ];
+  return all.filter((o) => o.kind === "link" || o.kind === "number");
+}
+
+/** Choix du mode de paiement : à la livraison (par défaut) ou en ligne avec preuve. */
+function PaymentChoice({ options, value, onChange }: { options: PayOption[]; value: PayChoice; onChange: (v: PayChoice) => void }) {
+  if (!options.length) return null;
+  const all: PayOption[] = [{ key: "livraison", label: "À la livraison", sub: "Espèces ou mobile money au livreur", color: "#1E3A34" }, ...options];
   return (
-    <div className="rounded-lg border border-border bg-muted/40 p-3">
-      <p className="flex items-center gap-2 text-[13px] font-extrabold">
-        <CreditCard className="h-4 w-4 text-primary" /> Payer maintenant <span className="font-normal text-muted-foreground">(facultatif)</span>
-      </p>
-      <p className="mt-1 text-[11px] text-muted-foreground">Montant : <b className="text-foreground">{formatFCFA(amount)}</b> · ou payez à la livraison.</p>
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
-        {methods.map((m) => {
-          const cls = "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[12px] font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]";
-          return m.kind === "link" ? (
-            <a key={m.key} href={`/api/public/pay?m=${m.key}`} target="_blank" rel="noopener noreferrer nofollow" className={cls} style={{ background: m.bg, color: m.fg }}>
-              {m.label} <ExternalLink className="h-3 w-3" />
-            </a>
-          ) : (
-            <button key={m.key} type="button" onClick={() => showNumber(m.key)} className={cls} style={{ background: m.bg, color: m.fg }}>
-              {m.label}
-            </button>
+    <fieldset className="rounded-lg border border-border bg-muted/40 p-3">
+      <legend className="flex items-center gap-2 px-1 text-[13px] font-extrabold">
+        <CreditCard className="h-4 w-4 text-primary" /> Mode de paiement
+      </legend>
+      <div className="mt-1 grid gap-2">
+        {all.map((o) => {
+          const on = value === o.key;
+          return (
+            <label
+              key={o.key}
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border-2 bg-background px-3 py-2.5 transition ${on ? "border-primary shadow-sm" : "border-transparent hover:border-border"}`}
+            >
+              <input type="radio" name="pay_method" value={o.key} checked={on} onChange={() => onChange(o.key)} className="sr-only" />
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: on ? o.color : "#C9C9C9" }}>
+                {on && <span className="h-2 w-2 rounded-full" style={{ background: o.color }} />}
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[13px] font-bold">{o.label}</span>
+                <span className="block text-[11px] text-muted-foreground">{o.sub}</span>
+              </span>
+            </label>
           );
         })}
       </div>
-      {current && (
-        <div className="mt-2.5 rounded-lg border border-border bg-background p-3 text-[12px]">
-          Envoyez <b>{formatFCFA(amount)}</b> par {current.label} au numéro :
-          <div className="mt-1.5 flex items-center justify-between gap-2">
-            <span className="text-[15px] font-extrabold tracking-wide">{num ?? "…"}</span>
-            {num && (
-              <button type="button" onClick={() => copy(num)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
-                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copié" : "Copier"}
-              </button>
-            )}
-          </div>
-          <p className="mt-1.5 text-[11px] text-muted-foreground">Indiquez votre nom dans le message du transfert, puis validez la commande ci-dessous.</p>
-        </div>
+      {value !== "livraison" && (
+        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          Après la commande, vous payez sur la page suivante puis vous envoyez la référence de votre reçu. Nous vérifions et confirmons votre paiement avant la livraison.
+        </p>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -138,6 +120,10 @@ export function ProductOrderBlock({
   const armFly = useFlyOnAdd(inCart, () => document.querySelector<HTMLImageElement>("[data-gallery-main] img[data-active]"));
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const choosePayment = useServerFn(chooseOrderPayment);
+  const payOptions = onlinePayOptions(settings);
+  const [payMethod, setPayMethod] = useState<PayChoice>("livraison");
+  const payLabel = payOptions.find((o) => o.key === payMethod)?.label;
   const [error, setError] = useState<string | null>(null);
   const [addToCartSent, setAddToCartSent] = useState(false);
   // Tant que le JavaScript n'est pas prêt, un clic sur « Commandez » rechargeait
@@ -335,7 +321,7 @@ export function ProductOrderBlock({
             name: customer_name,
             phone: customer_phone,
             address: customer_address,
-            mode: "livraison",
+            mode: payMethod,
             items: [{ name: product.name, qty, price: product.price }],
             total: result.total,
           }),
@@ -361,6 +347,11 @@ export function ProductOrderBlock({
           ...getFbCookies(),
         },
       }).catch(() => {});
+      rememberOrder(result.orderNumber, customer_phone);
+      if (payMethod !== "livraison") {
+        // La commande existe déjà : si l'enregistrement du choix échoue, elle reste payable à la livraison.
+        await choosePayment({ data: { order_number: result.orderNumber, phone: customer_phone, method: payMethod } }).catch(() => {});
+      }
       navigate({ to: "/order-confirmation", search: { n: result.orderNumber } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur lors de la commande");
@@ -650,15 +641,7 @@ export function ProductOrderBlock({
           </p>
         </div>
 
-        <PaymentLinks
-          amount={total}
-          methods={[
-            { key: "wave", label: "Wave", kind: settings.pay_wave, bg: "#1DC8F2", fg: "#FFFFFF" },
-            { key: "orange", label: "Orange Money", kind: settings.pay_orange, bg: "#FF7900", fg: "#FFFFFF" },
-            { key: "mtn", label: "MTN MoMo", kind: settings.pay_mtn, bg: "#FFCC00", fg: "#1A1A1A" },
-            { key: "card", label: "Carte bancaire", kind: settings.pay_card, bg: "#1E3A34", fg: "#FFFFFF" },
-          ].filter((m) => m.kind === "link" || m.kind === "number")}
-        />
+        <PaymentChoice options={payOptions} value={payMethod} onChange={setPayMethod} />
 
         {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 
@@ -668,7 +651,7 @@ export function ProductOrderBlock({
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3A34] px-4 py-4 text-sm font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(20,43,38,0.6)] transition hover:-translate-y-0.5 hover:brightness-125 active:scale-[0.98] disabled:opacity-60 sm:text-[15px]"
         >
           <ShoppingCart className="h-4 w-4" />
-          {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
+          {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : payLabel ? `Commander et payer par ${payLabel}` : "Commander — Paiement à la livraison"}
         </button>
         <a
           href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
