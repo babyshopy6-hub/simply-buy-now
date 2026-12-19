@@ -22,7 +22,7 @@ export type Database = {
           customer_name: string | null
           customer_phone: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           last_activity_at: string
           order_number: string | null
           ordered_at: string | null
@@ -31,6 +31,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contacted_at?: string | null
           created_at?: string
@@ -38,7 +39,7 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           last_activity_at?: string
           order_number?: string | null
           ordered_at?: string | null
@@ -54,7 +55,7 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           last_activity_at?: string
           order_number?: string | null
           ordered_at?: string | null
@@ -73,6 +74,7 @@ export type Database = {
           sort_order: number
           zone_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -110,6 +112,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           carrier_name?: string
           created_at?: string
@@ -150,11 +153,12 @@ export type Database = {
           primary_color: string
           secondary_button_link: string
           secondary_button_text: string
-          slides: Json
+          slides: NonNullable<Json>
           title_highlight: string
           title_part1: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           background_image_url?: string
           background_overlay_color?: string
@@ -168,7 +172,7 @@ export type Database = {
           primary_color?: string
           secondary_button_link?: string
           secondary_button_text?: string
-          slides?: Json
+          slides?: NonNullable<Json>
           title_highlight?: string
           title_part1?: string
           updated_at?: string
@@ -186,7 +190,7 @@ export type Database = {
           primary_color?: string
           secondary_button_link?: string
           secondary_button_text?: string
-          slides?: Json
+          slides?: NonNullable<Json>
           title_highlight?: string
           title_part1?: string
           updated_at?: string
@@ -198,7 +202,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
-          options: Json
+          options: NonNullable<Json>
           order_id: string
           product_id: string | null
           product_name: string
@@ -206,11 +210,12 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           image_url?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           order_id: string
           product_id?: string | null
           product_name: string
@@ -222,7 +227,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           order_id?: string
           product_id?: string | null
           product_name?: string
@@ -274,6 +279,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           client_ip?: unknown
@@ -319,15 +325,16 @@ export type Database = {
           attribute_id: string
           created_at: string
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           sort_order: number
           value: string
         }
+        ComputedFields: never
         Insert: {
           attribute_id: string
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           sort_order?: number
           value: string
         }
@@ -335,7 +342,7 @@ export type Database = {
           attribute_id?: string
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           sort_order?: number
           value?: string
         }
@@ -361,6 +368,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           affects_variants?: boolean
           category_id: string
@@ -403,6 +411,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -428,18 +437,19 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
-          options: Json
+          options: NonNullable<Json>
           price: number | null
           product_id: string
           sku: string | null
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           image_url?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           price?: number | null
           product_id: string
           sku?: string | null
@@ -450,7 +460,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           price?: number | null
           product_id?: string
           sku?: string | null
@@ -485,6 +495,7 @@ export type Database = {
           updated_at: string
           video_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -528,10 +539,10 @@ export type Database = {
           category: string
           category_id: string | null
           created_at: string
-          delivery_zones: Json
+          delivery_zones: NonNullable<Json>
           description: string
-          documents: Json
-          enabled_attributes: Json
+          documents: NonNullable<Json>
+          enabled_attributes: NonNullable<Json>
           estimated_delivery_time: string | null
           free_shipping: boolean
           highlights: string[]
@@ -554,15 +565,16 @@ export type Database = {
           video_url: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           badge?: string | null
           category: string
           category_id?: string | null
           created_at?: string
-          delivery_zones?: Json
+          delivery_zones?: NonNullable<Json>
           description?: string
-          documents?: Json
-          enabled_attributes?: Json
+          documents?: NonNullable<Json>
+          enabled_attributes?: NonNullable<Json>
           estimated_delivery_time?: string | null
           free_shipping?: boolean
           highlights?: string[]
@@ -590,10 +602,10 @@ export type Database = {
           category?: string
           category_id?: string | null
           created_at?: string
-          delivery_zones?: Json
+          delivery_zones?: NonNullable<Json>
           description?: string
-          documents?: Json
-          enabled_attributes?: Json
+          documents?: NonNullable<Json>
+          enabled_attributes?: NonNullable<Json>
           estimated_delivery_time?: string | null
           free_shipping?: boolean
           highlights?: string[]
@@ -636,6 +648,7 @@ export type Database = {
           phone: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           contacted_at?: string | null
           created_at?: string
@@ -660,17 +673,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -681,6 +695,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -716,6 +731,7 @@ export type Database = {
           shipping_type: string | null
           slug: string | null
         }
+        ComputedFields: never
         Insert: {
           badge?: string | null
           category?: string | null
@@ -763,7 +779,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       mark_cart_ordered: {
         Args: { p_order_number: string; p_session_key: string }
         Returns: undefined
