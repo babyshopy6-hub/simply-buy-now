@@ -20,6 +20,12 @@ const OTHER_CITY = "__other__";
 
 type PayMethod = { key: string; label: string; value: string; bg: string; fg: string };
 
+/** Trouve le lien dans ce que l'admin a collé (ex. tout le SMS Wave « … en cliquant sur ce lien https://pay.wave.com/… . »). */
+function extractLink(value: string): string | null {
+  const m = (value ?? "").match(/https?:\/\/[^\s"'<>]+/i);
+  return m ? m[0].replace(/[.,;:!?)\]]+$/, "") : null;
+}
+
 /**
  * Paiement en ligne (facultatif pour l'instant : la commande reste possible sans payer).
  * Chaque moyen n'apparaît que si l'admin a saisi son lien ou son numéro (Paramètres → Paiement).
@@ -47,10 +53,10 @@ function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: numbe
       <p className="mt-1 text-[11px] text-muted-foreground">Montant : <b className="text-foreground">{formatFCFA(amount)}</b> · ou payez à la livraison.</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {methods.map((m) => {
-          const isLink = /^https?:\/\//i.test(m.value);
+          const link = extractLink(m.value);
           const cls = "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[12px] font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]";
-          return isLink ? (
-            <a key={m.key} href={m.value} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: m.bg, color: m.fg }}>
+          return link ? (
+            <a key={m.key} href={link} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: m.bg, color: m.fg }}>
               {m.label} <ExternalLink className="h-3 w-3" />
             </a>
           ) : (
