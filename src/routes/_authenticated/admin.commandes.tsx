@@ -40,7 +40,7 @@ function OrdersAdmin() {
   const deleteFn = useServerFn(adminDeleteOrder);
   const payFn = useServerFn(adminSetPaymentStatus);
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listFn() });
+  const { data = [], isLoading } = useQuery({ queryKey: ["admin", "orders"], queryFn: () => listFn(), refetchInterval: 60_000 });
   const update = useMutation({
     mutationFn: (v: { id: string; status?: any; admin_notes?: string }) => updateFn({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
@@ -173,15 +173,21 @@ function OrdersAdmin() {
                             {o.payment_verified_at && <p>Vérifié le : {new Date(o.payment_verified_at).toLocaleString("fr-FR")}</p>}
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            {o.payment_status === "a_verifier" && (
+                            {["a_verifier", "en_attente_paiement", "non_recu"].includes(o.payment_status) && (
+                              <button
+                                onClick={() => {
+                                  // Sans référence sur le site (reçu envoyé par WhatsApp) : on demande confirmation.
+                                  if (!o.payment_txn_id && !confirm(`Marquer la commande ${o.order_number} comme payée (${formatFCFA(o.total)}) ? Vérifiez d'abord le paiement dans votre appli.`)) return;
+                                  setPay.mutate({ id: o.id, payment_status: "paye" });
+                                }}
+                                disabled={setPay.isPending}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                              >
+                                <CheckCircle2 className="h-4 w-4" /> {o.payment_txn_id ? "Paiement reçu" : "Paiement reçu (reçu WhatsApp)"}
+                              </button>
+                            )}
+                            {["a_verifier", "en_attente_paiement"].includes(o.payment_status) && (
                               <>
-                                <button
-                                  onClick={() => setPay.mutate({ id: o.id, payment_status: "paye" })}
-                                  disabled={setPay.isPending}
-                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
-                                >
-                                  <CheckCircle2 className="h-4 w-4" /> Paiement reçu
-                                </button>
                                 <button
                                   onClick={() => setPay.mutate({ id: o.id, payment_status: "non_recu" })}
                                   disabled={setPay.isPending}

@@ -4,6 +4,7 @@ import { useCart } from "@/lib/cart";
 import { useSiteSettings } from "@/lib/settings-context";
 import wordmark from "@/assets/babishop-wordmark.png";
 import { MarqueeStrip, WhatsAppFloat } from "@/components/MarketingSections";
+import { PendingPaymentBanner } from "@/components/PendingPaymentBanner";
 
 const TABS = [
   { label: "Accueil", to: "/" as const },
@@ -19,6 +20,7 @@ export function SiteHeader() {
 
   return (
     <>
+      <PendingPaymentBanner />
       <MarqueeStrip />
       <header className="site-header sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">

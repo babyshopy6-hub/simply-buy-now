@@ -6,7 +6,7 @@ import { z } from "zod";
 import { SiteFooter } from "@/components/SiteHeader";
 import { SHOP, formatFCFA } from "@/lib/products";
 import wordmark from "@/assets/babishop-wordmark.png";
-import { AlertTriangle, Check, CheckCircle2, Clock, Copy, ExternalLink, Phone, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Clock, Copy, ExternalLink, MessageCircle, Phone, RefreshCw, ShieldCheck } from "lucide-react";
 import { chooseOrderPayment, getOrderPayment, submitOrderPayment, type OrderPayment } from "@/lib/payment.functions";
 import { recallPhone, rememberOrder } from "@/lib/order-memory";
 import { useSiteSettings } from "@/lib/settings-context";
@@ -207,6 +207,13 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
   const label = METHOD_LABEL[method];
   const kind = (settings as unknown as Record<string, string>)[`pay_${method}`];
   const step = status === "paye" ? 3 : status === "a_verifier" ? 2 : 1;
+  // Plan B : le client envoie la capture de son reçu à la boutique sur WhatsApp.
+  // Le lien de sa commande est dans le message, il le retrouve donc aussi dans WhatsApp.
+  const shopWa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");
+  const pageUrl = typeof window !== "undefined" ? `${window.location.origin}/order-confirmation?n=${pay.order_number}` : "";
+  const waReceipt = `https://wa.me/${shopWa}?text=${encodeURIComponent(
+    `Bonjour BabiShop, j'ai payé ${formatFCFA(pay.total)} par ${label} pour la commande ${pay.order_number}. Voici la capture de mon reçu :\n\n(Suivi de ma commande : ${pageUrl})`,
+  )}`;
 
   useEffect(() => {
     if (kind !== "number" || number || status === "paye" || status === "a_verifier") return;
@@ -374,6 +381,19 @@ function PaymentPanel({ pay, phone, onChanged, refreshing }: { pay: OrderPayment
                 Votre paiement est vérifié par notre équipe, puis confirmé par appel ou WhatsApp avant la livraison.
               </p>
             </form>
+
+            <div className="mt-4 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 p-3 text-center">
+              <p className="text-xs font-semibold">Vous ne trouvez pas la référence ?</p>
+              <a
+                href={waReceipt}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-extrabold text-white shadow"
+              >
+                <MessageCircle className="h-4 w-4" /> Envoyer mon reçu sur WhatsApp
+              </a>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">Le message est déjà écrit : ajoutez simplement la capture d'écran de votre reçu.</p>
+            </div>
 
             <button type="button" onClick={switchToDelivery} className="mt-4 w-full text-center text-xs font-semibold text-muted-foreground underline underline-offset-2">
               Je préfère payer à la livraison
