@@ -6,7 +6,7 @@ import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { Phone, ArrowRight, BadgeCheck, ShieldCheck, Truck } from "lucide-react";
+import { Phone, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { metaPixel } from "@/lib/meta-pixel";
 import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
@@ -19,11 +19,6 @@ import { DealOfTheDay, pickDealOfTheDay } from "@/components/DealOfTheDay";
 /** Suivi publicitaire d'un ajout au panier (inchangé : même événement qu'avant). */
 const trackAdd = (p: Product) => metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
 
-const HERO_PERKS = [
-  { icon: BadgeCheck, title: "100% authentiques", sub: "Produits vérifiés" },
-  { icon: ShieldCheck, title: "Payez à la livraison", sub: "Essayez d'abord" },
-  { icon: Truck, title: "Livraison 24h", sub: "À Abidjan" },
-];
 
 
 const TABS = ["Tous les produits", "En vedette", "Nouveautés"] as const;
@@ -115,19 +110,6 @@ function Home() {
                 <span className="text-[#E8B84B]">{heroTitleHl}</span>
               </h1>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">{heroDesc}</p>
-              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
-                {HERO_PERKS.map((k) => (
-                  <li key={k.title} className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#142B26]">
-                      <k.icon className="h-4 w-4" />
-                    </span>
-                    <span className="leading-tight">
-                      <span className="block text-[12px] font-bold">{k.title}</span>
-                      <span className="block text-[11px] text-white/60">{k.sub}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
                   href={heroPrimaryLink}
