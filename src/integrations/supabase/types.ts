@@ -272,6 +272,13 @@ export type Database = {
           delivery_zone: string | null
           id: string
           order_number: string
+          payment_attempts: number
+          payment_method: string
+          payment_payer_phone: string | null
+          payment_status: string
+          payment_submitted_at: string | null
+          payment_txn_id: string | null
+          payment_verified_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -292,6 +299,13 @@ export type Database = {
           delivery_zone?: string | null
           id?: string
           order_number?: string
+          payment_attempts?: number
+          payment_method?: string
+          payment_payer_phone?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_txn_id?: string | null
+          payment_verified_at?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -311,6 +325,13 @@ export type Database = {
           delivery_zone?: string | null
           id?: string
           order_number?: string
+          payment_attempts?: number
+          payment_method?: string
+          payment_payer_phone?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_txn_id?: string | null
+          payment_verified_at?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -784,6 +805,35 @@ export type Database = {
       mark_cart_ordered: {
         Args: { p_order_number: string; p_session_key: string }
         Returns: undefined
+      }
+      order_choose_payment: {
+        Args: { p_method: string; p_order_number: string; p_phone: string }
+        Returns: string
+      }
+      order_payment_status: {
+        Args: { p_order_number: string; p_phone: string }
+        Returns: {
+          order_number: string
+          payment_method: string
+          payment_status: string
+          payment_submitted_at: string
+          payment_txn_id: string
+          payment_verified_at: string
+          total: number
+        }[]
+      }
+      order_phone_matches: {
+        Args: { p_given: string; p_stored: string }
+        Returns: boolean
+      }
+      order_submit_payment: {
+        Args: {
+          p_order_number: string
+          p_payer_phone: string
+          p_phone: string
+          p_txn_id: string
+        }
+        Returns: string
       }
       place_order:
         | {
