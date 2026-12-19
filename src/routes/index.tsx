@@ -6,77 +6,25 @@ import { formatFCFA, SHOP, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop.functions";
 import { getHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { listCategoriesTree, type CategoryDTO } from "@/lib/attributes.functions";
-import { ShoppingCart, Phone, ArrowRight, Heart, MessageCircle } from "lucide-react";
+import { Phone, ArrowRight, BadgeCheck, ShieldCheck, Truck } from "lucide-react";
 import { useState } from "react";
-import { useCart } from "@/lib/cart";
 import { metaPixel } from "@/lib/meta-pixel";
 import { SmartImage, ProductCardSkeleton } from "@/components/SmartImage";
 import { ReassuranceBar, CategoriesSection, TestezBanner, PaymentStrip, Reveal } from "@/components/MarketingSections";
 import { useSiteSettings } from "@/lib/settings-context";
+import { HeroShowcase } from "@/components/HeroShowcase";
+import { ProductCard } from "@/components/ProductCard";
+import { DealOfTheDay, pickDealOfTheDay } from "@/components/DealOfTheDay";
 
+/** Suivi publicitaire d'un ajout au panier (inchangé : même événement qu'avant). */
+const trackAdd = (p: Product) => metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
 
-function BestCard({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) {
-  const [fav, setFav] = useState(false);
-  const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
-  const out = p.stock <= 0;
-  return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className="relative aspect-square overflow-hidden bg-secondary">
-        <Link to="/products/$slug" params={{ slug: p.slug }} className="block h-full w-full">
-          <SmartImage
-            src={p.image}
-            alt={p.name}
-            width={400}
-            height={400}
-            sizes="(max-width: 640px) 50vw, 25vw"
-            className={`h-full w-full object-cover transition duration-300 group-hover:scale-105 ${out ? "opacity-60 grayscale" : ""}`}
-          />
-        </Link>
-        {off > 0 && <span className="absolute left-2 top-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
-        <button
-          type="button"
-          aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
-          onClick={() => setFav((v) => !v)}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow transition hover:scale-110"
-        >
-          <Heart className={`h-4 w-4 ${fav ? "fill-destructive text-destructive" : "text-gray-400"}`} />
-        </button>
-        {out && (
-          <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm font-extrabold uppercase tracking-widest text-destructive">
-            Rupture
-          </span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-3.5">
-        <Link to="/products/$slug" params={{ slug: p.slug }} className="line-clamp-2 text-[13px] font-bold leading-snug transition hover:text-primary">
-          {p.name}
-        </Link>
-        <p className="mt-1 truncate text-[11px] text-muted-foreground">{p.category}</p>
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="whitespace-nowrap text-[17px] font-extrabold text-primary">{formatFCFA(p.price)}</span>
-          {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>}
-        </div>
-        <p className="mt-1 text-[11px] font-semibold">
-          {out ? (
-            <span className="text-muted-foreground">Rupture de stock</span>
-          ) : p.stock < 10 ? (
-            <span className="text-[#16A34A]">● Plus que {p.stock} en stock</span>
-          ) : (
-            <span className="text-[#16A34A]">● En stock</span>
-          )}
-        </p>
-        <button
-          type="button"
-          disabled={out}
-          onClick={() => onAdd(p)}
-          className="mt-3 w-full rounded-lg bg-primary px-3 py-2.5 text-[13px] font-bold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
-        >
-          {out ? "Indisponible" : "Ajouter au panier"}
-        </button>
-      </div>
-    </div>
-  );
-}
+const HERO_PERKS = [
+  { icon: BadgeCheck, title: "100% authentiques", sub: "Produits vérifiés" },
+  { icon: ShieldCheck, title: "Payez à la livraison", sub: "Essayez d'abord" },
+  { icon: Truck, title: "Livraison 24h", sub: "À Abidjan" },
+];
+
 
 const TABS = ["Tous les produits", "En vedette", "Nouveautés"] as const;
 
@@ -86,7 +34,6 @@ function Home() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Tous les produits");
   const [cat, setCat] = useState<string>("Toutes");
   const [page, setPage] = useState(1);
-  const { addWithLead } = useCart();
   const settings = useSiteSettings();
   const listFn = useServerFn(listProducts);
   const heroFn = useServerFn(getHeroSettings);
@@ -114,7 +61,6 @@ function Home() {
 
 
 
-  const heroBadge = hero?.badge_text || "SACS & PARFUMS AUTHENTIQUES · ABIDJAN";
   const heroTitle1 = hero?.title_part1 || "L'élégance signée";
   const heroTitleHl = hero?.title_highlight || "BabiShop";
   const heroDesc = hero?.description ||
@@ -124,9 +70,12 @@ function Home() {
   const wa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");
   const heroSecondaryTxt = hero?.secondary_button_text || "Commander sur WhatsApp";
   const heroSecondaryLink = hero?.secondary_button_link || `https://wa.me/${wa}?text=${encodeURIComponent("Bonjour BabiShop, je souhaite commander")}`;
-  const accent = hero?.primary_color || "#B88933";
   const saleItems = products.filter((p) => p.oldPrice).slice(0, 4);
-  const heroProduct = products.find((p) => p.oldPrice) ?? products.find((p) => p.isFeatured) ?? products[0];
+  // Vitrine animée de la bannière : vedettes, puis promos, puis le reste (en stock).
+  const showcase = Array.from(
+    new Set([...products.filter((p) => p.isFeatured), ...products.filter((p) => p.oldPrice), ...products]),
+  ).filter((p) => p.stock > 0 && p.image).slice(0, 6);
+  const deal = pickDealOfTheDay(products);
   const byTab =
     tab === "Nouveautés" ? (products.some((p) => p.isNew) ? products.filter((p) => p.isNew) : products) :
     tab === "En vedette" ? (products.some((p) => p.isFeatured) ? products.filter((p) => p.isFeatured) : products) :
@@ -140,108 +89,96 @@ function Home() {
     const names = Array.from(new Set([...categories.map((c) => c.name), ...products.map((p) => p.category)].filter(Boolean)));
     const counts = new Map<string, number>();
     for (const pr of products) counts.set(pr.category.toLowerCase(), (counts.get(pr.category.toLowerCase()) || 0) + 1);
-    return names.map((n) => ({ name: n, count: counts.get(n.toLowerCase()) || 0 })).sort((a, b) => b.count - a.count);
+    const imageOf = (n: string) => products.find((pr) => pr.category.toLowerCase() === n.toLowerCase() && pr.image)?.image;
+    return names
+      .map((n) => ({ name: n, count: counts.get(n.toLowerCase()) || 0, image: imageOf(n) }))
+      .sort((a, b) => b.count - a.count);
   })();
   const bestsellers = Array.from(new Set([...products.filter((p) => p.isFeatured), ...products.filter((p) => p.oldPrice), ...products])).slice(0, 4);
   const selectTab = (t: (typeof TABS)[number]) => { setTab(t); setPage(1); };
   const selectCat = (c: string) => { setCat(c); setPage(1); };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-clip bg-background">
       <SiteHeader />
 
-      {/* Hero — fond vert profond, carte produit à droite (maquette Sacs & Parfums) */}
-      <section className="bg-gradient-to-br from-[#1E3A34] via-[#16302B] to-[#142B26] text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
-          <div>
-            <span
-              className="inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest sm:text-[11px]"
-              style={{ color: "#E8B84B", borderColor: "#C99A2E66", background: "#C99A2E1A" }}
-            >
-              {heroBadge}
-            </span>
-            <h1 className="mt-5 font-display text-3xl font-semibold leading-tight text-[#F8F5F0] sm:text-4xl lg:text-5xl">
-              {heroTitle1} <span className="italic text-[#E8B84B]">{heroTitleHl}</span>.
-            </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">{heroDesc}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href={heroPrimaryLink}
-                className="inline-flex items-center gap-2 rounded-full bg-[#C99A2E] px-6 py-3 text-sm font-extrabold text-[#142B26] shadow-lg transition hover:brightness-110"
-              >
-                {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
-              </a>
-              <a
-                href={heroSecondaryLink}
-                target={heroSecondaryLink.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-white/70 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-[#142B26]"
-              >
-                <Phone className="h-4 w-4" /> {heroSecondaryTxt}
-              </a>
+      {/* Hero — maquette : fond vert profond, titre fort, vitrine animée à droite */}
+      <section className="px-3 pt-3 sm:px-5 sm:pt-5">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1E3A34] via-[#16302B] to-[#10231F] text-white">
+          {/* Points décoratifs, comme sur la maquette */}
+          <div className="pointer-events-none absolute right-6 top-6 hidden h-16 w-24 bg-[radial-gradient(circle,rgba(255,255,255,0.18)_1.2px,transparent_1.5px)] [background-size:12px_12px] sm:block" />
+          <div className="grid items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
+            <div className="showcase-title">
+              <h1 className="text-4xl font-extrabold leading-[1.02] text-[#F8F5F0] sm:text-5xl lg:text-6xl">
+                {heroTitle1}
+                <br />
+                <span className="text-[#E8B84B]">{heroTitleHl}</span>
+              </h1>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">{heroDesc}</p>
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+                {HERO_PERKS.map((k) => (
+                  <li key={k.title} className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#142B26]">
+                      <k.icon className="h-4 w-4" />
+                    </span>
+                    <span className="leading-tight">
+                      <span className="block text-[12px] font-bold">{k.title}</span>
+                      <span className="block text-[11px] text-white/60">{k.sub}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={heroPrimaryLink}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#C99A2E] px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-[#142B26] shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
+                >
+                  {heroPrimaryTxt} <ArrowRight className="h-4 w-4" />
+                </a>
+                <a
+                  href={heroSecondaryLink}
+                  target={heroSecondaryLink.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-white/60 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-[#142B26]"
+                >
+                  <Phone className="h-4 w-4" /> {heroSecondaryTxt}
+                </a>
+              </div>
             </div>
+            <HeroShowcase products={showcase} />
           </div>
-          {heroProduct && (
-            <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-white/15 bg-white/[0.06] p-4 shadow-2xl">
-              <div className="relative overflow-hidden rounded-xl bg-white">
-                <SmartImage src={heroProduct.image} alt={heroProduct.name} width={420} height={260} className="h-52 w-full object-cover sm:h-56" />
-                {heroProduct.stock > 0 && (
-                  <span className="absolute left-3 top-3 rounded-full bg-[#16A34A] px-2.5 py-1 text-[10px] font-bold text-white shadow">
-                    ● En stock — {heroProduct.stock} pièces
-                  </span>
-                )}
-              </div>
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-white/60">Offre du week-end</p>
-              <Link to="/products/$slug" params={{ slug: heroProduct.slug }} className="mt-0.5 line-clamp-1 block text-sm font-bold text-white transition hover:text-[#E8B84B]">
-                {heroProduct.name}
-              </Link>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="whitespace-nowrap text-xl font-extrabold text-[#E8B84B]">{formatFCFA(heroProduct.price)}</span>
-                {heroProduct.oldPrice && <span className="whitespace-nowrap text-xs text-white/45 line-through">{formatFCFA(heroProduct.oldPrice)}</span>}
-              </div>
-              <a
-                href={`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour BabiShop, je souhaite commander : ${heroProduct.name} (${formatFCFA(heroProduct.price)})`)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110"
-              >
-                <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp
-              </a>
-            </div>
-          )}
         </div>
       </section>
 
-      <ReassuranceBar />
+      <div className="mx-auto mt-5 max-w-6xl overflow-hidden rounded-2xl px-3 sm:px-5">
+        <div className="overflow-hidden rounded-2xl bg-[#FBF3E4]">
+          <ReassuranceBar />
+        </div>
+      </div>
 
-      <CategoriesSection items={categoryItems} />
+      <CategoriesSection items={categoryItems} onSelect={selectCat} />
+
+      {deal && <DealOfTheDay product={deal} onAdded={trackAdd} />}
 
       {/* Meilleures ventes */}
       {bestsellers.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-          <Reveal className="mb-4 flex items-end justify-between gap-4">
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+          <Reveal className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold sm:text-2xl">Meilleures ventes</h2>
+              <h2 className="text-2xl font-extrabold sm:text-3xl">Meilleures ventes</h2>
               <p className="mt-1 text-[13px] text-muted-foreground">Le choix de nos clients à Abidjan</p>
             </div>
             <a href="#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
           </Reveal>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {bestsellers.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 70}>
-                <BestCard
-                  p={p}
-                  onAdd={(prod) => {
-                    addWithLead(prod, 1);
-                    metaPixel.addToCart({ slug: prod.slug, name: prod.name, price: prod.price, qty: 1 });
-                  }}
-                />
+              <Reveal key={p.slug} delay={i * 120}>
+                <ProductCard p={p} onAdded={trackAdd} />
               </Reveal>
             ))}
           </div>
         </section>
       )}
-
 
       {/* Main: sidebar + grid */}
 
@@ -346,75 +283,11 @@ function Home() {
             </div>
 
              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-              {pageItems.map((p, i) => {
-                const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
-                return (
-                  <div
-                    key={p.slug}
-                     className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition hover:border-primary/60 hover:shadow-[0_12px_30px_color-mix(in_oklab,var(--background)_65%,transparent)]"
-                  >
-                    <Link
-                      to="/products/$slug"
-                      params={{ slug: p.slug }}
-                       className="relative block aspect-square overflow-hidden bg-panel-strong"
-                    >
-                      <SmartImage
-                        src={p.image}
-                        alt={p.name}
-                        width={400}
-                        height={400}
-                        priority={i < 2}
-                        sizes="(max-width: 640px) 50vw, 25vw"
-                        className="h-full w-full object-cover md:transition-transform md:duration-200 md:group-hover:scale-105"
-                      />
-                      {p.badge && (
-                        <span className="absolute left-2 top-2 rounded bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-accent-foreground">
-                          {p.badge}
-                        </span>
-                      )}
-                      {off > 0 && (
-                        <span className="absolute bottom-2 left-2 rounded bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                          -{off}%
-                        </span>
-                      )}
-                    </Link>
-                    <div className="flex flex-1 flex-col p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{p.category}</p>
-                      <Link
-                        to="/products/$slug"
-                        params={{ slug: p.slug }}
-                        className="mt-0.5 line-clamp-2 text-sm font-semibold hover:text-accent"
-                      >
-                        {p.name}
-                      </Link>
-                      <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                        <span className="whitespace-nowrap text-lg font-bold text-primary">{formatFCFA(p.price)}</span>
-                        {p.oldPrice && (
-                          <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>
-                        )}
-                      </div>
-                      {p.stock <= 0 ? (
-                        <p className="mt-1 text-[11px] font-semibold text-destructive">Rupture de stock</p>
-                      ) : p.stock < 10 ? (
-                        <p className="mt-1 text-[11px] font-medium text-accent">
-                          Plus que {p.stock} en stock
-                        </p>
-                      ) : null}
-                      <button
-                        type="button"
-                        disabled={p.stock <= 0}
-                        onClick={() => {
-                          addWithLead(p, 1);
-                          metaPixel.addToCart({ slug: p.slug, name: p.name, price: p.price, qty: 1 });
-                        }}
-                        className="mt-3 inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-[13px] font-bold text-primary-foreground transition hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <ShoppingCart className="h-3.5 w-3.5" /> {p.stock <= 0 ? "Indisponible" : "Ajouter au panier"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+              {pageItems.map((p, i) => (
+                <Reveal key={p.slug} delay={(i % 4) * 120}>
+                  <ProductCard p={p} onAdded={trackAdd} priority={i < 2} />
+                </Reveal>
+              ))}
             </div>
 
             {productsLoading && products.length === 0 && (

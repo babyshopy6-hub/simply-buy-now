@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLACEHOLDER_IMAGE } from "@/lib/products";
 
 type Props = {
@@ -21,9 +21,21 @@ export function SmartImage({ src, alt, width, height, className = "", priority =
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const url = !src || failed ? PLACEHOLDER_IMAGE : src;
+  const ref = useRef<HTMLImageElement>(null);
+
+  // Une image déjà arrivée avant que React prenne la main (rendu serveur ou
+  // cache) ne redéclenche pas onLoad : on vérifie donc son état au montage,
+  // sinon elle resterait invisible pour toujours.
+  useEffect(() => {
+    const img = ref.current;
+    if (!img || !img.complete) return;
+    if (img.naturalWidth > 0) setLoaded(true);
+    else setFailed(true);
+  }, [url]);
 
   return (
     <img
+      ref={ref}
       src={url}
       alt={alt}
       width={width}

@@ -10,7 +10,7 @@ import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect } from "react";
-import { Check } from "lucide-react";
+import { BadgeCheck, Check, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { ReassuranceStrip, RelatedProducts } from "@/components/MarketingSections";
 
 
@@ -113,30 +113,32 @@ function ProductPage() {
         <div className="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,.95fr)]">
           {/* Galerie */}
           <div className="lg:sticky lg:top-24 self-start">
-            <ProductGallery images={[product.image, ...product.images]} videos={product.videos ?? []} alt={product.name} />
+            <ProductGallery
+              images={[product.image, ...product.images]}
+              videos={product.videos ?? []}
+              alt={product.name}
+              discount={ref ? Math.round(100 - (product.price / ref) * 100) : 0}
+            />
           </div>
 
           {/* Colonne achat */}
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-accent">{product.category}</p>
-            <h1 className="mt-1.5 text-[22px] font-extrabold leading-tight sm:text-[26px]">{product.name}</h1>
+            <span className="pp-in inline-flex rounded-full bg-accent/12 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-accent" style={{ animationDelay: "80ms" }}>
+              {product.category}
+            </span>
+            <h1 className="pp-in mt-3 text-[28px] font-extrabold leading-[1.08] text-[#142B26] sm:text-[36px]" style={{ animationDelay: "160ms" }}>
+              {product.name}
+            </h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="text-[11px] font-bold text-muted-foreground">Paiement à la livraison</span>
-              <span className="text-muted-foreground/50">·</span>
-              <span className="text-[11px] font-bold text-muted-foreground">Essayez devant le livreur</span>
-              <span className="text-muted-foreground/50">·</span>
-              <span className="text-[11px] font-bold text-muted-foreground">Retour 7 jours</span>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="whitespace-nowrap text-[30px] font-extrabold leading-none text-[#1E3A34]">{formatFCFA(product.price)}</span>
-              {ref && <span className="whitespace-nowrap text-[15px] text-muted-foreground line-through">{formatFCFA(ref)}</span>}
-              {save > 0 && (
-                <span className="rounded-md bg-destructive/10 px-2 py-1 text-[12px] font-extrabold text-destructive">−{formatFCFA(save)}</span>
-              )}
-            </div>
-            <p className="mt-2 text-[13px] font-bold">
+            <div className="pp-in mt-5 rounded-2xl bg-[#FBF3E4] p-4 sm:p-5" style={{ animationDelay: "240ms" }}>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="whitespace-nowrap text-[34px] font-extrabold leading-none text-[#142B26]">{formatFCFA(product.price)}</span>
+                {ref && <span className="whitespace-nowrap text-[15px] text-muted-foreground line-through">{formatFCFA(ref)}</span>}
+                {save > 0 && (
+                  <span className="rounded-full bg-accent px-2.5 py-1 text-[12px] font-extrabold text-accent-foreground">Économisez {formatFCFA(save)}</span>
+                )}
+              </div>
+              <p className="mt-2 text-[13px] font-bold">
               {out ? (
                 <span className="text-muted-foreground">Rupture de stock — recontactez-nous pour le réassort</span>
               ) : product.stock < 10 ? (
@@ -144,23 +146,40 @@ function ProductPage() {
               ) : (
                 <span className="text-[#16A34A]">● En stock · expédié aujourd'hui</span>
               )}
-            </p>
+              </p>
+            </div>
+
+            <ul className="pp-in mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" style={{ animationDelay: "320ms" }}>
+              {[
+                { icon: ShieldCheck, label: "Paiement à la livraison" },
+                { icon: BadgeCheck, label: "100% authentique" },
+                { icon: Truck, label: "Livraison 24h Abidjan" },
+                { icon: RotateCcw, label: "Retour 7 jours" },
+              ].map((t) => (
+                <li key={t.label} className="flex flex-col items-center gap-1.5 rounded-xl border border-border/70 bg-card px-2 py-3 text-center">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <t.icon className="h-4 w-4" />
+                  </span>
+                  <span className="text-[11px] font-bold leading-tight">{t.label}</span>
+                </li>
+              ))}
+            </ul>
 
             <ProductOrderBlock product={product} shippingFee={shippingFee} />
           </div>
         </div>
 
         {/* Description & points forts */}
-        <div className="mx-auto mt-12 max-w-3xl">
-          <h2 className="text-lg font-extrabold sm:text-xl">Description</h2>
+        <div className="mx-auto mt-14 max-w-3xl rounded-3xl border border-border/70 bg-card p-6 shadow-[0_2px_10px_-4px_rgba(20,43,38,0.12)] sm:p-8">
+          <h2 className="text-xl font-extrabold sm:text-2xl">Description</h2>
           <div
             className="product-description mt-3 text-base text-foreground/80"
             dangerouslySetInnerHTML={{ __html: product.description || "" }}
           />
           {product.highlights.length > 0 && (
-            <ul className="mt-5 space-y-2">
+            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
               {product.highlights.map((hs: string) => (
-                <li key={hs} className="flex items-start gap-2 text-sm">
+                <li key={hs} className="flex items-start gap-2.5 rounded-xl bg-[#FBF3E4] px-3.5 py-2.5 text-sm font-medium">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
                   <span>{hs}</span>
                 </li>

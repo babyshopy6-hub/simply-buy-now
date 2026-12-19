@@ -19,7 +19,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { SmartImage } from "@/components/SmartImage";
-import { Heart } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+import { metaPixel } from "@/lib/meta-pixel";
 
 /* ─────────────────────────── Reveal (fade-up au scroll) ─────────────────────────── */
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -102,32 +103,52 @@ export function ReassuranceBar() {
 /* ─────────────────────────── Nos catégories (compteurs réels) ─────────────────────────── */
 const CATEGORY_ICONS = [Handbag, ShoppingBag, Sparkles, Droplets, Gift];
 
-export function CategoriesSection({ items }: { items: { name: string; count: number }[] }) {
+export function CategoriesSection({
+  items,
+  onSelect,
+}: {
+  items: { name: string; count: number; image?: string }[];
+  onSelect?: (name: string) => void;
+}) {
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <Reveal className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold sm:text-2xl">Nos catégories</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Retrouvez nos gammes les plus populaires</p>
-        </div>
-        <a href="/#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
+    <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+      <Reveal className="mb-6 text-center">
+        <h2 className="text-2xl font-extrabold sm:text-3xl">Acheter par catégorie</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">Retrouvez nos gammes les plus populaires</p>
       </Reveal>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
         {items.slice(0, 5).map((u, i) => {
           const Icon = CATEGORY_ICONS[i % CATEGORY_ICONS.length];
           return (
-            <Reveal key={u.name} delay={i * 70}>
+            <Reveal key={u.name} delay={i * 80} className="w-[calc(50%-6px)] sm:w-[200px]">
               <a
                 href="/#produits"
-                className="group flex h-full flex-col items-start gap-2 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg"
+                onClick={() => onSelect?.(u.name)}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[0_2px_10px_-4px_rgba(20,43,38,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(20,43,38,0.35)]"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                  <Icon className="h-5 w-5" />
+                <span className="relative block aspect-[4/3.4] overflow-hidden bg-[#F6F1E8]">
+                  {u.image ? (
+                    <img
+                      src={u.image}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={300}
+                      height={255}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.07]"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-primary">
+                      <Icon className="h-10 w-10" />
+                    </span>
+                  )}
                 </span>
-                <span className="text-sm font-bold leading-tight">
-                  {u.name}
-                  <span className="ml-1 font-medium text-muted-foreground">{u.count} article{u.count > 1 ? "s" : ""}</span>
+                <span className="px-3 py-3 text-center">
+                  <span className="block text-sm font-extrabold capitalize leading-tight">{u.name}</span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-muted-foreground transition group-hover:text-accent">
+                    {u.count} article{u.count > 1 ? "s" : ""} <span className="transition group-hover:translate-x-0.5">→</span>
+                  </span>
                 </span>
               </a>
             </Reveal>
@@ -274,36 +295,14 @@ export function RelatedProducts({ current }: { current: Product }) {
         <a href="/#produits" className="shrink-0 text-[13px] font-bold text-accent hover:underline">Tout voir →</a>
       </Reveal>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {items.map((p, i) => {
-          const off = p.oldPrice ? Math.round(100 - (p.price / p.oldPrice) * 100) : 0;
-          return (
-            <Reveal key={p.slug} delay={i * 70}>
-              <Link
-                to="/products/$slug"
-                params={{ slug: p.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className="relative aspect-square overflow-hidden bg-secondary">
-                  <SmartImage src={p.image} alt={p.name} width={400} height={400} sizes="(max-width:640px) 50vw, 25vw" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                  {off > 0 && <span className="absolute left-2 top-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
-                  <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow">
-                    <Heart className="h-4 w-4 text-gray-400" />
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-3.5">
-                  <p className="line-clamp-2 text-[13px] font-bold leading-snug transition group-hover:text-primary">{p.name}</p>
-                  <div className="mt-auto pt-2 flex flex-wrap items-baseline gap-x-2">
-                    <span className="whitespace-nowrap text-[16px] font-extrabold text-primary">{formatFCFA(p.price)}</span>
-                    {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatFCFA(p.oldPrice)}</span>}
-                  </div>
-                  <span className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg bg-[#1E3A34] px-3 py-2 text-[11px] font-bold uppercase text-white transition group-hover:brightness-125">
-                    Voir le produit
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          );
-        })}
+        {items.map((p, i) => (
+          <Reveal key={p.slug} delay={i * 120}>
+            <ProductCard
+              p={p}
+              onAdded={(x) => metaPixel.addToCart({ slug: x.slug, name: x.name, price: x.price, qty: 1 })}
+            />
+          </Reveal>
+        ))}
       </div>
     </section>
   );

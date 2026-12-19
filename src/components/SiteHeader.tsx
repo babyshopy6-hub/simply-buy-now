@@ -68,6 +68,7 @@ export function SiteHeader() {
             <Link
               to="/cart"
               aria-label="Panier"
+              data-cart-target
               className="relative inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-2 text-sm font-bold text-primary-foreground transition hover:brightness-110 md:px-4"
             >
               <ShoppingCart className="h-4 w-4" />
@@ -112,7 +113,7 @@ function MobileBottomNav({ count }: { count: number }) {
               activeProps={{ className: "text-accent" }}
               className="flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
             >
-              <span className="relative">
+              <span className="relative" data-cart-target={it.to === "/cart" ? "" : undefined}>
                 <it.icon className="h-5 w-5" />
                 {it.badge ? (
                   <span className="absolute -right-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">

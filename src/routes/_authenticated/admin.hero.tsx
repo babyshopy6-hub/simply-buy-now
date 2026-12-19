@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminGetHeroSettings, adminUpsertHeroSettings, type HeroSettings } from "@/lib/hero.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Upload, Loader2, Save, Eye, ShieldCheck, ArrowRight, Phone } from "lucide-react";
+import { Upload, Loader2, Save, Eye, ArrowRight, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/hero")({
   component: HeroAdmin,
@@ -176,17 +176,6 @@ function HeroAdmin() {
       {showPreview && <HeroPreview form={form} />}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Badge">
-          <Field label="Texte du badge">
-            <input
-              type="text"
-              value={form.badge_text}
-              onChange={(e) => set("badge_text", e.target.value)}
-              className={inputCls}
-            />
-          </Field>
-        </Card>
-
         <Card title="Couleurs">
           <Field label="Couleur principale (accent)">
             <ColorInput value={form.primary_color} onChange={(v) => set("primary_color", v)} />
@@ -368,12 +357,6 @@ function HeroPreview({ form }: { form: FormState }) {
           }}
         />
         <div className="relative flex min-h-[340px] max-w-2xl flex-col justify-center gap-4 px-6 py-10 text-white sm:px-10">
-          <span
-            className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest"
-            style={{ color: accent, borderColor: `${accent}80`, background: `${accent}1A` }}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" /> {form.badge_text}
-          </span>
           <h2 className="text-2xl font-bold leading-[1.1] sm:text-4xl">
             {form.title_part1} <span style={{ color: accent }}>{form.title_highlight}</span>
           </h2>

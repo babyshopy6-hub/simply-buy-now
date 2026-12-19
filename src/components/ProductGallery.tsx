@@ -6,9 +6,11 @@ type Props = {
   images: string[];
   videos?: string[];
   alt: string;
+  /** Pourcentage de réduction affiché en pastille (0 = rien). */
+  discount?: number;
 };
 
-export function ProductGallery({ images, videos = [], alt }: Props) {
+export function ProductGallery({ images, videos = [], alt, discount = 0 }: Props) {
   const list = useMemo(() => {
     const uniq = Array.from(new Set(images.filter(Boolean)));
     return uniq.length > 0 ? uniq : [PLACEHOLDER_IMAGE];
@@ -57,7 +59,7 @@ export function ProductGallery({ images, videos = [], alt }: Props) {
 
   return (
     <div className="self-start">
-      <div className="overflow-hidden rounded-lg border border-border bg-panel">
+      <div className="gallery-in overflow-hidden rounded-[28px] bg-[#F6F1E8] shadow-[0_24px_60px_-30px_rgba(20,43,38,0.45)]">
         {videoIdx >= 0 ? (
           <div className="relative aspect-square w-full overflow-hidden bg-foreground">
             <video
@@ -73,12 +75,19 @@ export function ProductGallery({ images, videos = [], alt }: Props) {
         ) : (
         <div
           ref={frameRef}
+          data-gallery-main
           onMouseEnter={() => setZoom(true)}
           onMouseLeave={() => setZoom(false)}
           onMouseMove={handleMove}
           onClick={() => setLightbox(true)}
-           className="group relative aspect-square w-full cursor-zoom-in overflow-hidden bg-panel-strong"
+           className="group relative aspect-square w-full cursor-zoom-in overflow-hidden bg-[#F6F1E8]"
         >
+          {discount > 0 && (
+            <span className="pointer-events-none absolute left-4 top-4 z-10 flex h-16 w-16 flex-col items-center justify-center rounded-full bg-[#142B26] text-center leading-none text-white shadow-lg sm:h-20 sm:w-20">
+              <span className="text-lg font-extrabold sm:text-2xl">-{discount}%</span>
+              <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#E8B84B]">Promo</span>
+            </span>
+          )}
           {list.map((src, i) => (
             <img
               key={src}
@@ -98,6 +107,7 @@ export function ProductGallery({ images, videos = [], alt }: Props) {
                 pointerEvents: i === index ? "auto" : "none",
               }}
               draggable={false}
+              data-active={i === index ? "" : undefined}
             />
           ))}
           <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-primary/80 px-2.5 py-1 text-xs font-medium text-primary-foreground opacity-0 transition group-hover:opacity-100">
@@ -107,7 +117,7 @@ export function ProductGallery({ images, videos = [], alt }: Props) {
         )}
 
         {total > 1 && (
-          <div className="flex gap-2 overflow-x-auto border-t border-border p-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
+          <div className="flex gap-2.5 overflow-x-auto bg-white/60 p-3 sm:grid sm:grid-cols-5 sm:overflow-visible">
             {list.map((src, i) => (
               <button
                 key={src}
@@ -116,10 +126,10 @@ export function ProductGallery({ images, videos = [], alt }: Props) {
                 onMouseEnter={() => setIndex(i)}
                 aria-label={`${alt} — image ${i + 1}`}
                 aria-current={i === index}
-                 className={`aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-md bg-background transition sm:h-auto sm:w-auto ${
+                className={`aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white transition duration-300 sm:h-auto sm:w-auto ${
                   i === index
-                    ? "ring-2 ring-accent ring-offset-1 ring-offset-secondary"
-                    : "opacity-70 hover:opacity-100"
+                    ? "-translate-y-0.5 shadow-md ring-2 ring-accent ring-offset-2 ring-offset-[#F6F1E8]"
+                    : "opacity-60 hover:-translate-y-0.5 hover:opacity-100"
                 }`}
               >
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />

@@ -12,6 +12,7 @@ import { trackMetaEvent } from "@/lib/capi.functions";
 import { markCartOrdered, trackCart } from "@/lib/tracking";
 import { getLead, saveLead } from "@/lib/lead";
 import { useCart } from "@/lib/cart";
+import { useFlyOnAdd } from "@/lib/fly-to-cart";
 import { useSiteSettings } from "@/lib/settings-context";
 import { toast } from "sonner";
 
@@ -56,8 +57,11 @@ export function ProductOrderBlock({
   const capi = useServerFn(trackMetaEvent);
   const fetchZones = useServerFn(listDeliveryZones);
   const navigate = useNavigate();
-  const { addWithLead } = useCart();
+  const { addWithLead, items: cartItems } = useCart();
   const settings = useSiteSettings();
+  // Envol de la grande photo vers le panier (vidéo Gromuse), y compris après la fenêtre « Vos coordonnées ».
+  const inCart = cartItems.filter((i) => i.slug === product.slug).reduce((s, i) => s + i.qty, 0);
+  const armFly = useFlyOnAdd(inCart, () => document.querySelector<HTMLImageElement>("[data-gallery-main] img[data-active]"));
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -176,6 +180,7 @@ export function ProductOrderBlock({
       return;
     }
     trackAddToCart(qty);
+    armFly();
     addWithLead(product, qty, selectedOptions);
     toast.success("Produit ajouté au panier");
   };
@@ -576,7 +581,7 @@ export function ProductOrderBlock({
         <button
           type="submit"
           disabled={submitting || !ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A34] px-4 py-3.5 text-sm font-bold text-white shadow-lg transition hover:brightness-125 disabled:opacity-60 sm:text-[15px]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3A34] px-4 py-4 text-sm font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(20,43,38,0.6)] transition hover:-translate-y-0.5 hover:brightness-125 active:scale-[0.98] disabled:opacity-60 sm:text-[15px]"
         >
           <ShoppingCart className="h-4 w-4" />
           {out ? "Produit indisponible" : !ready ? "Préparation..." : submitting ? "Envoi..." : "Commander — Paiement à la livraison"}
@@ -585,7 +590,7 @@ export function ProductOrderBlock({
           href={`https://wa.me/${wa}?text=${encodeURIComponent(waMessage)}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-[13px] font-extrabold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3.5 text-[13px] font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98] sm:text-sm"
         >
           <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp (réponse en 10 min)
         </a>
@@ -593,9 +598,9 @@ export function ProductOrderBlock({
           type="button"
           onClick={onAddToCart}
           disabled={!ready || out}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#1E3A34] px-4 py-2.5 text-sm font-bold text-[#1E3A34] transition hover:bg-[#1E3A34] hover:text-white disabled:opacity-50"
+          className="group/add inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1E3A34] px-4 py-3 text-sm font-bold text-[#1E3A34] transition hover:-translate-y-0.5 hover:bg-[#1E3A34] hover:text-white active:scale-[0.98] disabled:opacity-50"
         >
-          Ajouter au panier
+          <Plus className="h-4 w-4 transition group-hover/add:rotate-90" /> Ajouter au panier
         </button>
         <p className="text-center text-[11px] text-muted-foreground">
           Via WhatsApp : votre message inclut automatiquement ville, compagnie et coordonnées saisies ici.
