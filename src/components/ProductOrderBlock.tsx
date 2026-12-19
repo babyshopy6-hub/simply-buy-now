@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Bus, CreditCard, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { AlertTriangle, Bus, Check, CreditCard, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
 import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
@@ -21,7 +21,7 @@ import { toast } from "sonner";
 const OTHER_CITY = "__other__";
 
 export type PayChoice = "livraison" | "wave" | "orange" | "mtn" | "card";
-type PayOption = { key: PayChoice; label: string; sub: string; color: string };
+type PayOption = { key: PayChoice; label: string; sub: string; color: string; fg?: string };
 
 /** Les moyens de paiement en ligne réglés dans l'admin (seulement si le paiement avec preuve est actif). */
 export function onlinePayOptions(settings: { pay_wave: string; pay_orange: string; pay_mtn: string; pay_card: string; payments_ready: string }): PayOption[] {
@@ -29,48 +29,64 @@ export function onlinePayOptions(settings: { pay_wave: string; pay_orange: strin
   const all: (PayOption & { kind: string })[] = [
     { key: "wave", label: "Wave", sub: "Payez maintenant avec Wave", color: "#1DC8F2", kind: settings.pay_wave },
     { key: "orange", label: "Orange Money", sub: "Payez maintenant par Orange Money", color: "#FF7900", kind: settings.pay_orange },
-    { key: "mtn", label: "MTN MoMo", sub: "Payez maintenant par MTN MoMo", color: "#FFCC00", kind: settings.pay_mtn },
+    { key: "mtn", label: "MTN MoMo", sub: "Payez maintenant par MTN MoMo", color: "#FFCC00", fg: "#1A1A1A", kind: settings.pay_mtn },
     { key: "card", label: "Carte bancaire", sub: "Visa / Mastercard", color: "#1E3A34", kind: settings.pay_card },
   ];
   return all.filter((o) => o.kind === "link" || o.kind === "number");
 }
 
-/** Choix du mode de paiement : à la livraison (par défaut) ou en ligne avec preuve. */
+/**
+ * Choix du mode de paiement : boutons aux couleurs de chaque service (Wave bleu, Orange Money orange…).
+ * Un clic choisit le paiement en ligne, un second clic revient au paiement à la livraison.
+ */
 function PaymentChoice({ options, value, onChange }: { options: PayOption[]; value: PayChoice; onChange: (v: PayChoice) => void }) {
   if (!options.length) return null;
-  const all: PayOption[] = [{ key: "livraison", label: "À la livraison", sub: "Espèces ou mobile money au livreur", color: "#1E3A34" }, ...options];
+  const pill =
+    "relative inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[12px] font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]";
+  const onDelivery = value === "livraison";
   return (
-    <fieldset className="rounded-lg border border-border bg-muted/40 p-3">
-      <legend className="flex items-center gap-2 px-1 text-[13px] font-extrabold">
-        <CreditCard className="h-4 w-4 text-primary" /> Mode de paiement
-      </legend>
-      <div className="mt-1 grid gap-2">
-        {all.map((o) => {
+    <div className="rounded-lg border border-border bg-muted/40 p-3" role="radiogroup" aria-label="Mode de paiement">
+      <p className="flex items-center gap-2 text-[13px] font-extrabold">
+        <CreditCard className="h-4 w-4 text-primary" /> Payer maintenant <span className="font-normal text-muted-foreground">(facultatif)</span>
+      </p>
+      <p className="mt-1 text-[11px] text-muted-foreground">Choisissez votre moyen de paiement, ou payez à la livraison.</p>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {options.map((o) => {
           const on = value === o.key;
           return (
-            <label
+            <button
               key={o.key}
-              className={`flex cursor-pointer items-center gap-3 rounded-lg border-2 bg-background px-3 py-2.5 transition ${on ? "border-primary shadow-sm" : "border-transparent hover:border-border"}`}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(on ? "livraison" : o.key)}
+              className={`${pill} ${on ? "ring-2 ring-offset-2 ring-offset-background" : value !== "livraison" ? "opacity-55" : ""}`}
+              style={{ background: o.color, color: o.fg || "#FFFFFF", ...(on ? ({ "--tw-ring-color": o.color } as CSSProperties) : {}) }}
             >
-              <input type="radio" name="pay_method" value={o.key} checked={on} onChange={() => onChange(o.key)} className="sr-only" />
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: on ? o.color : "#C9C9C9" }}>
-                {on && <span className="h-2 w-2 rounded-full" style={{ background: o.color }} />}
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[13px] font-bold">{o.label}</span>
-                <span className="block text-[11px] text-muted-foreground">{o.sub}</span>
-              </span>
-            </label>
+              {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              {o.label}
+            </button>
           );
         })}
       </div>
-      {value !== "livraison" && (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={onDelivery}
+        onClick={() => onChange("livraison")}
+        className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border-2 px-3 py-2 text-[12px] font-bold transition ${
+          onDelivery ? "border-[#1E3A34] bg-[#1E3A34]/5 text-[#1E3A34]" : "border-border bg-background text-muted-foreground hover:border-[#1E3A34]/50"
+        }`}
+      >
+        {onDelivery ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <Truck className="h-3.5 w-3.5" />} Payer à la livraison
+      </button>
+      {!onDelivery && (
         <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
           Après la commande, vous payez sur la page suivante puis vous envoyez la référence de votre reçu. Nous vérifions et confirmons votre paiement avant la livraison.
         </p>
       )}
-    </fieldset>
+    </div>
   );
 }
 
