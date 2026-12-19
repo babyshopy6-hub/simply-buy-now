@@ -35,6 +35,7 @@ import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
 import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
 import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
+import { Route as ApiPublicPayRouteImport } from './routes/api/public/pay'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin.produits.index'
 import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin.produits.$id'
 import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
@@ -175,6 +176,11 @@ const ApiPublicAssetRoute = ApiPublicAssetRouteImport.update({
   path: '/api/public/asset',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPayRoute = ApiPublicPayRouteImport.update({
+  id: '/api/public/pay',
+  path: '/api/public/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminProduitsIndexRoute =
   AuthenticatedAdminProduitsIndexRouteImport.update({
     id: '/produits/',
@@ -219,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/pay': typeof ApiPublicPayRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByTo {
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/pay': typeof ApiPublicPayRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/_authenticated/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/pay': typeof ApiPublicPayRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/_authenticated/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/pay'
     | '/admin/'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/pay'
     | '/admin'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/utilisateurs'
     | '/_authenticated/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/pay'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/produits/$id'
     | '/_authenticated/admin/produits/nouveau'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiPublicAssetRoute: typeof ApiPublicAssetRoute
+  ApiPublicPayRoute: typeof ApiPublicPayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -581,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAssetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pay': {
+      id: '/api/public/pay'
+      path: '/api/public/pay'
+      fullPath: '/api/public/pay'
+      preLoaderRoute: typeof ApiPublicPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/produits/': {
       id: '/_authenticated/admin/produits/'
       path: '/produits'
@@ -667,6 +687,7 @@ const rootRouteChildren: RootRouteChildren = {
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ApiPublicAssetRoute: ApiPublicAssetRoute,
+  ApiPublicPayRoute: ApiPublicPayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

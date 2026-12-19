@@ -40,7 +40,8 @@ export type SiteSettings = {
   // Shipping
   shipping_fee: string;
 
-  // Paiement en ligne : liens (ou numéros) saisis dans l'admin
+  // Paiement en ligne : seulement le TYPE (« link », « number » ou vide).
+  // La valeur reste côté serveur (voir src/lib/payment.server.ts et /api/public/pay).
   pay_wave: string;
   pay_orange: string;
   pay_mtn: string;

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { cached, PUBLIC_TTL } from "@/lib/server-cache";
 
 function serverClient() {
   const url = process.env.SUPABASE_URL!;
@@ -22,7 +23,7 @@ function serverClient() {
 
 export type HeroSettings = Database["public"]["Tables"]["hero_settings"]["Row"];
 
-export const getHeroSettings = createServerFn({ method: "GET" }).handler(async () => {
+export const getHeroSettings = createServerFn({ method: "GET" }).handler(() => cached("heroSettings", PUBLIC_TTL, async () => {
   const sb = serverClient();
   const { data, error } = await sb
     .from("hero_settings")
@@ -32,7 +33,7 @@ export const getHeroSettings = createServerFn({ method: "GET" }).handler(async (
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data;
-});
+}));
 
 const heroInput = z.object({
   id: z.string().uuid().optional(),

@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import type { Product } from "./products";
+import { cached, PUBLIC_TTL } from "@/lib/server-cache";
 
 function serverClient() {
   const url = process.env.SUPABASE_URL!;
@@ -54,7 +55,7 @@ const LIST_COLUMNS =
   "id, slug, name, category, price, old_price, image_url, stock, badge, is_new, is_featured, " +
   "shipping_type, shipping_cost, weight, delivery_zones, estimated_delivery_time, free_shipping, created_at";
 
-export const listProducts = createServerFn({ method: "GET" }).handler(async () => {
+export const listProducts = createServerFn({ method: "GET" }).handler(() => cached("listProducts", PUBLIC_TTL, async () => {
   const sb = serverClient();
   const { data, error } = await sb
     .from("products")
@@ -63,11 +64,11 @@ export const listProducts = createServerFn({ method: "GET" }).handler(async () =
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return ((data ?? []) as unknown as Row[]).map((r) => toProduct({ ...r, description: "", images: [], highlights: [] }));
-});
+}));
 
 export const getProductBySlug = createServerFn({ method: "GET" })
-  .inputValidator((input) => z.object({ slug: z.string() }).parse(input))
-  .handler(async ({ data }) => {
+  .inputValidator((input) => z.object({ slug: z.string().min(1).max(200) }).parse(input))
+  .handler(async ({ data }) => cached(`product:${data.slug}`, PUBLIC_TTL, async () => {
     const sb = serverClient();
     const { data: row, error } = await sb
       .from("products")
@@ -82,7 +83,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     product.options = await loadProductOptions(sb, row as any);
     product.videos = await loadProductVideos(sb, row.id);
     return product;
-  });
+  }));
 
 async function loadProductVideos(sb: ReturnType<typeof serverClient>, productId: string) {
   const { data: rows } = await (sb as any)
@@ -135,7 +136,7 @@ async function loadProductOptions(sb: ReturnType<typeof serverClient>, row: any)
 }
 
 
-export const getSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
+export const getSiteSettings = createServerFn({ method: "GET" }).handler(() => cached("siteSettings", PUBLIC_TTL, async () => {
   const sb = serverClient();
   const { data, error } = await sb.from("site_settings").select("key, value");
   if (error) throw new Error(error.message);
@@ -144,25 +145,34 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
     const v = row.value as unknown;
     out[row.key] = typeof v === "string" ? v : JSON.stringify(v);
   }
+  // Moyens de paiement : on n'envoie JAMAIS la valeur (lien / numéro) au navigateur,
+  // seulement son type (« link », « number » ou vide). Le lien est révélé au clic par /api/public/pay.
+  const { PAY_METHODS, payKind, readPaymentValue } = await import("./payment.server");
+  for (const k of Object.keys(out)) if (k.startsWith("pay_")) delete out[k];
+  const kinds = await Promise.all(PAY_METHODS.map((m) => readPaymentValue(m).then(payKind).catch(() => "" as const)));
+  PAY_METHODS.forEach((m, i) => {
+    out[`pay_${m}`] = kinds[i];
+  });
   return out;
-});
+}));
 
 const orderInput = z.object({
-  customer_name: z.string().min(2),
-  customer_phone: z.string().min(6),
-  customer_address: z.string().min(2),
-  customer_notes: z.string().optional(),
+  // Limites de taille : bloquent les envois géants (attaques par saturation de la base).
+  customer_name: z.string().trim().min(2).max(120),
+  customer_phone: z.string().trim().min(6).max(30),
+  customer_address: z.string().trim().min(2).max(300),
+  customer_notes: z.string().max(1000).optional(),
   items: z.array(z.object({
-    slug: z.string(),
-    name: z.string(),
+    slug: z.string().max(200),
+    name: z.string().max(300),
     price: z.number().int().nonnegative(),
-    qty: z.number().int().positive(),
-    image: z.string().optional(),
-    options: z.record(z.string(), z.string()).optional(),
-  })).min(1),
-  shipping_fee: z.number().int().nonnegative(),
-  zone_slug: z.string().optional(),
-  hp: z.string().optional(),
+    qty: z.number().int().positive().max(50),
+    image: z.string().max(2000).optional(),
+    options: z.record(z.string().max(60), z.string().max(120)).optional(),
+  })).min(1).max(30),
+  shipping_fee: z.number().int().nonnegative().max(1_000_000),
+  zone_slug: z.string().max(60).optional(),
+  hp: z.string().max(200).optional(),
 });
 
 

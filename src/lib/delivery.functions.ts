@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { cached, PUBLIC_TTL } from "@/lib/server-cache";
 
 export type DeliveryCity = { id: string; name: string; sort_order: number };
 export type DeliveryZone = {
@@ -39,7 +40,7 @@ async function requireAdmin(supabase: any, userId: string) {
 }
 
 /** Zones de livraison (avec villes) — lecture publique pour le tunnel de commande. */
-export const listDeliveryZones = createServerFn({ method: "GET" }).handler(async () => {
+export const listDeliveryZones = createServerFn({ method: "GET" }).handler(() => cached("deliveryZones", PUBLIC_TTL, async () => {
   const sb = publicClient();
   const { data: zones, error } = await sb
     .from("delivery_zones")
@@ -59,7 +60,7 @@ export const listDeliveryZones = createServerFn({ method: "GET" }).handler(async
       .filter((c: any) => c.zone_id === z.id)
       .map((c: any) => ({ id: c.id, name: c.name, sort_order: c.sort_order })),
   })) as DeliveryZone[];
-});
+}));
 
 /**
  * Le client peut saisir une ville absente de la liste : elle est ajoutée

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { cached, PUBLIC_TTL } from "@/lib/server-cache";
 
 async function requireAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -36,7 +37,7 @@ export type CategoryDTO = {
 
 
 // Public: list all categories with their attributes and values (used by product form & shop)
-export const listCategoriesTree = createServerFn({ method: "GET" }).handler(async () => {
+export const listCategoriesTree = createServerFn({ method: "GET" }).handler(() => cached("categoriesTree", PUBLIC_TTL, async () => {
   const url = process.env.SUPABASE_URL!;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
   const sb = createClient(url, key, {
@@ -98,7 +99,7 @@ export const listCategoriesTree = createServerFn({ method: "GET" }).handler(asyn
     attributes: attrsByCat.get(c.id) ?? [],
   }));
   return tree;
-});
+}));
 
 // Admin: Category CRUD
 const categoryInput = z.object({

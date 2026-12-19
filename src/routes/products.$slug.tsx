@@ -12,6 +12,7 @@ import { metaPixel } from "@/lib/meta-pixel";
 import { useEffect } from "react";
 import { BadgeCheck, Check, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { ReassuranceStrip, RelatedProducts } from "@/components/MarketingSections";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -174,7 +175,7 @@ function ProductPage() {
           <h2 className="text-xl font-extrabold sm:text-2xl">Description</h2>
           <div
             className="product-description mt-3 text-base text-foreground/80"
-            dangerouslySetInnerHTML={{ __html: product.description || "" }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.description || "") }}
           />
           {product.highlights.length > 0 && (
             <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">

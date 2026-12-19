@@ -18,24 +18,32 @@ import { toast } from "sonner";
 
 const OTHER_CITY = "__other__";
 
-type PayMethod = { key: string; label: string; value: string; bg: string; fg: string };
-
-/** Trouve le lien dans ce que l'admin a collé (ex. tout le SMS Wave « … en cliquant sur ce lien https://pay.wave.com/… . »). */
-function extractLink(value: string): string | null {
-  const m = (value ?? "").match(/https?:\/\/[^\s"'<>]+/i);
-  return m ? m[0].replace(/[.,;:!?)\]]+$/, "") : null;
-}
+type PayMethod = { key: string; label: string; kind: string; bg: string; fg: string };
 
 /**
  * Paiement en ligne (facultatif pour l'instant : la commande reste possible sans payer).
- * Chaque moyen n'apparaît que si l'admin a saisi son lien ou son numéro (Paramètres → Paiement).
- * Un lien https s'ouvre directement (ex. lien Wave) ; un numéro s'affiche avec un bouton Copier.
+ * Le navigateur ne connaît que le TYPE de chaque moyen. Le lien n'est jamais dans la page :
+ * le bouton pointe vers /api/public/pay, qui redirige vers le lien enregistré dans l'admin.
+ * Un numéro n'est demandé au serveur qu'au clic.
  */
 function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: number }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [numbers, setNumbers] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
   if (!methods.length) return null;
   const current = methods.find((m) => m.key === open);
+  const showNumber = async (key: string) => {
+    if (open === key) return setOpen(null);
+    setOpen(key);
+    if (numbers[key]) return;
+    try {
+      const r = await fetch(`/api/public/pay?m=${key}&f=json`, { cache: "no-store" });
+      const j = (await r.json()) as { number?: string };
+      if (j.number) setNumbers((n) => ({ ...n, [key]: j.number! }));
+    } catch {
+      /* réseau indisponible : le message d'attente reste affiché */
+    }
+  };
   const copy = async (v: string) => {
     try {
       await navigator.clipboard.writeText(v.replace(/\s+/g, ""));
@@ -45,6 +53,7 @@ function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: numbe
       /* presse-papiers indisponible : le numéro reste affiché */
     }
   };
+  const num = current ? numbers[current.key] : undefined;
   return (
     <div className="rounded-lg border border-border bg-muted/40 p-3">
       <p className="flex items-center gap-2 text-[13px] font-extrabold">
@@ -53,14 +62,13 @@ function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: numbe
       <p className="mt-1 text-[11px] text-muted-foreground">Montant : <b className="text-foreground">{formatFCFA(amount)}</b> · ou payez à la livraison.</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {methods.map((m) => {
-          const link = extractLink(m.value);
           const cls = "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[12px] font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]";
-          return link ? (
-            <a key={m.key} href={link} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: m.bg, color: m.fg }}>
+          return m.kind === "link" ? (
+            <a key={m.key} href={`/api/public/pay?m=${m.key}`} target="_blank" rel="noopener noreferrer nofollow" className={cls} style={{ background: m.bg, color: m.fg }}>
               {m.label} <ExternalLink className="h-3 w-3" />
             </a>
           ) : (
-            <button key={m.key} type="button" onClick={() => setOpen(open === m.key ? null : m.key)} className={cls} style={{ background: m.bg, color: m.fg }}>
+            <button key={m.key} type="button" onClick={() => showNumber(m.key)} className={cls} style={{ background: m.bg, color: m.fg }}>
               {m.label}
             </button>
           );
@@ -70,10 +78,12 @@ function PaymentLinks({ methods, amount }: { methods: PayMethod[]; amount: numbe
         <div className="mt-2.5 rounded-lg border border-border bg-background p-3 text-[12px]">
           Envoyez <b>{formatFCFA(amount)}</b> par {current.label} au numéro :
           <div className="mt-1.5 flex items-center justify-between gap-2">
-            <span className="text-[15px] font-extrabold tracking-wide">{current.value}</span>
-            <button type="button" onClick={() => copy(current.value)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copié" : "Copier"}
-            </button>
+            <span className="text-[15px] font-extrabold tracking-wide">{num ?? "…"}</span>
+            {num && (
+              <button type="button" onClick={() => copy(num)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold">
+                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? "Copié" : "Copier"}
+              </button>
+            )}
           </div>
           <p className="mt-1.5 text-[11px] text-muted-foreground">Indiquez votre nom dans le message du transfert, puis validez la commande ci-dessous.</p>
         </div>
@@ -643,11 +653,11 @@ export function ProductOrderBlock({
         <PaymentLinks
           amount={total}
           methods={[
-            { key: "wave", label: "Wave", value: settings.pay_wave, bg: "#1DC8F2", fg: "#FFFFFF" },
-            { key: "orange", label: "Orange Money", value: settings.pay_orange, bg: "#FF7900", fg: "#FFFFFF" },
-            { key: "mtn", label: "MTN MoMo", value: settings.pay_mtn, bg: "#FFCC00", fg: "#1A1A1A" },
-            { key: "card", label: "Carte bancaire", value: settings.pay_card, bg: "#1E3A34", fg: "#FFFFFF" },
-          ].filter((m) => (m.value ?? "").trim() !== "")}
+            { key: "wave", label: "Wave", kind: settings.pay_wave, bg: "#1DC8F2", fg: "#FFFFFF" },
+            { key: "orange", label: "Orange Money", kind: settings.pay_orange, bg: "#FF7900", fg: "#FFFFFF" },
+            { key: "mtn", label: "MTN MoMo", kind: settings.pay_mtn, bg: "#FFCC00", fg: "#1A1A1A" },
+            { key: "card", label: "Carte bancaire", kind: settings.pay_card, bg: "#1E3A34", fg: "#FFFFFF" },
+          ].filter((m) => m.kind === "link" || m.kind === "number")}
         />
 
         {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
