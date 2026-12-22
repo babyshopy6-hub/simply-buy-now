@@ -18,9 +18,10 @@
 //   BABI_STOCK_MIN            seuil d'alerte de stock (défaut 2)
 
 // BABI_TELEGRAM_API ne sert qu'aux essais en local (faux Telegram) ; en ligne, on parle au vrai Telegram.
-const TG = (typeof process !== "undefined" && process.env?.BABI_TELEGRAM_API?.startsWith("http://127.0.0.1:")
-  ? process.env.BABI_TELEGRAM_API
-  : "https://api.telegram.org");
+const TG =
+  typeof process !== "undefined" && process.env?.BABI_TELEGRAM_API?.startsWith("http://127.0.0.1:")
+    ? process.env.BABI_TELEGRAM_API
+    : "https://api.telegram.org";
 
 type Cfg = { token: string; owners: string[]; secret: string; stockMin: number };
 
@@ -45,7 +46,9 @@ function botBase(): Omit<Cfg, "owners"> | null {
 export function botConfig(): Cfg | null {
   const base = botBase();
   if (!base) return null;
-  const owners = env("TELEGRAM_OWNER_CHAT_IDS").split(/[,;\s]+/).filter((id) => /^-?\d{4,20}$/.test(id));
+  const owners = env("TELEGRAM_OWNER_CHAT_IDS")
+    .split(/[,;\s]+/)
+    .filter((id) => /^-?\d{4,20}$/.test(id));
   return { ...base, owners };
 }
 
@@ -67,7 +70,12 @@ export function checkSecret(given: string | null | undefined): boolean {
 
 type Button = { id: string; title: string };
 
-async function tg(cfg: Pick<Cfg, "token">, method: string, payload: Record<string, unknown>): Promise<{ ok: boolean; result?: any }> { // eslint-disable-line @typescript-eslint/no-explicit-any
+async function tg(
+  cfg: Pick<Cfg, "token">,
+  method: string,
+  payload: Record<string, unknown>,
+): Promise<{ ok: boolean; result?: any }> {
+  // eslint-disable-line @typescript-eslint/no-explicit-any
   try {
     const res = await fetch(`${TG}/bot${cfg.token}/${method}`, {
       method: "POST",
@@ -75,8 +83,13 @@ async function tg(cfg: Pick<Cfg, "token">, method: string, payload: Record<strin
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
-    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: unknown; description?: string };
-    if (!body.ok) console.error(`[BABI] Telegram ${method} refusé :`, body.description ?? res.status);
+    const body = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      result?: unknown;
+      description?: string;
+    };
+    if (!body.ok)
+      console.error(`[BABI] Telegram ${method} refusé :`, body.description ?? res.status);
     return { ok: !!body.ok, result: body.result };
   } catch (e) {
     console.error(`[BABI] Telegram ${method} injoignable`, e);
@@ -86,7 +99,10 @@ async function tg(cfg: Pick<Cfg, "token">, method: string, payload: Record<strin
 
 /** Échappe le texte pour le mode HTML de Telegram. */
 function h(s: string | number | null | undefined): string {
-  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function cut(s: string, max: number): string {
@@ -94,19 +110,41 @@ function cut(s: string, max: number): string {
 }
 
 function keyboard(buttons?: Button[]) {
-  return buttons?.length ? { reply_markup: { inline_keyboard: [buttons.map((b) => ({ text: b.title, callback_data: b.id }))] } } : {};
+  return buttons?.length
+    ? {
+        reply_markup: {
+          inline_keyboard: [buttons.map((b) => ({ text: b.title, callback_data: b.id }))],
+        },
+      }
+    : {};
 }
 
 /** Message au gérant (HTML), avec photo en tête si possible. Repli sans photo si Telegram la refuse. */
-async function sendTo(cfg: Cfg, chatId: string, msg: { html: string; buttons?: Button[]; imageUrl?: string | null }) {
+async function sendTo(
+  cfg: Cfg,
+  chatId: string,
+  msg: { html: string; buttons?: Button[]; imageUrl?: string | null },
+) {
   if (msg.imageUrl && msg.html.length <= 1000) {
-    const r = await tg(cfg, "sendPhoto", { chat_id: chatId, photo: msg.imageUrl, caption: msg.html, parse_mode: "HTML", ...keyboard(msg.buttons) });
+    const r = await tg(cfg, "sendPhoto", {
+      chat_id: chatId,
+      photo: msg.imageUrl,
+      caption: msg.html,
+      parse_mode: "HTML",
+      ...keyboard(msg.buttons),
+    });
     if (r.ok) return;
   }
   if (msg.imageUrl && msg.html.length > 1000) {
     await tg(cfg, "sendPhoto", { chat_id: chatId, photo: msg.imageUrl });
   }
-  await tg(cfg, "sendMessage", { chat_id: chatId, text: cut(msg.html, 4000), parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...keyboard(msg.buttons) });
+  await tg(cfg, "sendMessage", {
+    chat_id: chatId,
+    text: cut(msg.html, 4000),
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+    ...keyboard(msg.buttons),
+  });
 }
 
 async function sendToOwners(cfg: Cfg, msg: Parameters<typeof sendTo>[2]) {
@@ -117,13 +155,30 @@ async function sendToOwners(cfg: Cfg, msg: Parameters<typeof sendTo>[2]) {
 // Données
 // ---------------------------------------------------------------------------
 
-async function db() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  // Les colonnes de paiement et de livraison sont plus récentes que les types générés.
-  return supabaseAdmin as unknown as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+// BABI ne se sert PAS de la clé service_role (absente du site publié) : il appelle des fonctions
+// de la base (supabase/migrations/20261222140000_babi_guichets.sql) avec la clé publique,
+// et chacune vérifie d'abord son mot de passe BABI_SECRET.
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const url = env("SUPABASE_URL") || env("VITE_SUPABASE_URL");
+  const key = env("SUPABASE_PUBLISHABLE_KEY") || env("VITE_SUPABASE_PUBLISHABLE_KEY");
+  if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY manquants");
+  const res = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_key: babiSecret(), ...args }),
+  });
+  if (!res.ok) throw new Error(`[BABI] ${fn} : ${res.status} ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()) as T;
 }
 
-type OrderItem = { product_name: string; product_slug: string | null; quantity: number; unit_price: number; image_url: string | null; options: Record<string, string> | null };
+type OrderItem = {
+  product_name: string;
+  product_slug: string | null;
+  quantity: number;
+  unit_price: number;
+  image_url: string | null;
+  options: Record<string, string> | null;
+};
 type Order = {
   id: string;
   order_number: string;
@@ -144,23 +199,23 @@ type Order = {
   order_items: OrderItem[];
 };
 
-const ORDER_COLS =
-  "id, order_number, customer_name, customer_phone, customer_address, customer_notes, subtotal, shipping_fee, total, status, payment_method, payment_status, payment_txn_id, payment_payer_phone, delivery_zone, created_at, order_items(product_name, product_slug, quantity, unit_price, image_url, options)";
-
 async function loadOrder(by: { id?: string; number?: string }): Promise<Order | null> {
-  const sb = await db();
-  let q = sb.from("orders").select(ORDER_COLS);
-  q = by.id ? q.eq("id", by.id) : q.eq("order_number", by.number);
-  const { data, error } = await q.maybeSingle();
-  if (error) {
-    console.error("[BABI] lecture commande", error.message);
+  try {
+    const list = await rpc<Order[]>(
+      "babi_orders",
+      by.id ? { p_mode: "id", p_value: by.id } : { p_mode: "number", p_value: by.number ?? "" },
+    );
+    return list[0] ?? null;
+  } catch (e) {
+    console.error("[BABI] lecture commande", e instanceof Error ? e.message : e);
     return null;
   }
-  return (data as Order) ?? null;
 }
 
 function fcfa(n: number): string {
-  return `${Math.round(n || 0).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} F`;
+  return `${Math.round(n || 0)
+    .toLocaleString("fr-FR")
+    .replace(/\u202f|\u00a0/g, " ")} F`;
 }
 
 function digits(v: string | null | undefined): string {
@@ -173,7 +228,13 @@ function phone(v: string): string {
   return /^\d{10}$/.test(d) ? `+225${d}` : d ? `+${d}` : v;
 }
 
-const PAY_LABEL: Record<string, string> = { livraison: "à la livraison", wave: "Wave", orange: "Orange Money", mtn: "MTN MoMo", card: "carte" };
+const PAY_LABEL: Record<string, string> = {
+  livraison: "à la livraison",
+  wave: "Wave",
+  orange: "Orange Money",
+  mtn: "MTN MoMo",
+  card: "carte",
+};
 const PAY_STATUS: Record<string, string> = {
   a_la_livraison: "paiement à la livraison",
   en_attente_paiement: "paiement en ligne pas encore envoyé",
@@ -181,7 +242,13 @@ const PAY_STATUS: Record<string, string> = {
   paye: "payé ✅",
   non_recu: "paiement non reçu",
 };
-const STATUS_LABEL: Record<string, string> = { nouvelle: "nouvelle", confirmee: "validée", expediee: "expédiée", livree: "livrée", annulee: "annulée" };
+const STATUS_LABEL: Record<string, string> = {
+  nouvelle: "nouvelle",
+  confirmee: "validée",
+  expediee: "expédiée",
+  livree: "livrée",
+  annulee: "annulée",
+};
 
 function absoluteImage(url: string | null | undefined, origin: string): string | null {
   if (!url) return null;
@@ -191,13 +258,21 @@ function absoluteImage(url: string | null | undefined, origin: string): string |
 }
 
 function itemLine(it: OrderItem): string {
-  const opts = it.options && Object.keys(it.options).length ? ` (${Object.entries(it.options).map(([k, v]) => `${k} : ${v}`).join(", ")})` : "";
+  const opts =
+    it.options && Object.keys(it.options).length
+      ? ` (${Object.entries(it.options)
+          .map(([k, v]) => `${k} : ${v}`)
+          .join(", ")})`
+      : "";
   const ref = it.product_slug ? `\n   <i>Réf. ${h(it.product_slug)}</i>` : "";
   return `• ${it.quantity} × ${h(it.product_name)}${h(opts)} — ${fcfa(it.unit_price * it.quantity)}${ref}`;
 }
 
 function orderHtml(o: Order, title: string): string {
-  const pay = [o.payment_method ? PAY_LABEL[o.payment_method] ?? o.payment_method : null, o.payment_status ? PAY_STATUS[o.payment_status] : null]
+  const pay = [
+    o.payment_method ? (PAY_LABEL[o.payment_method] ?? o.payment_method) : null,
+    o.payment_status ? PAY_STATUS[o.payment_status] : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return [
@@ -222,14 +297,28 @@ function orderHtml(o: Order, title: string): string {
 async function sendExtraPhotos(cfg: Cfg, o: Order, origin: string) {
   const photos = (o.order_items ?? [])
     .slice(1, 10)
-    .map((it) => ({ img: absoluteImage(it.image_url, origin), caption: `${it.quantity} × ${it.product_name}` }))
+    .map((it) => ({
+      img: absoluteImage(it.image_url, origin),
+      caption: `${it.quantity} × ${it.product_name}`,
+    }))
     .filter((p): p is { img: string; caption: string } => !!p.img);
   if (!photos.length) return;
   await Promise.all(
     cfg.owners.map((id) =>
       photos.length === 1
-        ? tg(cfg, "sendPhoto", { chat_id: id, photo: photos[0].img, caption: cut(photos[0].caption, 200) })
-        : tg(cfg, "sendMediaGroup", { chat_id: id, media: photos.map((p) => ({ type: "photo", media: p.img, caption: cut(p.caption, 200) })) }),
+        ? tg(cfg, "sendPhoto", {
+            chat_id: id,
+            photo: photos[0].img,
+            caption: cut(photos[0].caption, 200),
+          })
+        : tg(cfg, "sendMediaGroup", {
+            chat_id: id,
+            media: photos.map((p) => ({
+              type: "photo",
+              media: p.img,
+              caption: cut(p.caption, 200),
+            })),
+          }),
     ),
   );
 }
@@ -276,7 +365,7 @@ async function sendPaymentCard(cfg: Cfg, o: Order, origin: string) {
     "",
     `👤 ${h(o.customer_name)}`,
     `💰 Montant attendu : <b>${fcfa(o.total)}</b>`,
-    `💳 ${h(o.payment_method ? PAY_LABEL[o.payment_method] ?? o.payment_method : "?")}`,
+    `💳 ${h(o.payment_method ? (PAY_LABEL[o.payment_method] ?? o.payment_method) : "?")}`,
     o.payment_txn_id ? `🔖 Référence : <code>${h(o.payment_txn_id)}</code>` : null,
     o.payment_payer_phone ? `📱 Payé depuis : ${h(phone(o.payment_payer_phone))}` : null,
     "",
@@ -297,9 +386,7 @@ async function sendPaymentCard(cfg: Cfg, o: Order, origin: string) {
 // ---------------------------------------------------------------------------
 
 async function lowStock(cfg: Cfg): Promise<{ name: string; stock: number }[]> {
-  const sb = await db();
-  const { data } = await sb.from("products").select("name, stock").eq("is_active", true).lte("stock", cfg.stockMin).order("stock", { ascending: true }).limit(15);
-  return (data as { name: string; stock: number }[]) ?? [];
+  return rpc<{ name: string; stock: number }[]>("babi_low_stock", { p_min: cfg.stockMin });
 }
 
 function stockHtml(cfg: Cfg, s: { name: string; stock: number }[]): string {
@@ -309,19 +396,29 @@ function stockHtml(cfg: Cfg, s: { name: string; stock: number }[]): string {
 }
 
 export async function buildDailySummary(cfg: Cfg): Promise<string> {
-  const sb = await db();
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0); // Abidjan = GMT
-  const { data: today } = await sb.from("orders").select("total, status, payment_status").gte("created_at", start.toISOString());
-  const rows = (today as { total: number; status: string; payment_status: string | null }[]) ?? [];
+  const s = await rpc<{
+    today: { total: number; status: string; payment_status: string | null }[];
+    waiting: number;
+    to_check: number;
+  }>("babi_summary", { p_since: start.toISOString() });
+  const rows = s.today ?? [];
   const kept = rows.filter((r) => r.status !== "annulee");
   const revenue = kept.reduce((s, r) => s + (r.total || 0), 0);
-  const paid = kept.filter((r) => r.payment_status === "paye").reduce((s, r) => s + (r.total || 0), 0);
-  const { count: waiting } = await sb.from("orders").select("id", { count: "exact", head: true }).eq("status", "nouvelle");
-  const { count: toCheck } = await sb.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "a_verifier");
+  const paid = kept
+    .filter((r) => r.payment_status === "paye")
+    .reduce((s, r) => s + (r.total || 0), 0);
+  const waiting = s.waiting;
+  const toCheck = s.to_check;
   const stock = await lowStock(cfg);
 
-  const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const date = new Date().toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
   return [
     `📊 <b>Résumé BabiShop — ${h(date)}</b>`,
     "",
@@ -356,16 +453,25 @@ export async function ensureWebhook(origin: string): Promise<boolean> {
   const url = `${origin}/api/public/telegram`;
   const info = await tg(base, "getWebhookInfo", {});
   if (info.ok && info.result?.url === url) return true;
-  const r = await tg(base, "setWebhook", { url, secret_token: base.secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
+  const r = await tg(base, "setWebhook", {
+    url,
+    secret_token: base.secret,
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: true,
+  });
   return r.ok;
 }
 
 /** Message d'essai + branchement. */
-export async function sendTestMessage(origin: string): Promise<{ webhook: boolean; owners: number }> {
+export async function sendTestMessage(
+  origin: string,
+): Promise<{ webhook: boolean; owners: number }> {
   const cfg = botConfig();
   if (!cfg) return { webhook: false, owners: 0 };
   const webhook = await ensureWebhook(origin);
-  await sendToOwners(cfg, { html: "👋 <b>BABI est branché !</b>\nJe te préviendrai ici de chaque commande de BabiShop à valider.\n\nÉcris <b>aide</b> pour voir ce que je sais faire." });
+  await sendToOwners(cfg, {
+    html: "👋 <b>BABI est branché !</b>\nJe te préviendrai ici de chaque commande de BabiShop à valider.\n\nÉcris <b>aide</b> pour voir ce que je sais faire.",
+  });
   return { webhook, owners: cfg.owners.length };
 }
 
@@ -375,40 +481,43 @@ export async function sendTestMessage(origin: string): Promise<{ webhook: boolea
 
 type Update = {
   message?: { chat?: { id?: number }; from?: { id?: number }; text?: string };
-  callback_query?: { id: string; from?: { id?: number }; data?: string; message?: { message_id?: number; chat?: { id?: number } } };
+  callback_query?: {
+    id: string;
+    from?: { id?: number };
+    data?: string;
+    message?: { message_id?: number; chat?: { id?: number } };
+  };
 };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
 async function say(cfg: Cfg, chatId: string, html: string) {
-  await tg(cfg, "sendMessage", { chat_id: chatId, text: cut(html, 4000), parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+  await tg(cfg, "sendMessage", {
+    chat_id: chatId,
+    text: cut(html, 4000),
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+  });
 }
 
 async function setOrderStatus(id: string, from: string, to: string): Promise<boolean> {
-  const sb = await db();
-  const { data } = await sb.from("orders").update({ status: to }).eq("id", id).eq("status", from).select("id");
-  return Array.isArray(data) && data.length > 0;
+  if (from !== "nouvelle") return false; // la base n'accepte que : nouvelle → confirmée / annulée
+  return (await rpc<boolean>("babi_set_status", { p_id: id, p_to: to })) === true;
 }
 
+// Même règle que l'admin : paiement reçu sur une commande nouvelle → elle devient « confirmée » (fait dans la base).
 async function setPayment(id: string, status: "paye" | "non_recu"): Promise<boolean> {
-  const sb = await db();
-  const o = await loadOrder({ id });
-  if (!o || !["a_verifier", "en_attente_paiement", "non_recu"].includes(o.payment_status ?? "")) return false;
-  const patch: Record<string, unknown> = { payment_status: status, payment_verified_at: status === "paye" ? new Date().toISOString() : null };
-  // Même règle que l'admin : paiement reçu sur une commande nouvelle → elle devient « confirmée ».
-  if (status === "paye" && o.status === "nouvelle") patch.status = "confirmee";
-  const { data } = await sb.from("orders").update(patch).eq("id", id).eq("payment_status", o.payment_status).select("id");
-  return Array.isArray(data) && data.length > 0;
+  return (await rpc<boolean>("babi_set_payment", { p_id: id, p_status: status })) === true;
 }
 
 /** Renvoie au gérant tout ce qui attend une décision. */
 async function sendPending(cfg: Cfg, origin: string) {
-  const sb = await db();
-  const { data: waiting } = await sb.from("orders").select(ORDER_COLS).eq("status", "nouvelle").order("created_at", { ascending: true }).limit(5);
-  const { data: checks } = await sb.from("orders").select(ORDER_COLS).eq("payment_status", "a_verifier").order("created_at", { ascending: true }).limit(5);
-  const w = (waiting as Order[]) ?? [];
-  const c = ((checks as Order[]) ?? []).filter((o) => !w.some((x) => x.id === o.id));
-  if (!w.length && !c.length) return sendToOwners(cfg, { html: "👌 Rien en attente pour le moment." });
+  const w = await rpc<Order[]>("babi_orders", { p_mode: "pending" });
+  const c = (await rpc<Order[]>("babi_orders", { p_mode: "to_check" })).filter(
+    (o) => !w.some((x) => x.id === o.id),
+  );
+  if (!w.length && !c.length)
+    return sendToOwners(cfg, { html: "👌 Rien en attente pour le moment." });
   for (const o of w) await sendOrderCard(cfg, o, origin);
   for (const o of c) await sendPaymentCard(cfg, o, origin);
 }
@@ -442,26 +551,24 @@ export async function handleUpdate(update: Update, origin: string): Promise<void
     const before = await loadOrder({ id: orderId });
     const num = h(before?.order_number ?? "?");
     let text: string;
-    if (action === "ok" || action === "ko") {
-      const done = await setOrderStatus(orderId, "nouvelle", action === "ok" ? "confirmee" : "annulee");
-      text = done
-        ? action === "ok"
-          ? `✅ Commande <b>${num}</b> validée. Pense à appeler le client pour la livraison.`
-          : `❌ Commande <b>${num}</b> refusée (annulée).`
-        : `ℹ️ Commande <b>${num}</b> déjà traitée (statut : ${h(STATUS_LABEL[before?.status ?? ""] ?? before?.status ?? "?")}).`;
-    } else if (action === "paye" || action === "nonrecu") {
-      const done = await setPayment(orderId, action === "paye" ? "paye" : "non_recu");
-      text = done
-        ? action === "paye"
-          ? `✅ Paiement de <b>${num}</b> reçu. La commande est confirmée.`
-          : `❌ Paiement de <b>${num}</b> non reçu. Le client pourra renvoyer une preuve.`
-        : `ℹ️ Paiement de <b>${num}</b> déjà traité.`;
-    } else {
-      text = "ℹ️ Bouton inconnu.";
+    try {
+      text = await applyButton(action, orderId, num, before);
+    } catch (e) {
+      console.error("[BABI] bouton", e instanceof Error ? e.message : e);
+      await tg(cfg, "answerCallbackQuery", {
+        callback_query_id: cb.id,
+        text: "Base injoignable, réessaie dans un instant.",
+      });
+      return;
     }
     await tg(cfg, "answerCallbackQuery", { callback_query_id: cb.id });
     // On retire les boutons du message pour ne pas cliquer deux fois.
-    if (cb.message?.message_id) await tg(cfg, "editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
+    if (cb.message?.message_id)
+      await tg(cfg, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: cb.message.message_id,
+        reply_markup: { inline_keyboard: [] },
+      });
     await say(cfg, chatId, text);
     return;
   }
@@ -473,12 +580,63 @@ export async function handleUpdate(update: Update, origin: string): Promise<void
   const from = String(m.from?.id ?? m.chat.id);
   if (!cfg.owners.includes(from)) {
     // Utile pour le branchement : la personne découvre son identifiant. Aucune donnée de la boutique n'est donnée.
-    await say(cfg, chatId, `🔒 Ce robot est privé.\nTon identifiant Telegram : <code>${h(from)}</code>`);
+    await say(
+      cfg,
+      chatId,
+      `🔒 Ce robot est privé.\nTon identifiant Telegram : <code>${h(from)}</code>`,
+    );
     return;
   }
-  const word = (m.text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/^\//, "");
-  if (/^(commandes?|attente|voir)\b/.test(word)) await sendPending(cfg, origin);
-  else if (/^(resume|bilan|point)\b/.test(word)) await say(cfg, chatId, await buildDailySummary(cfg));
-  else if (/^stock\b/.test(word)) await say(cfg, chatId, stockHtml(cfg, await lowStock(cfg)));
-  else await say(cfg, chatId, HELP);
+  const word = (m.text ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/^\//, "");
+  try {
+    if (/^(commandes?|attente|voir)\b/.test(word)) await sendPending(cfg, origin);
+    else if (/^(resume|bilan|point)\b/.test(word))
+      await say(cfg, chatId, await buildDailySummary(cfg));
+    else if (/^stock\b/.test(word)) await say(cfg, chatId, stockHtml(cfg, await lowStock(cfg)));
+    else await say(cfg, chatId, HELP);
+  } catch (e) {
+    console.error("[BABI] commande écrite", e instanceof Error ? e.message : e);
+    await say(
+      cfg,
+      chatId,
+      "⚠️ Je n'arrive pas à lire la boutique pour le moment. Réessaie dans un instant.",
+    );
+  }
+}
+
+/** Effet d'un bouton Valider / Refuser / Reçu / Pas reçu ; renvoie la réponse à afficher. */
+async function applyButton(
+  action: string,
+  orderId: string,
+  num: string,
+  before: Order | null,
+): Promise<string> {
+  let text: string;
+  if (action === "ok" || action === "ko") {
+    const done = await setOrderStatus(
+      orderId,
+      "nouvelle",
+      action === "ok" ? "confirmee" : "annulee",
+    );
+    text = done
+      ? action === "ok"
+        ? `✅ Commande <b>${num}</b> validée. Pense à appeler le client pour la livraison.`
+        : `❌ Commande <b>${num}</b> refusée (annulée).`
+      : `ℹ️ Commande <b>${num}</b> déjà traitée (statut : ${h(STATUS_LABEL[before?.status ?? ""] ?? before?.status ?? "?")}).`;
+  } else if (action === "paye" || action === "nonrecu") {
+    const done = await setPayment(orderId, action === "paye" ? "paye" : "non_recu");
+    text = done
+      ? action === "paye"
+        ? `✅ Paiement de <b>${num}</b> reçu. La commande est confirmée.`
+        : `❌ Paiement de <b>${num}</b> non reçu. Le client pourra renvoyer une preuve.`
+      : `ℹ️ Paiement de <b>${num}</b> déjà traité.`;
+  } else {
+    text = "ℹ️ Bouton inconnu.";
+  }
+  return text;
 }
