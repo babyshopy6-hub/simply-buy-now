@@ -142,43 +142,18 @@ function OrdersAdmin() {
                         </div>
                         <div>
                           <h3 className="text-xs font-bold uppercase text-muted-foreground">Articles</h3>
-                          <ul className="space-y-2 text-sm">
+                          <ul className="text-sm">
                             {o.order_items?.map((it: any) => (
-                              <li key={it.id} className="flex items-start gap-3">
-                                {/* Photo du produit enregistrée au moment de la commande : on voit l'article exact. */}
-                                {it.image_url ? (
-                                  <a href={it.image_url} target="_blank" rel="noopener noreferrer" title="Agrandir la photo" className="shrink-0">
-                                    <img
-                                      src={it.image_url}
-                                      alt={it.product_name}
-                                      loading="lazy"
-                                      className="h-16 w-16 rounded-md border border-border object-cover"
-                                    />
-                                  </a>
-                                ) : (
-                                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-dashed border-border text-[10px] text-muted-foreground">
-                                    sans photo
-                                  </div>
-                                )}
-                                <span className="min-w-0 flex-1">
-                                  <span className="font-medium">{it.product_name}</span> × {it.quantity}
-                                  {it.product_slug ? (
-                                    <a
-                                      href={`/products/${it.product_slug}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="block text-xs text-muted-foreground underline-offset-2 hover:underline"
-                                    >
-                                      Réf. {it.product_slug} ↗
-                                    </a>
-                                  ) : null}
+                              <li key={it.id} className="flex justify-between">
+                                <span>
+                                  {it.product_name} × {it.quantity}
                                   {it.options && Object.keys(it.options).length > 0 ? (
                                     <span className="block text-xs text-accent">
                                       {Object.entries(it.options).map(([k, v]) => `${k}: ${v}`).join(" · ")}
                                     </span>
                                   ) : null}
                                 </span>
-                                <span className="shrink-0">{formatFCFA(it.unit_price * it.quantity)}</span>
+                                <span>{formatFCFA(it.unit_price * it.quantity)}</span>
                               </li>
                             ))}
                           </ul>

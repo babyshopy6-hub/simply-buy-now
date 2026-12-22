@@ -21,8 +21,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "apple-mobile-web-app-title", content: "BabiShop Admin" },
     ],
     links: [
-      // use-credentials : le navigateur envoie le laissez-passer du lien secret avec la demande du manifeste.
-      { rel: "manifest", href: "/admin.webmanifest", crossOrigin: "use-credentials" },
+      { rel: "manifest", href: "/admin.webmanifest" },
       { rel: "apple-touch-icon", href: "/admin-icon-180.png" },
     ],
   }),
@@ -46,16 +45,6 @@ function AdminLayout() {
     (leads?.carts ?? []).filter((c: any) => !c.order_number && !c.contacted_at && (c.items?.length ?? 0) > 0).length;
 
   if (isLoading) return <div className="p-10 text-center text-muted-foreground">Vérification...</div>;
-  if (data && data.gate === false) {
-    // Arrivé ici sans le lien secret : on fait comme si la page n'existait pas.
-    return (
-      <div className="mx-auto max-w-md p-10 text-center">
-        <h1 className="text-2xl font-bold">Page introuvable</h1>
-        <p className="mt-3 text-muted-foreground">Cette page n'existe pas.</p>
-        <Link to="/" className="mt-6 inline-block rounded-lg bg-primary px-4 py-2 text-primary-foreground">Retour à la boutique</Link>
-      </div>
-    );
-  }
   if (!data?.isAdmin) {
     return (
       <div className="mx-auto max-w-md p-10 text-center">

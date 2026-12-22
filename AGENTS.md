@@ -11,7 +11,4 @@
 
 - Public BabiShop pages use the DevSecGroup-inspired dark app-shell visual system with semantic tokens; this keeps all storefront pages visually consistent.
 - Existing-image optimization runs sequentially in the browser and writes through the authenticated Supabase client under existing RLS; preserve original files, use unique replacement paths, and compare updated_at before changing references to avoid destructive or concurrent edits.
-- Admin is hidden behind a secret entry link (/entree/<key>, see src/lib/admin-gate.server.ts): /admin answers 404 without its HttpOnly cookie, and every admin server function checks it on top of the admin role. Never link /admin from public pages; never commit the key itself (only its SHA-256).
-- Orders are created only through the place_order database function, which reads prices and shipping fees from the database; do not re-grant INSERT on orders/order_items to anon or authenticated.
-- BABI (src/lib/babi.server.ts) notifies the owner on Telegram about new orders, payment proofs, a daily summary and low stock, with buttons that update orders. It is rule-based (no LLM), stays silent until its server secrets exist, and must never block or fail a customer's order.
 - Admin home-screen support is manifest-only, starts at /admin, and retains authentication; do not introduce offline caches or service workers for installation-only requests.

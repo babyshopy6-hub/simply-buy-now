@@ -2,9 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-
 async function requireAdmin(supabase: any, userId: string) {
-  await (await import("./admin-gate.server")).assertAdminGate(); // lien secret obligatoire
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Forbidden: admin only");
@@ -13,17 +11,11 @@ async function requireAdmin(supabase: any, userId: string) {
 export const amIAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    // Sans le laissez-passer du lien secret, on ne dit même pas qu'une admin existe.
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const { requestHasAdminGate } = await import("./admin-gate.server");
-    if (!(await requestHasAdminGate(getRequest()))) {
-      return { isAdmin: false, gate: false, userId: context.userId };
-    }
     const { data } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
     });
-    return { isAdmin: !!data, gate: true, userId: context.userId };
+    return { isAdmin: !!data, userId: context.userId };
   });
 
 // ---- Products ----
