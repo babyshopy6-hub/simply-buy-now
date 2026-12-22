@@ -211,6 +211,19 @@ export const createOrder = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const row = Array.isArray(rows) ? rows[0] : rows;
     if (!row) throw new Error("Order creation failed");
+
+    // BABI : prévient le gérant sur Telegram. Jamais bloquant pour le client (6 s maximum, erreurs ignorées).
+    try {
+      const origin = new URL(getRequest().url).origin;
+      const { notifyNewOrder } = await import("./babi.server");
+      await Promise.race([
+        notifyNewOrder(row.order_number as string, origin),
+        new Promise((resolve) => setTimeout(resolve, 6000)),
+      ]);
+    } catch (e) {
+      console.error("[BABI] alerte nouvelle commande", e);
+    }
+
     return { orderNumber: row.order_number as string, total: row.total as number };
   });
 
