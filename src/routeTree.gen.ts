@@ -35,7 +35,9 @@ import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminUtilisateursRouteImport } from './routes/_authenticated/admin.utilisateurs'
 import { Route as AuthenticatedAdminVisiteursRouteImport } from './routes/_authenticated/admin.visiteurs'
 import { Route as ApiPublicAssetRouteImport } from './routes/api/public/asset'
+import { Route as ApiPublicBabiSoirRouteImport } from './routes/api/public/babi-soir'
 import { Route as ApiPublicPayRouteImport } from './routes/api/public/pay'
+import { Route as ApiPublicTelegramRouteImport } from './routes/api/public/telegram'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin.produits.index'
 import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin.produits.$id'
 import { Route as AuthenticatedAdminProduitsNouveauRouteImport } from './routes/_authenticated/admin.produits.nouveau'
@@ -176,9 +178,19 @@ const ApiPublicAssetRoute = ApiPublicAssetRouteImport.update({
   path: '/api/public/asset',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBabiSoirRoute = ApiPublicBabiSoirRouteImport.update({
+  id: '/api/public/babi-soir',
+  path: '/api/public/babi-soir',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPayRoute = ApiPublicPayRouteImport.update({
   id: '/api/public/pay',
   path: '/api/public/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTelegramRoute = ApiPublicTelegramRouteImport.update({
+  id: '/api/public/telegram',
+  path: '/api/public/telegram',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminProduitsIndexRoute =
@@ -225,7 +237,9 @@ export interface FileRoutesByFullPath {
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/babi-soir': typeof ApiPublicBabiSoirRoute
   '/api/public/pay': typeof ApiPublicPayRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -255,7 +269,9 @@ export interface FileRoutesByTo {
   '/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/babi-soir': typeof ApiPublicBabiSoirRoute
   '/api/public/pay': typeof ApiPublicPayRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -288,7 +304,9 @@ export interface FileRoutesById {
   '/_authenticated/admin/utilisateurs': typeof AuthenticatedAdminUtilisateursRoute
   '/_authenticated/admin/visiteurs': typeof AuthenticatedAdminVisiteursRoute
   '/api/public/asset': typeof ApiPublicAssetRoute
+  '/api/public/babi-soir': typeof ApiPublicBabiSoirRoute
   '/api/public/pay': typeof ApiPublicPayRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/_authenticated/admin/produits/nouveau': typeof AuthenticatedAdminProduitsNouveauRoute
@@ -321,7 +339,9 @@ export interface FileRouteTypes {
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/babi-soir'
     | '/api/public/pay'
+    | '/api/public/telegram'
     | '/admin/'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -351,7 +371,9 @@ export interface FileRouteTypes {
     | '/admin/utilisateurs'
     | '/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/babi-soir'
     | '/api/public/pay'
+    | '/api/public/telegram'
     | '/admin'
     | '/admin/produits/$id'
     | '/admin/produits/nouveau'
@@ -383,7 +405,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/utilisateurs'
     | '/_authenticated/admin/visiteurs'
     | '/api/public/asset'
+    | '/api/public/babi-soir'
     | '/api/public/pay'
+    | '/api/public/telegram'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/produits/$id'
     | '/_authenticated/admin/produits/nouveau'
@@ -407,7 +431,9 @@ export interface RootRouteChildren {
   PromosRoute: typeof PromosRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiPublicAssetRoute: typeof ApiPublicAssetRoute
+  ApiPublicBabiSoirRoute: typeof ApiPublicBabiSoirRoute
   ApiPublicPayRoute: typeof ApiPublicPayRoute
+  ApiPublicTelegramRoute: typeof ApiPublicTelegramRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -594,11 +620,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAssetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/babi-soir': {
+      id: '/api/public/babi-soir'
+      path: '/api/public/babi-soir'
+      fullPath: '/api/public/babi-soir'
+      preLoaderRoute: typeof ApiPublicBabiSoirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pay': {
       id: '/api/public/pay'
       path: '/api/public/pay'
       fullPath: '/api/public/pay'
       preLoaderRoute: typeof ApiPublicPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram': {
+      id: '/api/public/telegram'
+      path: '/api/public/telegram'
+      fullPath: '/api/public/telegram'
+      preLoaderRoute: typeof ApiPublicTelegramRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/produits/': {
@@ -687,7 +727,9 @@ const rootRouteChildren: RootRouteChildren = {
   PromosRoute: PromosRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ApiPublicAssetRoute: ApiPublicAssetRoute,
+  ApiPublicBabiSoirRoute: ApiPublicBabiSoirRoute,
   ApiPublicPayRoute: ApiPublicPayRoute,
+  ApiPublicTelegramRoute: ApiPublicTelegramRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

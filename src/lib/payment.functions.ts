@@ -71,5 +71,21 @@ export const submitOrderPayment = createServerFn({ method: "POST" })
       p_txn_id: data.txn_id,
       p_payer_phone: data.payer_phone ?? "",
     });
+
+    // BABI : « paiement à vérifier » sur le Telegram du gérant. Jamais bloquant pour le client.
+    if (status === "a_verifier") {
+      try {
+        const { getRequest } = await import("@tanstack/react-start/server");
+        const origin = new URL(getRequest().url).origin;
+        const { notifyPaymentToCheck } = await import("./babi.server");
+        await Promise.race([
+          notifyPaymentToCheck(data.order_number, origin),
+          new Promise((resolve) => setTimeout(resolve, 6000)),
+        ]);
+      } catch (e) {
+        console.error("[BABI] alerte paiement", e);
+      }
+    }
+
     return { status: status as PaymentStatus };
   });
