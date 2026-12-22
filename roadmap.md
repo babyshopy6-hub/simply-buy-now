@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Apply 20261222100000_securite_commandes_prix.sql unchanged, then resolve the remaining storage security review.
 - [x] Add an admin tool to safely optimize existing banner and product images.
 - [x] Add home-screen installation support opening the admin on phones (web app, not an app-store native app).
 - [x] Validate browser compression, manifest/icon delivery, and signed-out admin protection; save changes.
