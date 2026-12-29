@@ -48,7 +48,7 @@ const SECTIONS = [
     icon: Truck,
     title: "4. Livraison et délais",
     body: [
-      "Livraison à Abidjan : sous 24 à 48h, 2 000 FCFA.",
+      "Livraison à Abidjan : sous 24h, 2 000 FCFA.",
       "Livraison à l'intérieur du pays : sous 3 à 5 jours, 3 000 FCFA, par compagnie de transport ou par nos soins.",
       "Le montant exact des frais de livraison s'affiche dans le récapitulatif avant que vous validiez la commande, et il est ajouté au total à payer.",
       "Les délais sont indicatifs et peuvent être rallongés par les fêtes, les intempéries ou les contraintes du transporteur.",

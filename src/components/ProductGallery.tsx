@@ -8,9 +8,11 @@ type Props = {
   alt: string;
   /** Pourcentage de réduction affiché en pastille (0 = rien). */
   discount?: number;
+  /** Photo à afficher (couleur choisie par le client). */
+  focus?: string;
 };
 
-export function ProductGallery({ images, videos = [], alt, discount = 0 }: Props) {
+export function ProductGallery({ images, videos = [], alt, discount = 0, focus }: Props) {
   const list = useMemo(() => {
     const uniq = Array.from(new Set(images.filter(Boolean)));
     return uniq.length > 0 ? uniq : [PLACEHOLDER_IMAGE];
@@ -27,6 +29,12 @@ export function ProductGallery({ images, videos = [], alt, discount = 0 }: Props
   useEffect(() => {
     setIndex(0);
   }, [list, videos.length]);
+
+  // Le client a choisi une couleur : on montre sa photo.
+  useEffect(() => {
+    const i = focus ? list.indexOf(focus) : -1;
+    if (i >= 0) setIndex(i);
+  }, [focus, list]);
 
   // Précharge uniquement l'image suivante (économise la data sur mobile).
   useEffect(() => {

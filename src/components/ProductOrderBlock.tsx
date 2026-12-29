@@ -121,9 +121,15 @@ function zoneIcon(slug: string) {
 export function ProductOrderBlock({
   product,
   shippingFee,
+  onOption,
+  optionPhoto,
 }: {
   product: Product;
   shippingFee: number;
+  /** Prévient la page de l'option choisie (pour changer la photo). */
+  onOption?: (value: string) => void;
+  /** Photo de la couleur choisie : sur téléphone, la grande photo est plus haut, hors de l'écran. */
+  optionPhoto?: string;
 }) {
   const submit = useServerFn(createOrder);
   const capi = useServerFn(trackMetaEvent);
@@ -418,7 +424,10 @@ export function ProductOrderBlock({
                       key={v.value}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setSelectedOptions((s) => ({ ...s, [opt.slug]: v.value }))}
+                      onClick={() => {
+                        setSelectedOptions((s) => ({ ...s, [opt.slug]: v.value }));
+                        onOption?.(v.value);
+                      }}
                       className={`flex items-center gap-2 rounded-lg border-2 bg-card px-3.5 py-2 text-sm font-semibold transition ${
                         active ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border hover:border-primary/50"
                       }`}
@@ -436,6 +445,9 @@ export function ProductOrderBlock({
               </div>
             </div>
           ))}
+          {optionPhoto && (
+            <img src={optionPhoto} alt={`${product.name} — couleur choisie`} className="h-44 w-full rounded-xl bg-[#F6F1E8] object-contain lg:hidden" />
+          )}
         </div>
       )}
 

@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { isUnbranded, formatFCFA, SHOP, type Product } from "@/lib/products";
+import { isUnbranded, formatFCFA, photoDeLaCouleur, SHOP, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { ProductOrderBlock } from "@/components/ProductOrderBlock";
 import { useSiteSettings } from "@/lib/settings-context";
 
 import { metaPixel } from "@/lib/meta-pixel";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Check, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { ReassuranceStrip, RelatedProducts } from "@/components/MarketingSections";
 import { sanitizeHtml } from "@/lib/sanitize-html";
@@ -75,6 +75,9 @@ function ProductPage() {
     queryFn: () => getFn({ data: { slug } }),
     initialData: initial,
   });
+  const [couleur, setCouleur] = useState<string>();
+  const photos = useMemo(() => (product ? [product.image, ...product.images] : []), [product]);
+  const photoCouleur = product ? photoDeLaCouleur(product, couleur) : undefined;
   const settings = useSiteSettings();
   const shippingFee = Number(settings.shipping_fee) || SHOP.shippingFee;
 
@@ -115,7 +118,8 @@ function ProductPage() {
           {/* Galerie */}
           <div className="lg:sticky lg:top-24 self-start">
             <ProductGallery
-              images={[product.image, ...product.images]}
+              images={photos}
+              focus={photoCouleur}
               videos={product.videos ?? []}
               alt={product.name}
               discount={ref ? Math.round(100 - (product.price / ref) * 100) : 0}
@@ -166,7 +170,7 @@ function ProductPage() {
               ))}
             </ul>
 
-            <ProductOrderBlock product={product} shippingFee={shippingFee} />
+            <ProductOrderBlock product={product} shippingFee={shippingFee} onOption={setCouleur} optionPhoto={photoCouleur} />
           </div>
         </div>
 

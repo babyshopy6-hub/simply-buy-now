@@ -59,7 +59,7 @@ function Home() {
   const heroTitle1 = hero?.title_part1 || "L'élégance signée";
   const heroTitleHl = hero?.title_highlight || "BabiShop";
   const heroDesc = hero?.description ||
-    "Sacs en cuir, parfums de marque et coffrets cadeaux, vérifiés 100% authentiques. Essayez devant le livreur et payez à la réception. Livraison 24h à Abidjan, 2-3 jours partout en Côte d'Ivoire.";
+    "Sacs en cuir, parfums de marque et coffrets cadeaux, vérifiés 100% authentiques. Essayez devant le livreur et payez à la réception. Livraison 24h à Abidjan, 3-5 jours à l'intérieur du pays.";
   const heroPrimaryTxt = hero?.primary_button_text || "Voir les sacs";
   const heroPrimaryLink = hero?.primary_button_link || "#produits";
   const wa = (settings.shop_whatsapp || SHOP.whatsapp).replace(/\D/g, "");

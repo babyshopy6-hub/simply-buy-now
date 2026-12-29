@@ -1,3 +1,4 @@
+import { SHOP } from "@/lib/products";
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart, Phone, Search, User, Home, LayoutGrid, MessageCircle, Tag, Sparkles, Truck } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -176,7 +177,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-white/65">
             <li className="flex items-center gap-2">
               <Phone className="h-3.5 w-3.5 shrink-0 text-accent" />
-              <a href={`tel:${s.shop_phone_raw}`} className="hover:text-accent">{s.shop_phone}</a>
+              <a href={`tel:${s.shop_phone_raw || SHOP.phoneRaw}`} className="hover:text-accent">{s.shop_phone}</a>
             </li>
             <li className="flex items-center gap-2"><Truck className="h-3.5 w-3.5 shrink-0 text-accent" /> {s.shop_address || "Abidjan, Côte d'Ivoire"}</li>
             <li className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 shrink-0 text-accent" /> SAV WhatsApp 7j/7</li>

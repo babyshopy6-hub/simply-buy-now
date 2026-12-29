@@ -79,10 +79,24 @@ export const DEFAULT_ZONES = ["Abidjan"];
 const UNBRANDED_SLUGS = new Set(["sac-a-main-2-en-1-pochette-assortie"]);
 export const isUnbranded = (slug: string) => UNBRANDED_SLUGS.has(slug);
 
-export const DEFAULT_ETA = "24-48h à Abidjan, 3-5 jours à l'intérieur du pays";
+export const DEFAULT_ETA = "24h à Abidjan, 3-5 jours à l'intérieur du pays";
 
 
 // Static fallback used while settings load (and by the header/footer at SSR).
+/**
+ * Produits dont les photos sont rangées dans le même ordre que les couleurs
+ * (photo 1 = 1re couleur, etc.) : choisir une couleur affiche alors sa photo.
+ */
+const PHOTOS_PAR_COULEUR = new Set(["sac-a-main-2-en-1-pochette-assortie"]);
+
+export function photoDeLaCouleur(product: Product, couleur: string | undefined): string | undefined {
+  if (!couleur || !PHOTOS_PAR_COULEUR.has(product.slug)) return undefined;
+  const values = product.options?.find((o) => o.values.some((v) => v.value === couleur))?.values ?? [];
+  const photos = Array.from(new Set([product.image, ...product.images].filter(Boolean)));
+  if (photos.length !== values.length) return undefined;
+  return photos[values.findIndex((v) => v.value === couleur)];
+}
+
 export const SHOP = {
   name: "BabiShop",
   tagline: "Sacs & parfums authentiques livrés à Abidjan",

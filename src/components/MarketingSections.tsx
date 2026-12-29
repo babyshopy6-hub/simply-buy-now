@@ -74,7 +74,7 @@ export function MarqueeStrip() {
 
 /* ─────────────────────────── Barre de réassurance ─────────────────────────── */
 const REASSURANCE = [
-  { icon: Truck, title: "Livraison 24h", sub: "Abidjan · 2-3 jours intérieur" },
+  { icon: Truck, title: "Livraison 24h", sub: "Abidjan · 3-5 jours intérieur" },
   { icon: Handshake, title: "Paiement à la livraison", sub: "Essayez avant de payer" },
   { icon: BadgeCheck, title: "100% authentiques", sub: "Vérifiés pièce par pièce" },
   { icon: RotateCcw, title: "Retour 7 jours", sub: "Échange taille & couleur" },
@@ -176,7 +176,7 @@ export function TestezBanner() {
               </p>
               <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-white/85">
                 <li className="flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-[#E8B84B]" /> Résa 7j/7 sur WhatsApp</li>
-                <li className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-[#E8B84B]" /> Abidjan 24h · intérieur 2-3 jours</li>
+                <li className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-[#E8B84B]" /> Abidjan 24h · intérieur 3-5 jours</li>
                 <li className="flex items-center gap-1.5"><RotateCcw className="h-3.5 w-3.5 text-[#E8B84B]" /> Échange taille & couleur offert</li>
               </ul>
             </div>
