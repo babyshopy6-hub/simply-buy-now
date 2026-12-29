@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from
 import { AlertTriangle, Bus, Check, CreditCard, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, ShoppingCart, Store, Truck, User } from "lucide-react";
 import { createOrder } from "@/lib/shop.functions";
 import { listDeliveryZones, suggestDeliveryCity } from "@/lib/delivery.functions";
-import { formatFCFA, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
+import { formatFCFA, isUnbranded, resolveShipping, PLACEHOLDER_IMAGE, type Product } from "@/lib/products";
 import { SHOP } from "@/lib/products";
 import { metaPixel, newEventId, getFbCookies } from "@/lib/meta-pixel";
 import { trackMetaEvent } from "@/lib/capi.functions";
@@ -558,7 +558,7 @@ export function ProductOrderBlock({
       {/* 6) Mini réassurance */}
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] font-semibold text-muted-foreground">
         <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-primary" /> Livraison 24h à Abidjan</span>
-        <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Produit authentique</span>
+        <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> {isUnbranded(product.slug) ? "Vérifié avant expédition" : "Produit authentique"}</span>
         <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary" /> Retrait possible en boutique</span>
         <span className="flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-primary" /> SAV WhatsApp 7j/7</span>
       </div>

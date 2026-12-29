@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { formatFCFA, SHOP, type Product } from "@/lib/products";
+import { isUnbranded, formatFCFA, SHOP, type Product } from "@/lib/products";
 import { getProductBySlug } from "@/lib/shop.functions";
 import { ProductOrderBlock } from "@/components/ProductOrderBlock";
 import { useSiteSettings } from "@/lib/settings-context";
@@ -153,7 +153,7 @@ function ProductPage() {
             <ul className="pp-in mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" style={{ animationDelay: "320ms" }}>
               {[
                 { icon: ShieldCheck, label: "Paiement à la livraison" },
-                { icon: BadgeCheck, label: "100% authentique" },
+                { icon: BadgeCheck, label: isUnbranded(product.slug) ? "Vérifié avant expédition" : "100% authentique" },
                 { icon: Truck, label: "Livraison 24h Abidjan" },
                 { icon: RotateCcw, label: "Retour 7 jours" },
               ].map((t) => (
@@ -190,7 +190,7 @@ function ProductPage() {
         </div>
       </div>
 
-      <ReassuranceStrip />
+      <ReassuranceStrip unbranded={isUnbranded(product.slug)} />
 
       <RelatedProducts current={product} />
 

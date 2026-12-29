@@ -75,6 +75,10 @@ export function resolveShipping(
 }
 
 export const DEFAULT_ZONES = ["Abidjan"];
+// Articles sans marque : la fiche dit « vérifié » au lieu de « authentique ».
+const UNBRANDED_SLUGS = new Set(["sac-a-main-2-en-1-pochette-assortie"]);
+export const isUnbranded = (slug: string) => UNBRANDED_SLUGS.has(slug);
+
 export const DEFAULT_ETA = "24-48h à Abidjan, 3-5 jours à l'intérieur du pays";
 
 

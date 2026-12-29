@@ -53,7 +53,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 
 /* ─────────────────────────── Bandeau défilant (marquee) ─────────────────────────── */
 const MARQUEE_ITEMS = [
-  "Livraison 24h à Abidjan · 2-3 jours partout en Côte d'Ivoire",
+  "Livraison 24h à Abidjan · 3-5 jours à l'intérieur du pays",
   "Paiement à la livraison — Orange Money · MTN MoMo · Wave",
   "Produits authentiques, vérifiés avant expédition",
   "Essayez devant le livreur, payez seulement si ça vous convient",
@@ -254,11 +254,14 @@ const REASSURANCE_PDP = [
   { icon: ShieldCheck, title: "Emballage sécurisé", sub: "Coffret & colis assuré" },
 ];
 
-export function ReassuranceStrip() {
+export function ReassuranceStrip({ unbranded = false }: { unbranded?: boolean }) {
+  const items = unbranded
+    ? [{ icon: BadgeCheck, title: "Produit vérifié", sub: "Avant expédition" }, ...REASSURANCE_PDP.slice(1)]
+    : REASSURANCE_PDP;
   return (
     <section className="mt-10 border-y border-border bg-card">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:px-6 md:grid-cols-4">
-        {REASSURANCE_PDP.map((r) => (
+        {items.map((r) => (
           <div key={r.title} className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <r.icon className="h-5 w-5" />
